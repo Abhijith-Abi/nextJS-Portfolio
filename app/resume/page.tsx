@@ -117,7 +117,7 @@ export default function ResumePage() {
                 dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
             />
             <Navbar />
-            <div className="pt-24">
+            <div className="pt-14">
                 <SectionWrapper id="resume" index="08" label="Resume">
                     <article className="mx-auto max-w-4xl">
                         {/* Header */}

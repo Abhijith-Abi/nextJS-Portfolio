@@ -240,7 +240,7 @@ export function CommandPalette() {
                         animate={{ opacity: 1 }}
                         exit={{ opacity: 0 }}
                         onClick={() => setOpen(false)}
-                        className="fixed inset-0 z-[200] flex items-start justify-center bg-black/70 p-3 sm:p-6 pt-[6vh] sm:pt-[12vh] backdrop-blur-2xl"
+                        className="fixed inset-0 z-[200] flex items-start justify-center bg-ink/40 p-3 sm:p-6 pt-[6vh] sm:pt-[12vh] backdrop-blur-sm"
                     >
                         <motion.div
                             initial={{ scale: 0.95, opacity: 0, y: -16 }}
@@ -248,13 +248,11 @@ export function CommandPalette() {
                             exit={{ scale: 0.95, opacity: 0, y: -16 }}
                             transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
                             onClick={(e) => e.stopPropagation()}
-                            className="relative w-full max-w-2xl overflow-hidden rounded-[1.8rem] sm:rounded-[2rem] border border-white/15 bg-[#0a0d16]/90 shadow-[0_24px_80px_-12px_rgba(0,0,0,0.9),0_0_0_1px_rgba(47,107,255,0.2)] backdrop-blur-3xl"
+                            className="relative w-full max-w-2xl overflow-hidden rounded-sm border border-ink bg-background shadow-[0_30px_80px_-20px_rgba(0,0,0,0.45)]"
                         >
-                            {/* Ambient Top Glow */}
-                            <div className="pointer-events-none absolute -top-20 left-1/2 -translate-x-1/2 h-40 w-80 rounded-full bg-accent/20 blur-[60px]" />
-
+                
                             {/* Search Header */}
-                            <div className="relative flex items-center border-b border-white/[0.08] px-4 sm:px-5 py-3 sm:py-4 bg-white/[0.02]">
+                            <div className="relative flex items-center border-b border-line px-4 sm:px-5 py-3 sm:py-4">
                                 <Search className="h-4 w-4 sm:h-5 sm:w-5 text-accent shrink-0" />
                                 <input
                                     type="text"
@@ -264,7 +262,7 @@ export function CommandPalette() {
                                         setSelectedIndex(0);
                                     }}
                                     placeholder="Type a command or search..."
-                                    className="w-full bg-transparent px-3 py-1 font-mono text-xs sm:text-sm text-white placeholder-ink/40 outline-none"
+                                    className="w-full bg-transparent px-3 py-1 font-mono text-xs sm:text-sm text-ink placeholder:text-ink/45 outline-none"
                                     autoFocus
                                 />
                                 {query && (
@@ -279,7 +277,7 @@ export function CommandPalette() {
                                 <button
                                     type="button"
                                     onClick={() => setOpen(false)}
-                                    className="rounded-xl border border-white/10 bg-white/5 p-1.5 text-ink/60 transition hover:bg-white/15 hover:text-white"
+                                    className="border border-line p-1.5 text-ink/70 transition hover:bg-ink hover:text-background"
                                     aria-label="Close command palette"
                                 >
                                     <X className="h-4 w-4" />
@@ -306,16 +304,16 @@ export function CommandPalette() {
                                                 onMouseEnter={() => setSelectedIndex(idx)}
                                                 className={`group flex w-full items-center justify-between rounded-xl sm:rounded-2xl px-3 sm:px-4 py-2.5 sm:py-3 text-left transition-all duration-200 cursor-pointer ${
                                                     isSelected
-                                                        ? "bg-accent/20 border border-accent/40 shadow-glow-sm"
-                                                        : "border border-transparent hover:bg-white/[0.04]"
+                                                        ? "bg-accent/10 border border-accent/50"
+                                                        : "border border-transparent hover:bg-ink/5"
                                                 }`}
                                             >
                                                 <div className="flex items-center gap-2.5 sm:gap-3.5 min-w-0 pr-2">
                                                     <div
                                                         className={`flex h-8 w-8 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-xl transition-all duration-200 ${
                                                             isSelected
-                                                                ? "bg-accent text-white shadow-glow-sm"
-                                                                : "border border-white/10 bg-white/5 text-ink/70 group-hover:text-accent group-hover:border-accent/30"
+                                                                ? "bg-accent text-background"
+                                                                : "border border-line bg-white/60 text-ink/70 group-hover:text-accent group-hover:border-accent/40"
                                                         }`}
                                                     >
                                                         <Icon className="h-4 w-4" />
@@ -323,23 +321,23 @@ export function CommandPalette() {
                                                     <div className="min-w-0">
                                                         <p
                                                             className={`font-display text-xs sm:text-sm font-bold truncate ${
-                                                                isSelected ? "text-white" : "text-ink"
+                                                                "text-ink"
                                                             }`}
                                                         >
                                                             {item.title}
                                                         </p>
-                                                        <p className="font-mono text-[10px] sm:text-[11px] text-ink/50 truncate">
+                                                        <p className="font-mono text-[10px] sm:text-[11px] text-ink/60 truncate">
                                                             {item.description}
                                                         </p>
                                                     </div>
                                                 </div>
 
                                                 <div className="flex items-center gap-1.5 sm:gap-2 shrink-0 ml-2">
-                                                    <span className="font-mono text-[8px] sm:text-[9px] uppercase tracking-wider text-ink/50 bg-white/5 border border-white/10 px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-full hidden xs:inline">
+                                                    <span className="font-mono text-[8px] sm:text-[9px] uppercase tracking-wider text-ink/60 bg-white/60 border border-line px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-full hidden xs:inline">
                                                         {item.category}
                                                     </span>
                                                     {item.shortcut && (
-                                                        <kbd className="hidden sm:inline rounded-lg border border-white/15 bg-white/5 px-2 py-0.5 font-mono text-[10px] text-ink/70">
+                                                        <kbd className="hidden sm:inline border border-line bg-white/70 px-2 py-0.5 font-mono text-[10px] text-ink/70">
                                                             {item.shortcut}
                                                         </kbd>
                                                     )}
@@ -358,11 +356,11 @@ export function CommandPalette() {
                             </div>
 
                             {/* Minimal Footer Navigation Hints */}
-                            <div className="flex items-center justify-between border-t border-white/[0.08] bg-black/40 px-4 sm:px-5 py-2.5 sm:py-3 font-mono text-[10px] sm:text-[11px] text-ink/50">
+                            <div className="flex items-center justify-between border-t border-line bg-surface2 px-4 sm:px-5 py-2.5 sm:py-3 font-mono text-[10px] sm:text-[11px] text-ink/50">
                                 <div className="flex items-center gap-2 sm:gap-3.5">
-                                    <span><kbd className="rounded border border-white/10 bg-white/5 px-1 py-0.5 text-[9px] sm:text-[10px]">↑↓</kbd> Nav</span>
-                                    <span><kbd className="rounded border border-white/10 bg-white/5 px-1 py-0.5 text-[9px] sm:text-[10px]">↵</kbd> Select</span>
-                                    <span><kbd className="rounded border border-white/10 bg-white/5 px-1 py-0.5 text-[9px] sm:text-[10px]">esc</kbd> Close</span>
+                                    <span><kbd className="rounded border border-line bg-white/70 px-1 py-0.5 text-[9px] sm:text-[10px]">↑↓</kbd> Nav</span>
+                                    <span><kbd className="rounded border border-line bg-white/70 px-1 py-0.5 text-[9px] sm:text-[10px]">↵</kbd> Select</span>
+                                    <span><kbd className="rounded border border-line bg-white/70 px-1 py-0.5 text-[9px] sm:text-[10px]">esc</kbd> Close</span>
                                 </div>
                                 <div className="flex items-center gap-2">
                                     <span className="h-1.5 w-1.5 sm:h-2 sm:w-2 rounded-full bg-accent-emerald shadow-[0_0_6px_#10b981]" />

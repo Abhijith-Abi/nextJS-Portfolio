@@ -137,7 +137,7 @@ export default async function LocationPage({ params }: PageProps) {
             <Navbar />
 
             {/* ─── Hero Header ─── */}
-            <section className="relative pt-32 pb-20 overflow-hidden border-b border-line">
+            <section className="relative pt-24 pb-10 sm:pb-12 overflow-hidden border-b border-line">
                 <div className="container-width relative z-10">
                     <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-line bg-surface-card text-accent font-mono text-[10px] uppercase tracking-[0.3em] mb-6">
                         <span className="h-1.5 w-1.5 rounded-full bg-accent animate-pulse" />

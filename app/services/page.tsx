@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Navbar } from "../../components/Navbar";
-import { SkillsSection } from "../../components/SkillsSection";
+import { SkillsSteps } from "../../components/home/SkillsSteps";
+import { PageHero } from "../../components/PageHero";
 import { WorkflowSection } from "../../components/WorkflowSection";
 import { Footer } from "../../components/Footer";
 
@@ -234,10 +235,15 @@ export default function ServicesPage() {
                 dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
             />
             <Navbar />
-            <div className="pt-24">
-                <SkillsSection />
-                <WorkflowSection />
-            </div>
+            <PageHero
+                eyebrow="Services — Build & automate"
+                title={"What I\nbuild for you"}
+                ghost="Services"
+                intro="Full stack web apps, ERP and SaaS systems, and AI automation for WhatsApp and Telegram, from first sketch to monitored production."
+                crumbs={[{ label: "Services" }]}
+            />
+            <SkillsSteps />
+            <WorkflowSection />
             <Footer />
         </main>
     );

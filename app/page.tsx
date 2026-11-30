@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import { Navbar } from "../components/Navbar";
 import { Hero } from "../components/Hero";
-import { AboutSection } from "../components/AboutSection";
-import { SkillsSection } from "../components/SkillsSection";
-import { ProjectsSection } from "../components/ProjectsSection";
-import { ExperienceSection } from "../components/ExperienceSection";
+import { MarqueeBand } from "../components/home/MarqueeBand";
+import { ProfileSection } from "../components/home/ProfileSection";
+import { SkillsSteps } from "../components/home/SkillsSteps";
+import { WorksSection } from "../components/home/WorksSection";
+import { SectionFx } from "../components/fx/SectionFx";
+import { ExperienceList } from "../components/home/ExperienceList";
 import { TestimonialsSection } from "../components/TestimonialsSection";
 import { ContactSection } from "../components/ContactSection";
 import { FAQSection } from "../components/FAQSection";
@@ -125,12 +127,13 @@ export default function HomePage() {
                     project, role and FAQ entries nest inside it. */}
                 <article aria-labelledby="hero-title">
                     <Hero />
-                    <AboutSection />
-                    <SkillsSection />
-                    <ProjectsSection />
-                    <ExperienceSection />
-                    <TestimonialsSection />
-                    <ContactSection />
+                    <MarqueeBand />
+                    <SectionFx><ProfileSection /></SectionFx>
+                    <SkillsSteps />
+                    <WorksSection />
+                    <SectionFx><ExperienceList /></SectionFx>
+                    <SectionFx><TestimonialsSection /></SectionFx>
+                    <SectionFx><ContactSection /></SectionFx>
                     <FAQSection />
                 </article>
             </main>

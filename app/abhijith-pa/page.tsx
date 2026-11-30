@@ -155,6 +155,15 @@ const highlights = [
 
 const careerMilestones = [
     {
+        role: "Senior Front-End Developer",
+        company: "AlgoBiz Innovations LLP",
+        period: "Mar 2026 – Present",
+        description:
+            "Building clean, modern, high-performance web experiences with React, Next.js and modern frontend tooling, plus Django-backed and AI-powered applications. Based in Kozhikode, Kerala.",
+        skills: ["React.js", "Next.js", "TypeScript", "Django", "AI Applications"],
+        active: true,
+    },
+    {
         role: "Founder & Lead Full Stack Engineer",
         company: "Abi Solutions",
         period: "Jan 2026 – Present",
@@ -164,19 +173,19 @@ const careerMilestones = [
         active: true,
     },
     {
-        role: "Senior UI Engineer · Level 2",
-        company: "Enterprise Software Solutions Firm",
-        period: "May 2025 – Dec 2025",
+        role: "UI Engineer Level 2",
+        company: "Talrop",
+        period: "May 2025 – Mar 2026",
         description:
-            "Led frontend engineering for modular enterprise suites. Reduced dashboard load latency by 40% with optimized state caching and strict design tokens.",
+            "Led frontend engineering for modular enterprise suites in Kochi. Reduced dashboard load latency by 40% with optimized state caching and strict design tokens.",
         skills: ["React 19", "Next.js", "Zustand", "Tailwind CSS"],
     },
     {
         role: "Software Engineer · Next.js Developer",
         company: "Steyp",
-        period: "Oct 2022 – Apr 2025",
+        period: "Apr 2022 – May 2025",
         description:
-            "Engineered high-performance web products including Hosface, Tegain, and internal ERP systems. Established reusable component libraries and responsive UI flows.",
+            "Started as an intern and was promoted to UI Engineer Level 2. Engineered high-performance web products including Hosface, Tegain, and internal ERP systems for the education sector.",
         skills: ["React", "Redux", "Next.js", "REST APIs", "Tailwind"],
     },
 ];
@@ -214,7 +223,7 @@ export default function AbhijithPAPage() {
             <Navbar />
 
             {/* HERO SECTION */}
-            <section className="relative pt-32 pb-16 sm:pt-40 sm:pb-24 border-b border-line">
+            <section className="relative pt-24 pb-10 sm:pt-32 sm:pb-14 border-b border-line">
                 <div className="container-width">
                     <div className="grid gap-12 lg:grid-cols-[1.1fr_0.9fr] items-center">
                         {/* Left Intro */}
@@ -325,7 +334,7 @@ export default function AbhijithPAPage() {
             </section>
 
             {/* TECHNICAL CAPABILITIES MATRIX */}
-            <section className="py-20 sm:py-24 lg:py-32 border-b border-line">
+            <section className="py-12 sm:py-16 lg:py-20 border-b border-line">
                 <div className="container-width">
                     <div className="mb-12">
                         <div className="section-eyebrow mb-4 flex items-center gap-2 text-[10px] tracking-[0.3em]">
@@ -371,7 +380,7 @@ export default function AbhijithPAPage() {
             </section>
 
             {/* CAREER MILESTONES & HISTORY */}
-            <section className="py-20 sm:py-24 lg:py-32 border-b border-line">
+            <section className="py-12 sm:py-16 lg:py-20 border-b border-line">
                 <div className="container-width">
                     <div className="mb-12">
                         <div className="section-eyebrow mb-4 flex items-center gap-2 text-[10px] tracking-[0.3em]">
@@ -433,14 +442,14 @@ export default function AbhijithPAPage() {
             </section>
 
             {/* INTERACTIVE MEDIA GALLERY */}
-            <section className="py-20 sm:py-24 lg:py-32 border-b border-line">
+            <section className="py-12 sm:py-16 lg:py-20 border-b border-line">
                 <div className="container-width">
                     <PhotoGallery />
                 </div>
             </section>
 
             {/* HIGH CONVERTING CALL TO ACTION */}
-            <section className="py-20 sm:py-24 lg:py-32">
+            <section className="py-12 sm:py-16 lg:py-20">
                 <div className="container-width">
                     <div className="surface relative overflow-hidden rounded-[3rem] p-8 sm:p-14 text-center shadow-soft">
                         <div className="relative z-10 max-w-2xl mx-auto">

@@ -9,27 +9,27 @@ const config: Config = {
     theme: {
         extend: {
             colors: {
-                // Dark Premium Studio — graphite, white type, electric lime accent
-                background: "#0A0A0B", // graphite
-                surface: "rgba(20, 20, 23, 0.6)",
-                surface2: "#101013",
-                "surface-card": "rgba(24, 24, 27, 0.8)",
-                ink: "#F5F5F3", // light type on graphite
-                "ink-muted": "#9B9B94",
-                line: "rgba(255, 255, 255, 0.1)",
-                line2: "rgba(198, 242, 78, 0.35)",
-                accent: "#C6F24E", // electric lime
-                accent2: "#E3FF8A", // pale lime for serif-italic accents
-                "accent-ocean": "#94C227", // deep lime (hover)
-                "accent-abyss": "#08080A",
-                "accent-emerald": "#34D399", // active live emerald
-                muted: "#7A7A73",
+                // Light editorial — warm paper, near-black ink, vermilion accent
+                background: "#ECEBE7",
+                surface: "rgba(255, 255, 255, 0.55)",
+                surface2: "#E2E1DC",
+                "surface-card": "rgba(255, 255, 255, 0.7)",
+                ink: "#121212",
+                "ink-muted": "#5B5A55",
+                line: "rgba(18, 18, 18, 0.14)",
+                line2: "rgba(18, 18, 18, 0.34)",
+                accent: "#B3321B", // vermilion
+                accent2: "#D9573D",
+                "accent-ocean": "#8F2713",
+                "accent-abyss": "#0E0E0E",
+                "accent-emerald": "#1F8A5B",
+                muted: "#74736C",
                 paper: "#FFFFFF",
             },
             fontFamily: {
                 sans: ["var(--font-inter)", "system-ui", "sans-serif"],
                 display: [
-                    "var(--font-space)",
+                    "var(--font-display)",
                     "var(--font-inter)",
                     "sans-serif",
                 ],

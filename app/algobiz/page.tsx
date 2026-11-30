@@ -132,7 +132,7 @@ export default function AlgoBizPage() {
             <Navbar />
 
             {/* HERO */}
-            <section className="relative pt-32 pb-16 sm:pt-40 sm:pb-24 border-b border-line">
+            <section className="relative pt-24 pb-10 sm:pt-32 sm:pb-14 border-b border-line">
                 <div className="container-width">
                     <div className="max-w-3xl">
                         <div className="inline-flex items-center gap-2.5 rounded-full border border-line bg-surface-card px-3.5 py-1.5 font-mono text-[10px] uppercase tracking-[0.3em] text-accent mb-6 shadow-card">
@@ -173,7 +173,7 @@ export default function AlgoBizPage() {
             </section>
 
             {/* SERVICES MATRIX */}
-            <section className="py-20 sm:py-24 lg:py-32 border-b border-line">
+            <section className="py-12 sm:py-16 lg:py-20 border-b border-line">
                 <div className="container-width">
                     <div className="mb-12">
                         <div className="section-eyebrow mb-4 flex items-center gap-2 text-[10px] tracking-[0.3em]">
@@ -224,7 +224,7 @@ export default function AlgoBizPage() {
             </section>
 
             {/* CTA */}
-            <section className="py-20 sm:py-24 lg:py-32">
+            <section className="py-12 sm:py-16 lg:py-20">
                 <div className="container-width">
                     <div className="surface relative overflow-hidden rounded-[3rem] p-8 sm:p-14 text-center shadow-soft">
                         <div className="relative z-10 max-w-2xl mx-auto">

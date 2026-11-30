@@ -2,147 +2,134 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { motion } from "framer-motion";
+import { useRef } from "react";
+import { ArrowUpRight } from "lucide-react";
 import { BlogPost } from "../lib/blog";
-import { FadeIn } from "./motion/RevealText";
+import { gsap, ScrollTrigger, reducedMotion, useIsoLayoutEffect } from "./fx/gsap";
 
-function BlogCard({ post, index }: { post: BlogPost; index: number }) {
-    // Colorful gradient pairs for each blog card
-    const gradients = [
-        "from-indigo-600 via-purple-600 to-pink-500",
-        "from-emerald-500 via-teal-500 to-cyan-500",
-        "from-orange-500 via-rose-500 to-pink-600",
-        "from-blue-600 via-indigo-500 to-violet-500",
-        "from-amber-500 via-orange-500 to-red-500",
-        "from-cyan-500 via-blue-500 to-indigo-600",
-        "from-fuchsia-500 via-purple-500 to-indigo-500",
-        "from-green-500 via-emerald-500 to-teal-600",
-    ];
-    const gradient = gradients[index % gradients.length];
+const fmt = (d: string) =>
+    new Date(d).toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" });
 
+/** Large lead story. */
+function Featured({ post }: { post: BlogPost }) {
     return (
-        <FadeIn delay={index * 0.05}>
-            <motion.article
-                whileHover={{ y: -2 }}
-                transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+        <Link
+            href={`/blog/${post.slug}`}
+            data-cursor="Read"
+            className="group grid gap-8 border-y border-ink py-8 lg:grid-cols-12 lg:gap-12 lg:py-12"
+        >
+            <div className="relative aspect-[16/10] overflow-hidden bg-ink/5 lg:col-span-7">
+                {post.coverImage ? (
+                    <Image
+                        src={post.coverImage}
+                        alt={post.title}
+                        fill
+                        sizes="(max-width: 1024px) 100vw, 58vw"
+                        className="object-cover transition-transform duration-[1200ms] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-105"
+                    />
+                ) : (
+                    <div data-dark className="absolute inset-0 flex items-center justify-center bg-ink text-background">
+                        <span className="font-display text-[clamp(5rem,16vw,12rem)] font-extrabold uppercase leading-none text-background/15 transition-transform duration-[1200ms] group-hover:scale-110">
+                            {post.tags[0] ?? "Blog"}
+                        </span>
+                    </div>
+                )}
+            </div>
+            <div className="flex flex-col justify-between lg:col-span-5">
+                <div>
+                    <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-accent">
+                        Latest · {fmt(post.date)} · {post.readTime}
+                    </p>
+                    <h2 className="mt-5 font-display text-[clamp(1.6rem,3.2vw,2.9rem)] font-extrabold uppercase leading-[1] tracking-tight transition-colors group-hover:text-accent">
+                        {post.title}
+                    </h2>
+                    <p className="mt-5 line-clamp-4 text-[15px] leading-relaxed text-ink-muted">
+                        {post.description}
+                    </p>
+                </div>
+                <div className="mt-8 flex items-center justify-between">
+                    <ul className="flex flex-wrap gap-2">
+                        {post.tags.slice(0, 3).map((t) => (
+                            <li key={t} className="border border-line2 px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.1em]">
+                                {t}
+                            </li>
+                        ))}
+                    </ul>
+                    <ArrowUpRight className="h-8 w-8 text-accent transition-transform duration-500 group-hover:-translate-y-1 group-hover:translate-x-1" />
+                </div>
+            </div>
+        </Link>
+    );
+}
+
+/** Index row: number, title, tags, date. Slides on hover. */
+function Row({ post, index }: { post: BlogPost; index: number }) {
+    return (
+        <li className="blog-row border-b border-line">
+            <Link
+                href={`/blog/${post.slug}`}
+                data-cursor="Read"
+                className="group grid grid-cols-[auto_1fr_auto] items-center gap-4 py-6 sm:gap-8 sm:py-8"
             >
-                <Link
-                    href={`/blog/${post.slug}`}
-                    className="bento-card group flex h-full flex-col overflow-hidden rounded-3xl"
-                >
-                    {/* Cover Image */}
-                    <div className="relative h-44 w-full overflow-hidden sm:h-48">
-                        {post.coverImage ? (
-                            <Image
-                                src={post.coverImage}
-                                alt={post.title}
-                                fill
-                                sizes="(max-width: 768px) 100vw, 50vw"
-                                className="object-cover transition duration-500 group-hover:scale-105"
-                            />
-                        ) : (
-                            <div
-                                className={`absolute inset-0 overflow-hidden bg-gradient-to-br ${gradient}`}
-                            >
-                                {/* Noise texture overlay */}
-                                <div
-                                    className="absolute inset-0 opacity-[0.15] mix-blend-overlay"
-                                    style={{
-                                        backgroundImage:
-                                            "url(\"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='100' height='100'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)' opacity='1'/></svg>\")",
-                                        backgroundSize: "100px 100px",
-                                    }}
-                                />
-                                {/* Grid pattern */}
-                                <div
-                                    className="absolute inset-0 opacity-[0.08]"
-                                    style={{
-                                        backgroundImage:
-                                            "linear-gradient(rgba(255,255,255,0.3) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.3) 1px, transparent 1px)",
-                                        backgroundSize: "40px 40px",
-                                    }}
-                                />
-                                {/* Glow orb */}
-                                <div className="absolute left-1/2 top-1/2 h-32 w-32 -translate-x-1/2 -translate-y-1/2 rounded-full bg-white/20 blur-[40px] transition-all duration-500 group-hover:scale-150 group-hover:bg-white/30" />
-                                {/* Center content */}
-                                <div className="relative flex h-full flex-col items-center justify-center">
-                                    <span className="font-display text-5xl font-black text-white/30 transition group-hover:text-white/50 group-hover:scale-110">
-                                        {post.tags[0]?.[0] || "A"}
-                                    </span>
-                                    <span className="mt-2 rounded-full bg-white/10 px-3 py-1 font-mono text-[10px] uppercase tracking-[0.2em] text-white/70 backdrop-blur-sm">
-                                        {post.tags[0] || "Article"}
-                                    </span>
-                                </div>
-                                {/* Corner marks */}
-                                <div className="absolute left-3 top-3 h-4 w-4 border-l-2 border-t-2 border-white/20 rounded-tl" />
-                                <div className="absolute right-3 top-3 h-4 w-4 border-r-2 border-t-2 border-white/20 rounded-tr" />
-                                <div className="absolute bottom-3 left-3 h-4 w-4 border-b-2 border-l-2 border-white/20 rounded-bl" />
-                                <div className="absolute bottom-3 right-3 h-4 w-4 border-b-2 border-r-2 border-white/20 rounded-br" />
-                            </div>
-                        )}
-                        {/* Bottom fade into card */}
-                        <div className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-surface to-transparent" />
-                    </div>
-
-                    {/* Content */}
-                    <div className="flex flex-1 flex-col p-6 sm:p-7">
-                        {/* Top row */}
-                        <div className="flex items-center justify-between">
-                            <span className="font-mono text-[10px] uppercase tracking-[0.32em] text-accent">
-                                {new Date(post.date).toLocaleDateString(
-                                    "en-US",
-                                    {
-                                        year: "numeric",
-                                        month: "short",
-                                        day: "numeric",
-                                    },
-                                )}
-                            </span>
-                            <span className="font-mono text-[10px] text-ink/40">
-                                {post.readTime}
-                            </span>
-                        </div>
-
-                        {/* Title */}
-                        <h2 className="mt-3 font-display text-xl font-extrabold tracking-tight text-ink transition group-hover:text-accent sm:text-2xl">
-                            {post.title}
-                        </h2>
-
-                        {/* Description */}
-                        <p className="mt-3 line-clamp-2 text-[13px] leading-relaxed text-ink/60 sm:text-sm">
-                            {post.description}
-                        </p>
-
-                        {/* Tags + Read more */}
-                        <div className="mt-auto pt-5">
-                            <div className="flex flex-wrap gap-1.5">
-                                {post.tags.slice(0, 3).map((tag) => (
-                                    <span
-                                        key={tag}
-                                        className="inline-flex items-center rounded-md border border-line bg-background px-2 py-0.5 font-mono text-[10px] text-ink/70"
-                                    >
-                                        {tag}
-                                    </span>
-                                ))}
-                            </div>
-                            <div className="mt-4 flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.28em] text-accent opacity-0 transition group-hover:opacity-100">
-                                <span>Read article</span>
-                                <span>→</span>
-                            </div>
-                        </div>
-                    </div>
-                </Link>
-            </motion.article>
-        </FadeIn>
+                <span className="font-mono text-xs text-ink-muted">
+                    {String(index + 1).padStart(2, "0")}
+                </span>
+                <span>
+                    <span className="block font-display text-[clamp(1.15rem,2.4vw,2rem)] font-extrabold uppercase leading-[1.05] tracking-tight transition-all duration-500 group-hover:translate-x-2 group-hover:text-accent">
+                        {post.title}
+                    </span>
+                    <span className="mt-2 flex flex-wrap gap-x-3 font-mono text-[10px] uppercase tracking-[0.12em] text-ink-muted">
+                        {post.tags.slice(0, 3).map((t) => (
+                            <span key={t}>#{t}</span>
+                        ))}
+                    </span>
+                </span>
+                <span className="flex items-center gap-4">
+                    <span className="hidden text-right font-mono text-[11px] uppercase tracking-[0.12em] text-ink-muted sm:block">
+                        {fmt(post.date)}
+                        <br />
+                        {post.readTime}
+                    </span>
+                    <ArrowUpRight className="h-5 w-5 transition-all duration-500 group-hover:-translate-y-1 group-hover:translate-x-1 group-hover:text-accent" />
+                </span>
+            </Link>
+        </li>
     );
 }
 
 export function BlogList({ posts }: { posts: BlogPost[] }) {
+    const root = useRef<HTMLDivElement>(null);
+    const [lead, ...rest] = posts;
+
+    useIsoLayoutEffect(() => {
+        const el = root.current;
+        if (!el || reducedMotion()) return;
+        const ctx = gsap.context(() => {
+            gsap.set(".blog-row", { opacity: 0, y: 30 });
+            ScrollTrigger_batch(el);
+        }, el);
+        return () => ctx.revert();
+    }, [posts.length]);
+
     return (
-        <div className="grid auto-rows-[minmax(320px,auto)] grid-cols-1 gap-4 md:grid-cols-2">
-            {posts.map((post, i) => (
-                <BlogCard key={post.slug} post={post} index={i} />
-            ))}
+        <div ref={root} data-nofx>
+            {lead && <Featured post={lead} />}
+            {rest.length > 0 && (
+                <ul className="mt-2 border-t border-ink">
+                    {rest.map((p, i) => (
+                        <Row key={p.slug} post={p} index={i + 1} />
+                    ))}
+                </ul>
+            )}
         </div>
     );
+}
+
+function ScrollTrigger_batch(scope: HTMLElement) {
+    ScrollTrigger.batch(scope.querySelectorAll(".blog-row"), {
+        start: "top 95%",
+        once: true,
+        onEnter: (b) =>
+            gsap.to(b, { opacity: 1, y: 0, duration: 0.9, stagger: 0.07, ease: "power3.out", overwrite: true }),
+    });
 }

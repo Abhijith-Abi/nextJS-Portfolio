@@ -141,7 +141,7 @@ export function ContactSection() {
         <section
             id="contact"
             aria-labelledby="contact-heading"
-            className="relative bg-background text-ink py-20 sm:py-24 lg:py-32"
+            className="relative bg-background text-ink py-10 sm:py-14 lg:py-20"
         >
             <div className="container-width relative">
                 {/* Section header */}
@@ -158,14 +158,14 @@ export function ContactSection() {
 
                 <div className="grid gap-10 lg:grid-cols-[1fr_1fr] lg:gap-16 items-start">
                     {/* Left Info Column */}
-                    <div className="space-y-6 sm:space-y-8">
+                    <div className="min-w-0 space-y-6 sm:space-y-8">
                         <div>
                             <span className="mb-3 block font-mono text-[11px] uppercase tracking-[0.14em] text-accent">
                                 Start a Project
                             </span>
                             <h2
                                 id="contact-heading"
-                                className="font-display text-[clamp(2rem,4.2vw,3.2rem)] font-bold leading-[1.08] tracking-tight text-ink"
+                                className="font-display text-[clamp(1.6rem,4.2vw,3.2rem)] font-extrabold uppercase leading-[0.98] tracking-tight text-ink"
                             >
                                 Let&apos;s build something solid.
                             </h2>
@@ -186,7 +186,7 @@ export function ContactSection() {
                                 rel="noopener noreferrer"
                                 className="group flex items-center justify-between rounded-xl border border-line bg-surface p-3.5 sm:p-4 transition-colors hover:border-line2"
                             >
-                                <div className="flex items-center gap-3">
+                                <div className="flex min-w-0 items-center gap-3">
                                     <span className="flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-lg border border-line bg-surface2 text-accent-emerald shrink-0">
                                         <MessageSquare className="h-4 w-4 sm:h-5 sm:w-5" />
                                     </span>

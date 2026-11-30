@@ -16,8 +16,8 @@ export function LegalPage({ title, intro, updated, children }: LegalPageProps) {
     return (
         <>
             <Navbar />
-            <main className="relative min-h-screen pt-24">
-                <article className="container-width max-w-3xl py-16 sm:py-24">
+            <main className="relative min-h-screen pt-16">
+                <article className="container-width max-w-3xl py-10 sm:py-14">
                     <nav aria-label="Breadcrumb" className="mb-8">
                         <ol className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.2em] text-ink-muted">
                             <li>

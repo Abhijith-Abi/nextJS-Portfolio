@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Navbar } from "../../components/Navbar";
-import { ProjectsSection } from "../../components/ProjectsSection";
+import { ProjectsIndex } from "../../components/ProjectsIndex";
+import { PageHero } from "../../components/PageHero";
 import { Footer } from "../../components/Footer";
 
 export const metadata: Metadata = {
@@ -216,9 +217,14 @@ export default function ProjectsPage() {
                 dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
             />
             <Navbar />
-            <div className="pt-24">
-                <ProjectsSection />
-            </div>
+            <PageHero
+                eyebrow="Selected work — Live platforms"
+                title={"Production\nwork"}
+                ghost="Work"
+                intro="Live production platforms, e-commerce stores and clinical systems, each engineered for speed, high uptime and real user scale."
+                crumbs={[{ label: "Projects" }]}
+            />
+            <ProjectsIndex />
             <Footer />
         </main>
     );

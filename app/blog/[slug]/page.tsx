@@ -102,10 +102,8 @@ export default function BlogPostPage({ params }: Props) {
                 dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
             />
             <Navbar />
-            <div className="pt-24">
-                <BlogPostView post={post} />
-                <Footer />
-            </div>
+            <BlogPostView post={post} />
+            <Footer />
         </main>
     );
 }

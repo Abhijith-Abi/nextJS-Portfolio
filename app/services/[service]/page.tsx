@@ -147,7 +147,7 @@ export default async function ServicePage({ params }: PageProps) {
             <Navbar />
 
             {/* ─── Hero Header ─── */}
-            <section className="relative pt-32 pb-16 sm:pb-20 overflow-hidden border-b border-line">
+            <section className="relative pt-24 pb-10 sm:pb-12 overflow-hidden border-b border-line">
                 <div className="container-width relative z-10">
                     <div className="inline-flex items-center gap-2.5 mb-6">
                         <span className="w-1.5 h-1.5 rounded-full bg-accent-emerald animate-pulse" />
@@ -238,7 +238,7 @@ export default async function ServicePage({ params }: PageProps) {
             </SectionWrapper>
 
             {/* ─── CTA ─── */}
-            <section className="py-20 sm:py-24 lg:py-32 border-t border-line">
+            <section className="py-12 sm:py-16 lg:py-20 border-t border-line">
                 <div className="container-width text-center max-w-3xl">
                     <h2 className="font-display font-bold tracking-tight text-ink text-3xl sm:text-4xl mb-4">
                         Ready to Build Your {item.serviceName} Project?

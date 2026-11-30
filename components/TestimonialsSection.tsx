@@ -66,7 +66,7 @@ export function TestimonialsSection() {
                     </span>
                     <h2
                         id="testimonials-heading"
-                        className="font-display text-[clamp(2rem,4.2vw,3.2rem)] font-bold leading-[1.08] tracking-tight text-ink"
+                        className="font-display text-[clamp(1.6rem,4.2vw,3.2rem)] font-extrabold uppercase leading-[0.98] tracking-tight text-ink"
                     >
                         Client Feedback & Impact
                     </h2>

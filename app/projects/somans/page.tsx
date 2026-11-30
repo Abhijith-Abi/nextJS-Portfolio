@@ -87,7 +87,7 @@ export default function SomansPage() {
                 dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
             />
             <Navbar />
-            <div className="pt-24">
+            <div className="pt-14">
                 <SectionWrapper id="somans" index="05" label="Project">
                     <article className="mx-auto max-w-4xl">
                         <div className="mb-12">

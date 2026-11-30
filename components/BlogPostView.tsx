@@ -1,23 +1,22 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { BlogPost, BlogSection } from "../lib/blog";
-import { SectionWrapper } from "./SectionWrapper";
-import { FadeIn } from "./motion/RevealText";
-import { motion } from "framer-motion";
+import { SplitText } from "./fx/SplitText";
+import { Reveal } from "./fx/Reveal";
+import { MaskImage } from "./fx/MaskImage";
 
 function RenderSection({ section }: { section: BlogSection }) {
     switch (section.type) {
         case "heading":
             return (
-                <h2 className="mb-3 mt-8 font-display text-2xl font-bold text-ink">
+                <h2 className="mb-4 mt-14 font-display text-[clamp(1.5rem,3vw,2.2rem)] font-extrabold uppercase leading-[1.05] tracking-tight text-ink">
                     {section.content}
                 </h2>
             );
         case "paragraph":
             return (
-                <p className="mb-4 text-base leading-relaxed text-ink/70">
+                <p className="mb-5 text-[17px] leading-[1.75] text-ink/80">
                     {section.content}
                 </p>
             );
@@ -41,7 +40,7 @@ function RenderSection({ section }: { section: BlogSection }) {
             );
         case "code":
             return (
-                <pre className="mb-4 overflow-x-auto rounded-xl border border-line bg-background p-4 font-mono text-sm text-ink/80">
+                <pre data-dark className="mb-6 overflow-x-auto bg-ink p-5 font-mono text-[13px] leading-relaxed text-background/90" data-lenis-prevent>
                     <code>{section.content}</code>
                 </pre>
             );
@@ -50,130 +49,38 @@ function RenderSection({ section }: { section: BlogSection }) {
     }
 }
 
-/** Modern generative cover when no image is provided */
+/** Editorial cover when a post has no image: ink panel, giant tag word. */
 function GeneratedCover({ post }: { post: BlogPost }) {
-    // Generate a gradient based on the post's first tag
-    const tagGradients: Record<string, string> = {
-        React: "from-indigo-600 via-purple-600 to-pink-500",
-        "Next.js": "from-blue-600 via-indigo-500 to-violet-500",
-        TypeScript: "from-blue-500 via-sky-500 to-cyan-500",
-        Django: "from-emerald-500 via-teal-500 to-cyan-500",
-        ERP: "from-orange-500 via-rose-500 to-pink-600",
-        HRMS: "from-amber-500 via-orange-500 to-red-500",
-        Payroll: "from-amber-500 via-orange-500 to-red-500",
-        AlgoBiz: "from-fuchsia-500 via-purple-500 to-indigo-500",
-        Performance: "from-cyan-500 via-blue-500 to-indigo-600",
-        AI: "from-violet-600 via-purple-600 to-fuchsia-500",
-    };
-    const firstTag = post.tags[0] || "React";
-    const gradient =
-        tagGradients[firstTag] || "from-indigo-600 via-purple-600 to-pink-500";
-
     return (
-        <div
-            className={`absolute inset-0 overflow-hidden bg-gradient-to-br ${gradient}`}
-        >
-            {/* Noise texture */}
-            <div
-                className="absolute inset-0 opacity-[0.12] mix-blend-overlay"
-                style={{
-                    backgroundImage:
-                        "url(\"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='100' height='100'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)' opacity='1'/></svg>\")",
-                    backgroundSize: "100px 100px",
-                }}
-            />
-            {/* Grid pattern */}
-            <div
-                className="absolute inset-0 opacity-[0.06]"
-                style={{
-                    backgroundImage:
-                        "linear-gradient(rgba(255,255,255,0.4) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.4) 1px, transparent 1px)",
-                    backgroundSize: "48px 48px",
-                }}
-            />
-            {/* Glow orbs */}
-            <div className="absolute -left-20 -top-20 h-72 w-72 rounded-full bg-white/15 blur-[80px]" />
-            <div className="absolute -bottom-16 -right-16 h-64 w-64 rounded-full bg-white/10 blur-[60px]" />
-            {/* Accent lines */}
-            <div className="absolute left-8 top-8 h-px w-24 bg-gradient-to-r from-white/40 to-transparent" />
-            <div className="absolute bottom-8 right-8 h-px w-24 bg-gradient-to-l from-white/40 to-transparent" />
-            {/* Center content */}
-            <div className="relative flex h-full flex-col items-center justify-center px-8">
-                <div className="mb-3 flex items-center gap-2">
-                    {post.tags.slice(0, 3).map((tag) => (
-                        <span
-                            key={tag}
-                            className="rounded-full border border-white/20 bg-white/10 px-3 py-1 font-mono text-[10px] uppercase tracking-wider text-white/80 backdrop-blur-sm"
-                        >
-                            {tag}
-                        </span>
-                    ))}
-                </div>
-                <h3 className="max-w-lg text-center font-display text-2xl font-bold leading-tight text-white sm:text-3xl">
-                    {post.title}
-                </h3>
-                <p className="mt-3 rounded-full bg-white/10 px-3 py-1 font-mono text-[10px] uppercase tracking-[0.3em] text-white/70 backdrop-blur-sm">
-                    AlgoBiz · {new Date(post.date).getFullYear()}
-                </p>
-            </div>
-            {/* Corner decorations */}
-            <div className="absolute left-6 top-6 h-5 w-5 border-l-2 border-t-2 border-white/25 rounded-tl" />
-            <div className="absolute right-6 top-6 h-5 w-5 border-r-2 border-t-2 border-white/25 rounded-tr" />
-            <div className="absolute bottom-6 left-6 h-5 w-5 border-b-2 border-l-2 border-white/25 rounded-bl" />
-            <div className="absolute bottom-6 right-6 h-5 w-5 border-b-2 border-r-2 border-white/25 rounded-br" />
+        <div data-dark className="absolute inset-0 flex flex-col justify-between overflow-hidden bg-ink p-6 text-background sm:p-10">
+            <p className="font-mono text-[11px] uppercase tracking-[0.24em] text-background/60">
+                {post.tags.slice(0, 3).join(" · ")}
+            </p>
+            <p className="font-display text-[clamp(4rem,17vw,15rem)] font-extrabold uppercase leading-[0.8] tracking-tight text-background/90">
+                {post.tags[0] ?? "Blog"}
+            </p>
+            <p className="font-mono text-[11px] uppercase tracking-[0.24em] text-accent2">
+                Abi Solutions · {new Date(post.date).getFullYear()}
+            </p>
         </div>
     );
 }
 
 export function BlogPostView({ post }: { post: BlogPost }) {
     return (
-        <SectionWrapper id="blog-post" index="01" label="Blog">
-            <article className="mx-auto max-w-3xl">
-                <motion.div
-                    initial={{ opacity: 0, y: 15 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-                >
-                    {/* Back Button */}
-                    <Link
-                        href="/blog"
-                        className="mb-6 inline-flex items-center gap-2 rounded-full border border-line bg-background px-4 py-2 font-mono text-[11px] uppercase tracking-[0.2em] text-ink/70 transition hover:border-accent hover:text-accent"
-                    >
-                        <svg
-                            width="14"
-                            height="14"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            strokeWidth="2"
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
+        <article>
+            <header className="relative pb-12 pt-32 sm:pb-16 sm:pt-40" data-nofx>
+                <div className="container-width">
+                    <Reveal mode="intro" y={16}>
+                        <Link
+                            href="/blog"
+                            className="link-underline inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.2em] text-ink-muted hover:text-ink"
                         >
-                            <line x1="19" y1="12" x2="5" y2="12" />
-                            <polyline points="12 19 5 12 12 5" />
-                        </svg>
-                        Back to Blog
-                    </Link>
-
-                    {/* Cover Image */}
-                    <div className="relative mb-8 h-56 w-full overflow-hidden rounded-2xl border border-line sm:h-72 lg:h-80">
-                        {post.coverImage ? (
-                            <Image
-                                src={post.coverImage}
-                                alt={post.title}
-                                fill
-                                sizes="(max-width: 768px) 100vw, 720px"
-                                className="object-cover"
-                                priority
-                            />
-                        ) : (
-                            <GeneratedCover post={post} />
-                        )}
-                    </div>
-
-                    {/* Header */}
-                    <header className="mb-10">
-                        <p className="font-mono text-[11px] uppercase tracking-[0.32em] text-accent">
+                            ← All articles
+                        </Link>
+                    </Reveal>
+                    <Reveal mode="intro" y={16} delay={0.1}>
+                        <p className="mt-8 font-mono text-[11px] uppercase tracking-[0.2em] text-accent">
                             {new Date(post.date).toLocaleDateString("en-US", {
                                 year: "numeric",
                                 month: "long",
@@ -181,65 +88,84 @@ export function BlogPostView({ post }: { post: BlogPost }) {
                             })}{" "}
                             · {post.readTime}
                         </p>
-                        <h1 className="mt-4 font-display text-[clamp(1.8rem,5vw,3rem)] font-extrabold leading-tight tracking-tight text-ink">
-                            {post.title}
-                        </h1>
-                        <p className="mt-4 text-lg leading-relaxed text-ink/70">
+                    </Reveal>
+                    <SplitText
+                        as="h1"
+                        mode="intro"
+                        delay={0.15}
+                        stagger={0.05}
+                        text={post.title}
+                        className="mt-5 max-w-5xl font-display text-[clamp(1.9rem,5.4vw,5rem)] font-extrabold uppercase leading-[0.98] tracking-[-0.02em] text-ink"
+                    />
+                    <Reveal mode="intro" delay={0.5}>
+                        <p className="mt-8 max-w-2xl text-lg leading-relaxed text-ink-muted">
                             {post.description}
                         </p>
-                        <div className="mt-5 flex flex-wrap gap-2">
+                        <ul className="mt-6 flex flex-wrap gap-2">
                             {post.tags.map((tag) => (
-                                <span
+                                <li
                                     key={tag}
-                                    className="inline-flex items-center rounded-md border border-line bg-background px-2.5 py-1 font-mono text-[11px] text-ink/70"
+                                    className="border border-line2 px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.1em]"
                                 >
                                     {tag}
-                                </span>
+                                </li>
                             ))}
-                        </div>
-                    </header>
-                </motion.div>
+                        </ul>
+                    </Reveal>
+                </div>
+            </header>
 
-                <motion.div
-                    initial={{ opacity: 0, y: 15 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.6, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
-                >
-                    <div>
-                        {post.content.map((section, i) => (
-                            <RenderSection key={i} section={section} />
-                        ))}
+            <div className="container-width">
+                <div className="relative aspect-[16/8] w-full overflow-hidden bg-ink/5" data-nofx>
+                    <MaskImage
+                        src={post.coverImage ?? ""}
+                        alt={post.title}
+                        priority
+                        className="absolute inset-0 h-full w-full"
+                        sizes="(max-width: 1440px) 100vw, 1300px"
+                        hidden={!post.coverImage}
+                    />
+                    {!post.coverImage && <GeneratedCover post={post} />}
+                </div>
+            </div>
+
+            <div className="container-width mt-14 grid gap-12 pb-20 lg:grid-cols-12 lg:mt-20" data-nofx>
+                <aside className="min-w-0 lg:col-span-3">
+                    <div className="lg:sticky lg:top-28">
+                        <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-ink-muted">
+                            Written by
+                        </p>
+                        <p className="mt-2 font-display text-lg font-extrabold uppercase">
+                            Abhijith P A
+                        </p>
+                        <p className="mt-1 font-mono text-[11px] uppercase tracking-[0.14em] text-ink-muted">
+                            Abi Solutions
+                        </p>
+                        <Link
+                            href="/contact"
+                            className="btn-primary mt-6 px-5 py-3"
+                        >
+                            Work with me
+                        </Link>
                     </div>
-                </motion.div>
-
-                {/* Footer with back button */}
-                <footer className="mt-12 border-t border-line pt-6">
-                    <div className="flex items-center justify-between">
-                        <p className="font-mono text-[11px] uppercase tracking-[0.28em] text-ink/40">
-                            Written by Abhijith P A · Abi Solutions
+                </aside>
+                <div className="min-w-0 lg:col-span-8 lg:col-start-5">
+                    {post.content.map((section, i) => (
+                        <RenderSection key={i} section={section} />
+                    ))}
+                    <footer className="mt-14 flex items-center justify-between border-t border-ink pt-6">
+                        <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-ink-muted">
+                            Thanks for reading
                         </p>
                         <Link
                             href="/blog"
-                            className="inline-flex items-center gap-2 rounded-full border border-line bg-background px-4 py-2 font-mono text-[11px] uppercase tracking-[0.2em] text-ink/70 transition hover:border-accent hover:text-accent"
+                            className="btn-ghost px-5 py-3"
                         >
-                            <svg
-                                width="14"
-                                height="14"
-                                viewBox="0 0 24 24"
-                                fill="none"
-                                stroke="currentColor"
-                                strokeWidth="2"
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                            >
-                                <line x1="19" y1="12" x2="5" y2="12" />
-                                <polyline points="12 19 5 12 12 5" />
-                            </svg>
-                            All Posts
+                            All posts
                         </Link>
-                    </div>
-                </footer>
-            </article>
-        </SectionWrapper>
+                    </footer>
+                </div>
+            </div>
+        </article>
     );
 }

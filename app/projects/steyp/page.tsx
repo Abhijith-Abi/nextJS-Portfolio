@@ -91,7 +91,7 @@ export default function SteypPage() {
                 dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
             />
             <Navbar />
-            <div className="pt-24">
+            <div className="pt-14">
                 <SectionWrapper id="steyp" index="03" label="Project">
                     <article className="mx-auto max-w-4xl">
                         <div className="mb-12">

@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, type CSSProperties } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 
 /**
  * Ambient drift of paper petals across the hero.
@@ -8,7 +8,7 @@ import { useMemo, type CSSProperties } from "react";
  * Pure CSS animation; randomized once via useMemo.
  * Respects prefers-reduced-motion through globals.css.
  */
-const COLORS = ["#C6F24E", "#E3FF8A", "#94C227", "#F5F5F3"];
+const COLORS = ["#E7A59C", "#D9573D", "#F1CBC3", "#B3321B"];
 
 type PetalSpec = {
     id: number;
@@ -31,8 +31,10 @@ export function PetalDrift({
     count?: number;
     className?: string;
 }) {
-    const petals = useMemo<PetalSpec[]>(
-        () =>
+    // Randomised after mount so server and client markup match.
+    const [petals, setPetals] = useState<PetalSpec[]>([]);
+    useEffect(() => {
+        setPetals(
             Array.from({ length: count }, (_, i) => {
                 const layer = i % 3; // 0 = front sharp, 1 = mid, 2 = far blurred
                 return {
@@ -51,8 +53,8 @@ export function PetalDrift({
                     color: COLORS[i % COLORS.length],
                 };
             }),
-        [count],
-    );
+        );
+    }, [count]);
 
     return (
         <div

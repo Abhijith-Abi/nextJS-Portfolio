@@ -53,19 +53,21 @@ export function FAQSection() {
     useEffect(() => {
         const hash = window.location.hash.replace("#", "");
         if (hash && homeFaqs.some((f) => f.id === hash)) {
-            setOpenIds((prev) => new Set([...Array.from(prev), hash]));
+            setOpenIds(new Set([hash]));
         }
     }, []);
 
+    // One answer open at a time; opening another closes the current one.
+    // While a search is active, matching answers may stay open together.
     const toggleItem = (id: string) => {
         setOpenIds((prev) => {
-            const next = new Set(prev);
-            if (next.has(id)) {
+            if (prev.has(id)) {
+                const next = new Set(prev);
                 next.delete(id);
-            } else {
-                next.add(id);
+                return next;
             }
-            return next;
+            if (query.trim()) return new Set([...Array.from(prev), id]);
+            return new Set([id]);
         });
     };
 
@@ -151,7 +153,7 @@ export function FAQSection() {
                     </span>
                     <h2
                         id="faq-heading"
-                        className="font-display text-[clamp(2rem,4.2vw,3.2rem)] font-bold leading-[1.08] tracking-tight text-ink"
+                        className="font-display text-[clamp(1.6rem,4.2vw,3.2rem)] font-extrabold uppercase leading-[0.98] tracking-tight text-ink"
                     >
                         Frequently Asked Questions
                     </h2>
@@ -254,10 +256,19 @@ export function FAQSection() {
                                 </button>
                             </h3>
 
-                            {isOpen && (
+                            <div
+                                className={`grid transition-[grid-template-rows] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                                    isOpen ? "grid-rows-[1fr]" : "grid-rows-[0fr]"
+                                }`}
+                            >
+                              <div className="overflow-hidden">
                                 <div
                                     id={`faq-answer-${f.id}`}
-                                    className="pb-6 sm:pb-7 pl-8 sm:pl-12 pr-4 sm:pr-8"
+                                    role="region"
+                                    aria-hidden={!isOpen}
+                                    className={`pb-6 sm:pb-7 pl-8 sm:pl-12 pr-4 sm:pr-8 transition-opacity duration-500 ${
+                                        isOpen ? "opacity-100" : "pointer-events-none opacity-0"
+                                    }`}
                                 >
                                     <p className="faq-answer max-w-3xl text-sm leading-relaxed text-ink/80 sm:text-[15px]">
                                         {f.answer}
@@ -280,7 +291,8 @@ export function FAQSection() {
                                         </ol>
                                     )}
                                 </div>
-                            )}
+                              </div>
+                            </div>
                         </div>
                     );
                 })}

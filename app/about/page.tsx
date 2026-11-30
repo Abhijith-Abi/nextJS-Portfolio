@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { Navbar } from "../../components/Navbar";
-import { AboutSection } from "../../components/AboutSection";
-import { ExperienceSection } from "../../components/ExperienceSection";
+import { ProfileSection } from "../../components/home/ProfileSection";
+import { ExperienceList } from "../../components/home/ExperienceList";
+import { PageHero } from "../../components/PageHero";
 import { Footer } from "../../components/Footer";
 import { portfolioPhotos } from "../../lib/photos";
 
@@ -164,11 +165,16 @@ export default function AboutPage() {
                 dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
             />
             <Navbar />
-            <div className="pt-24">
-                <AboutSection />
-                <ExperienceSection />
-                <Footer />
-            </div>
+            <PageHero
+                eyebrow="About — Founder & engineer"
+                title={"About\nAbhijith"}
+                ghost="Abi"
+                intro="Full stack developer and AI engineer in Wayanad, Kerala. Founder of Abi Solutions."
+                crumbs={[{ label: "About" }]}
+            />
+            <ProfileSection />
+            <ExperienceList />
+            <Footer />
         </main>
     );
 }

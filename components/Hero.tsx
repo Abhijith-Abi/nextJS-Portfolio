@@ -1,193 +1,163 @@
 "use client";
 
-import { motion } from "framer-motion";
-import Image from "next/image";
-import { ArrowRight, ArrowUpRight, MapPin, Terminal } from "lucide-react";
+import { useRef } from "react";
+import { ArrowDown, ArrowUpRight, MapPin } from "lucide-react";
 import { AnimeCounter } from "./motion/AnimeCounter";
-
-const ease: [number, number, number, number] = [0.22, 1, 0.36, 1];
-
-const STACK_ITEMS = [
-    "React",
-    "Next.js",
-    "TypeScript",
-    "Python & Django",
-    "AWS",
-    "PostgreSQL",
-    "AI Automation",
-    "ERP Systems",
-];
+import { SplitText } from "./fx/SplitText";
+import { Reveal } from "./fx/Reveal";
+import { MaskImage } from "./fx/MaskImage";
+import { gsap, reducedMotion, useIsoLayoutEffect } from "./fx/gsap";
+import { scrollToId } from "./fx/scroll";
 
 const FIGURES = [
     { v: 4, suffix: "+", label: "Years in production" },
     { v: 20, suffix: "+", label: "Systems shipped" },
     { v: 5, suffix: "+", label: "Sectors served" },
-    { v: 100, suffix: "%", label: "Founder attention" },
 ];
 
-/** Smooth-scroll for in-page anchors; the href still works without JS. */
-function smoothScroll(event: React.MouseEvent<HTMLAnchorElement>, id: string) {
-    const el = document.getElementById(id);
-    if (!el) return;
-    event.preventDefault();
-    el.scrollIntoView({ behavior: "smooth", block: "start" });
-    history.replaceState(null, "", `#${id}`);
-}
-
 export function Hero() {
+    const root = useRef<HTMLElement>(null);
+    const copy = useRef<HTMLDivElement>(null);
+
+    // Scroll-linked: hero copy lifts and fades.
+    useIsoLayoutEffect(() => {
+        const el = root.current;
+        if (!el || reducedMotion()) return;
+        const ctx = gsap.context(() => {
+            gsap.to(copy.current, {
+                yPercent: -14,
+                opacity: 0.15,
+                ease: "none",
+                scrollTrigger: {
+                    trigger: el,
+                    start: "40% top",
+                    end: "bottom top",
+                    scrub: true,
+                },
+            });
+        }, el);
+        return () => ctx.revert();
+    }, []);
+
     return (
         <section
             id="home"
-            className="relative isolate flex min-h-[92svh] w-full flex-col justify-between overflow-hidden bg-background pt-20 sm:pt-24 lg:pt-20"
+            ref={root}
+            className="relative isolate flex min-h-[100svh] w-full flex-col overflow-hidden bg-background pt-24 sm:pt-28"
         >
-            <div className="container-width relative z-10 flex w-full flex-1 flex-col">
-                <div className="grid flex-1 items-center gap-10 py-8 lg:grid-cols-[1.15fr_1fr] lg:gap-16 lg:py-10">
-                    {/* LEFT — founder intro */}
-                    <div className="flex min-w-0 flex-col items-start justify-center">
-                        <div className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-2">
-                            <nav
-                                aria-label="Breadcrumb"
-                                className="font-mono text-[11px] uppercase tracking-[0.12em] text-ink/40"
-                            >
-                                <ol className="flex items-center gap-2">
-                                    <li>
-                                        <a
-                                            href="/"
-                                            aria-current="page"
-                                            className="transition-colors hover:text-ink"
-                                        >
-                                            Home
-                                        </a>
-                                    </li>
-                                </ol>
-                            </nav>
-                            <span aria-hidden className="text-line2">
-                                /
-                            </span>
-                            <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-accent">
-                                Founder · Lead Engineer
-                            </span>
-                        </div>
+            <div ref={copy} className="container-width relative z-10 flex flex-1 flex-col">
+                <div className="grid flex-1 items-end gap-x-8 gap-y-10 lg:grid-cols-12">
+                    {/* Copy */}
+                    <div className="flex flex-col justify-center pb-4 lg:col-span-7 lg:self-center lg:pb-10">
+                        <Reveal mode="intro" delay={0.1} y={20}>
+                            <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-ink-muted">
+                                <span className="text-accent">●</span>&nbsp; Full stack developer
+                                &amp; AI engineer — Wayanad, Kerala
+                            </p>
+                        </Reveal>
 
-                        <h1 id="hero-title" className="w-full">
-                            <span className="block font-display text-[clamp(2.5rem,5.8vw,4.4rem)] font-bold leading-[1.04] tracking-tight text-ink">
-                                Abhijith P A<span className="text-accent">.</span>
-                            </span>
-                            <span className="mt-2 block text-[clamp(1.15rem,2.4vw,1.65rem)] font-medium text-ink-muted">
-                                Full stack developer & AI engineer
-                            </span>
+                        <h1
+                            id="hero-title"
+                            className="mt-5 font-display text-[clamp(2.6rem,min(16vw,17svh),9.5rem)] lg:text-[clamp(2.6rem,min(12vw,17svh),9.5rem)] font-extrabold uppercase leading-[0.88] tracking-[-0.03em] text-ink"
+                        >
+                            <SplitText
+                                as="span"
+                                mode="intro"
+                                stagger={0.09}
+                                text={"Abhijith\nP A"}
+                            />
                         </h1>
 
-                        <p
-                            id="hero-summary"
-                            className="mt-5 max-w-xl text-base leading-relaxed text-ink/75"
-                        >
-                            Founder of{" "}
-                            <strong className="font-semibold text-ink">
-                                Abi Solutions
-                            </strong>
-                            , based in Wayanad, Kerala. Building high-throughput ERP tools, web applications, and autonomous AI automation for businesses globally.
-                        </p>
-
-                        <div className="mt-7 flex flex-wrap items-center gap-3">
-                            <a
-                                href="#projects"
-                                onClick={(e) => smoothScroll(e, "projects")}
-                                className="btn-primary group inline-flex items-center gap-2 px-5 py-2.5 text-sm font-medium"
+                        <Reveal mode="intro" delay={0.5}>
+                            <p
+                                id="hero-summary"
+                                className="mt-7 max-w-md text-[15px] leading-relaxed text-ink-muted sm:text-base"
                             >
-                                <span>View selected work</span>
-                                <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
-                            </a>
-                            <a
-                                href="#contact"
-                                onClick={(e) => smoothScroll(e, "contact")}
-                                className="btn-ghost inline-flex items-center gap-2 px-5 py-2.5 text-sm font-medium"
-                            >
-                                <span>Start a commission</span>
-                                <ArrowUpRight className="h-4 w-4" />
-                            </a>
-                        </div>
-
-                        <div className="mt-6 flex items-center gap-2 font-mono text-[11px] text-ink/45">
-                            <MapPin className="h-3.5 w-3.5 shrink-0 text-accent" />
-                            11.6854° N, 76.132° E — Wayanad, Kerala
-                        </div>
+                                Founder of{" "}
+                                <strong className="font-semibold text-ink">
+                                    Abi Solutions
+                                </strong>{" "}
+                                and Senior Front-End Developer at AlgoBiz. I build
+                                high-throughput ERP tools, fast web apps and autonomous
+                                AI automation for businesses worldwide.
+                            </p>
+                        </Reveal>
+                        <Reveal mode="intro" delay={0.65}>
+                            <div className="mt-7 flex flex-wrap items-center gap-3">
+                                <a
+                                    href="#projects"
+                                    onClick={(e) => {
+                                        e.preventDefault();
+                                        scrollToId("projects");
+                                    }}
+                                    className="btn-primary group gap-2 whitespace-nowrap px-6 py-3.5"
+                                >
+                                    View selected work
+                                    <ArrowDown className="h-3.5 w-3.5 transition-transform group-hover:translate-y-0.5" />
+                                </a>
+                                <a
+                                    href="#contact"
+                                    onClick={(e) => {
+                                        e.preventDefault();
+                                        scrollToId("contact");
+                                    }}
+                                    className="btn-ghost gap-2 whitespace-nowrap px-6 py-3.5"
+                                >
+                                    Start a project
+                                    <ArrowUpRight className="h-3.5 w-3.5" />
+                                </a>
+                            </div>
+                            <p className="mt-6 flex items-center gap-2 font-mono text-[11px] text-ink-muted">
+                                <MapPin className="h-3.5 w-3.5 text-accent" />
+                                11.6854° N, 76.132° E
+                            </p>
+                        </Reveal>
                     </div>
 
-                    {/* RIGHT — portrait plate */}
-                    <div className="relative mx-auto w-full max-w-md lg:mx-0 lg:max-w-none">
-                        {/* portrait frame */}
-                        <div className="relative overflow-hidden rounded-xl border border-line bg-surface">
-                            <div className="relative aspect-[4/5] w-full lg:aspect-auto lg:h-[min(52vh,500px)]">
-                                <Image
-                                    src="/photos/abhijith-pa-founder-portrait.webp"
-                                    alt="Abhijith P A — web developer in Wayanad, Kerala"
-                                    fill
-                                    priority
-                                    unoptimized
-                                    sizes="(max-width: 1024px) 90vw, 520px"
-                                    className="object-cover object-[50%_18%] grayscale transition-all duration-500 hover:grayscale-0"
-                                />
-                            </div>
-                        </div>
-
-                        {/* docked status card */}
-                        <div className="absolute -bottom-4 left-4 z-10 flex items-center gap-3 rounded-lg border border-line bg-surface p-2.5 px-3.5">
-                            <span className="h-2 w-2 rounded-full bg-accent-emerald shrink-0" />
-                            <span>
-                                <span className="block font-medium text-xs text-ink leading-tight">
-                                    Open for projects
-                                </span>
-                                <span className="block font-mono text-[10px] text-ink-muted">
-                                    Booking Q2 · Remote / On-site
-                                </span>
-                            </span>
+                    {/* Portrait */}
+                    <div className="relative mx-auto w-[min(78vw,26rem)] lg:col-span-5 lg:mx-0 lg:ml-auto lg:w-[min(100%,calc(66svh*0.8),30rem)]">
+                        <MaskImage
+                            mode="intro"
+                            delay={0.3}
+                            priority
+                            src="/photos/abhijith-pa-hero-hoodie.webp"
+                            alt="Abhijith P A — web developer in Wayanad, Kerala"
+                            className="relative aspect-[4/5] w-full"
+                            imgClassName="object-cover object-[50%_28%]"
+                            sizes="(max-width: 1024px) 78vw, 30rem"
+                        />
+                        <div
+                            aria-hidden
+                            className="absolute -left-3 bottom-[14%] flex h-24 w-24 items-center justify-center rounded-full bg-accent text-background sm:-left-8 sm:h-28 sm:w-28"
+                        >
+                            <svg viewBox="0 0 100 100" className="absolute inset-0 animate-spin-slow">
+                                <defs>
+                                    <path id="hero-circle" d="M50,50 m-38,0 a38,38 0 1,1 76,0 a38,38 0 1,1 -76,0" />
+                                </defs>
+                                <text className="fill-current font-mono text-[8.5px] uppercase">
+                                    <textPath href="#hero-circle" textLength="236" lengthAdjust="spacing">
+                                        Open for projects • Available now •
+                                    </textPath>
+                                </text>
+                            </svg>
+                            <span className="font-display text-xl font-extrabold">↗</span>
                         </div>
                     </div>
                 </div>
 
-                {/* Figures strip */}
-                <div className="mt-12 grid grid-cols-2 border-t border-line sm:mt-14 sm:grid-cols-4">
+                {/* Figures */}
+                <dl className="mt-8 grid grid-cols-3 border-t border-ink/80 py-5 sm:mt-10">
                     {FIGURES.map((f, i) => (
-                        <div
-                            key={f.label}
-                            className={`px-3 py-5 sm:px-6 sm:py-6 ${
-                                i % 2 === 1 ? "border-l border-line" : ""
-                            } ${
-                                i > 0
-                                    ? "border-t border-line sm:border-t-0"
-                                    : ""
-                            } ${i === 2 ? "sm:border-l" : ""}`}
-                        >
-                            <div className="font-display tabular-nums text-3xl font-bold tracking-tight text-ink sm:text-4xl lg:text-[2.4rem]">
+                        <div key={f.label} className={`flex flex-col gap-1 px-2 sm:flex-row sm:items-baseline sm:gap-4 sm:px-6 ${i ? "border-l border-line" : "pl-0 sm:pl-0"}`}>
+                            <dd className="order-1 font-display text-3xl font-extrabold tabular-nums text-ink sm:text-5xl">
                                 <AnimeCounter to={f.v} suffix={f.suffix} />
-                            </div>
-                            <div className="mt-1 font-mono text-[10px] uppercase tracking-[0.1em] text-ink-muted">
+                            </dd>
+                            <dt className="order-2 font-mono text-[10px] uppercase tracking-[0.12em] text-ink-muted">
                                 {f.label}
-                            </div>
+                            </dt>
                         </div>
                     ))}
-                </div>
-            </div>
-
-            {/* Stack bar */}
-            <div className="relative z-10 mt-8 border-y border-line bg-surface/80 lg:mt-10">
-                <div className="container-width flex flex-wrap items-center gap-3 py-3">
-                    <span className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.12em] text-accent mr-3">
-                        <Terminal className="h-3.5 w-3.5" />
-                        Stack
-                    </span>
-                    <div className="flex flex-wrap items-center gap-2">
-                        {STACK_ITEMS.map((item) => (
-                            <span
-                                key={item}
-                                className="rounded border border-line px-2.5 py-1 font-mono text-[11px] text-ink/70"
-                            >
-                                {item}
-                            </span>
-                        ))}
-                    </div>
-                </div>
+                </dl>
             </div>
         </section>
     );

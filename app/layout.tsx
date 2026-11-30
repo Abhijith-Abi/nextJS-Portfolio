@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Inter, Space_Mono, Instrument_Serif } from "next/font/google";
+import { Inter, Space_Mono, Instrument_Serif, Syne } from "next/font/google";
 import "./globals.css";
 import { GoogleAnalytics } from "../components/GoogleAnalytics";
 import { PreviewWidget } from "../components/PreviewWidget";
@@ -7,6 +7,10 @@ import { CONTACT, SAME_AS, SCHEMA_IDS, SITE_URL } from "../lib/site";
 import { SmoothScroll } from "../components/SmoothScroll";
 import { SwCleanup } from "../components/SwCleanup";
 import { Loader } from "../components/Loader";
+import { CursorFollower } from "../components/CursorFollower";
+import { Leaves } from "../components/fx/Leaves";
+import { PageTransition } from "../components/fx/PageTransition";
+import { PageFx } from "../components/fx/PageFx";
 import { CommandPalette } from "../components/CommandPalette";
 import { HydrationCleanup } from "../components/HydrationCleanup";
 import { portfolioPhotos } from "../lib/photos";
@@ -25,6 +29,13 @@ const spaceMono = Space_Mono({
     display: "swap",
 });
 
+const syne = Syne({
+    subsets: ["latin"],
+    weight: ["500", "700"],
+    variable: "--font-display",
+    display: "swap",
+});
+
 const instrumentSerif = Instrument_Serif({
     subsets: ["latin"],
     weight: "400",
@@ -34,7 +45,7 @@ const instrumentSerif = Instrument_Serif({
 });
 
 export const viewport = {
-    themeColor: "#0A0A0B",
+    themeColor: "#ECEBE7",
 };
 
 export const metadata: Metadata = {
@@ -317,8 +328,8 @@ export const metadata: Metadata = {
         "google-site-verification": "google008d788f2689e4cb",
         // Standard name; Next 14 only emits the legacy apple-* variant.
         "mobile-web-app-capable": "yes",
-        "theme-color": "#0A0A0B",
-        "msapplication-TileColor": "#0A0A0B",
+        "theme-color": "#ECEBE7",
+        "msapplication-TileColor": "#ECEBE7",
     },
 };
 
@@ -637,11 +648,11 @@ export default function RootLayout({
         <html
             lang="en"
             style={{
-                colorScheme: "dark",
+                colorScheme: "light",
                 // Hard lock: graphite survives even if cached CSS goes stale
-                backgroundColor: "#0A0A0B",
+                backgroundColor: "#ECEBE7",
             }}
-            className={`${inter.variable} ${spaceMono.variable} ${instrumentSerif.variable}`}
+            className={`${inter.variable} ${spaceMono.variable} ${instrumentSerif.variable} ${syne.variable}`}
         >
             <head>
                 <link
@@ -666,7 +677,7 @@ export default function RootLayout({
             </head>
             <body
                 className="bg-background font-sans text-ink antialiased"
-                style={{ backgroundColor: "#0A0A0B" }}
+                style={{ backgroundColor: "#ECEBE7" }}
             >
                 <a
                     href="#main-content"
@@ -675,6 +686,10 @@ export default function RootLayout({
                     Skip to main content
                 </a>
                 <Loader />
+                <CursorFollower />
+                <PageTransition />
+                <Leaves />
+                <PageFx />
                 <SwCleanup />
                 <CommandPalette />
                 <SmoothScroll>{children}</SmoothScroll>

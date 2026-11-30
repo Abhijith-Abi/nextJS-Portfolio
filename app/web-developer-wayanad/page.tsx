@@ -306,7 +306,7 @@ export default function WebDeveloperWayanadPage() {
                 dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
             />
             <Navbar />
-            <div className="pt-24">
+            <div className="pt-14">
                 <SectionWrapper id="web-developer-wayanad">
                     <article className="mx-auto max-w-3xl">
                         <h1 className="font-display text-[clamp(1.8rem,5vw,3.5rem)] font-bold leading-[0.95] tracking-tight text-ink">

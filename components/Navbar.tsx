@@ -1,9 +1,10 @@
 "use client";
 
-import { motion, useMotionValueEvent, useScroll } from "framer-motion";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
+import { gsap, introDelay, reducedMotion } from "./fx/gsap";
+import { scrollToId } from "./fx/scroll";
 
 const navItems = [
     { id: "home", href: "/", label: "Home", num: "01" },
@@ -14,225 +15,229 @@ const navItems = [
     { id: "contact", href: "/contact", label: "Contact", num: "06" },
 ];
 
-/** Smooth-scroll for in-page anchors; the href still works without JS. */
-function scrollToSection(
-    event: React.MouseEvent<HTMLAnchorElement>,
-    id: string,
-) {
-    const el = document.getElementById(id);
-    if (!el) return;
-    event.preventDefault();
-    el.scrollIntoView({ behavior: "smooth", block: "start" });
-    history.replaceState(null, "", id === "home" ? "/" : `#${id}`);
-}
+const SCROLL_IDS = new Set(["home", "about", "projects", "contact"]);
 
 export function Navbar() {
     const [open, setOpen] = useState(false);
+    const [active, setActive] = useState("");
     const [scrolled, setScrolled] = useState(false);
-    const { scrollY } = useScroll();
     const pathname = usePathname();
     const isHome = pathname === "/";
+    const overlay = useRef<HTMLDivElement>(null);
+    const header = useRef<HTMLElement>(null);
+    const tl = useRef<gsap.core.Timeline | null>(null);
 
-    useMotionValueEvent(scrollY, "change", (latest) => {
-        setScrolled(latest > 20);
-    });
+    // Sticky header: always visible, gains a blurred bar once the page scrolls.
+    useEffect(() => {
+        const onScroll = () => setScrolled(window.scrollY > 30);
+        onScroll();
+        window.addEventListener("scroll", onScroll, { passive: true });
+        return () => window.removeEventListener("scroll", onScroll);
+    }, []);
 
-    const handleClick = (
-        event: React.MouseEvent<HTMLAnchorElement>,
-        item: (typeof navItems)[number],
-    ) => {
-        scrollToSection(event, item.id);
+    // Scroll-spy: highlight the nav link of the section in view (home only).
+    useEffect(() => {
+        if (!isHome) return;
+        const map: Record<string, string> = { about: "about", skills: "about", projects: "projects", experience: "projects", contact: "contact", faq: "contact", testimonials: "projects" };
+        const els = Object.keys(map)
+            .map((id) => document.getElementById(id))
+            .filter((e): e is HTMLElement => !!e);
+        const io = new IntersectionObserver(
+            (entries) => {
+                entries.forEach((e) => {
+                    if (e.isIntersecting) setActive(map[e.target.id]);
+                });
+            },
+            { rootMargin: "-45% 0px -50% 0px" },
+        );
+        els.forEach((el) => io.observe(el));
+        const top = () => window.scrollY < 200 && setActive("");
+        window.addEventListener("scroll", top, { passive: true });
+        return () => {
+            io.disconnect();
+            window.removeEventListener("scroll", top);
+        };
+    }, [isHome]);
+
+    // Intro: header drops in once the loader lifts.
+    useEffect(() => {
+        const el = header.current;
+        if (!el || reducedMotion()) return;
+        const ctx = gsap.context(() => {
+            gsap.fromTo(
+                el,
+                { yPercent: -100, opacity: 0 },
+                {
+                    yPercent: 0,
+                    opacity: 1,
+                    duration: 1,
+                    ease: "expo.out",
+                    delay: introDelay() + 0.2,
+                    clearProps: "transform,opacity",
+                },
+            );
+        }, el);
+        return () => ctx.revert();
+    }, []);
+
+    // Overlay timeline.
+    useEffect(() => {
+        const el = overlay.current;
+        if (!el) return;
+        const links = el.querySelectorAll(".mn-in");
+        gsap.set(el, { clipPath: "inset(0% 0% 100% 0%)", visibility: "hidden" });
+        const t = gsap.timeline({ paused: true });
+        t.set(el, { visibility: "visible" })
+            .to(el, {
+                clipPath: "inset(0% 0% 0% 0%)",
+                duration: 0.9,
+                ease: "expo.inOut",
+            })
+            .fromTo(
+                links,
+                { yPercent: 115 },
+                { yPercent: 0, duration: 1, ease: "expo.out", stagger: 0.06 },
+                "-=0.45",
+            );
+        t.eventCallback("onReverseComplete", () => {
+            gsap.set(el, { visibility: "hidden" });
+        });
+        tl.current = t;
+        return () => {
+            t.kill();
+        };
+    }, []);
+
+    useEffect(() => {
+        const t = tl.current;
+        if (!t) return;
+        if (open) {
+            t.timeScale(1).play();
+            document.documentElement.classList.add("menu-open");
+            window.__lenis?.stop();
+        } else {
+            t.timeScale(1.6).reverse();
+            document.documentElement.classList.remove("menu-open");
+            window.__lenis?.start();
+        }
+    }, [open]);
+
+    useEffect(() => {
+        const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+        window.addEventListener("keydown", onKey);
+        return () => window.removeEventListener("keydown", onKey);
+    }, []);
+
+    const go = (e: React.MouseEvent<HTMLAnchorElement>, id: string) => {
         setOpen(false);
+        if (!isHome || !SCROLL_IDS.has(id)) return;
+        e.preventDefault();
+        window.setTimeout(() => scrollToId(id), open ? 650 : 0);
     };
-
-    const activeLabel =
-        navItems.find(
-            (i) => isHome && i.id !== "blog" && i.href === pathname,
-        ) !== undefined;
 
     return (
         <>
-        <motion.header
-            role="banner"
-            initial={{ y: -60, opacity: 0 }}
-            animate={{ y: 0, opacity: 1 }}
-            transition={{
-                duration: 0.7,
-                ease: [0.22, 1, 0.36, 1],
-                delay: 1.2,
-            }}
-            className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${
-                scrolled
-                    ? "border-b border-line bg-background/85 backdrop-blur-xl"
-                    : "border-b border-transparent"
-            }`}
-        >
-            <nav
-                aria-label="Primary"
-                className="container-width relative flex items-center justify-between py-3.5 sm:py-4"
+            <header
+                ref={header}
+                role="banner"
+                className={`fixed inset-x-0 top-0 z-[60] transition-[background-color,box-shadow] duration-500 ${
+                    scrolled && !open
+                        ? "bg-background/85 shadow-[0_1px_0_rgba(18,18,18,0.12)] backdrop-blur-md"
+                        : "bg-transparent"
+                }`}
             >
-                <Link
-                    href="/"
-                    onClick={() => setOpen(false)}
-                    className="group flex items-center gap-2.5 transition-opacity duration-200 hover:opacity-70"
+                <nav
+                    aria-label="Primary"
+                    className={`container-width flex items-center justify-between transition-[padding] duration-500 ${scrolled ? "py-3" : "py-4 sm:py-5"}`}
                 >
-                    {/* Decorative: the name next to it is the link text. A
-                        background keeps the hero portrait as the page's
-                        first (eager, LCP) image. */}
-                    <span
-                        aria-hidden
-                        className="relative flex h-8 w-8 shrink-0 overflow-hidden rounded-full border border-line bg-surface2 bg-cover bg-center"
-                        style={{ backgroundImage: "url(/avatar.webp)" }}
-                    />
-                    <span className="font-display text-sm font-bold tracking-tight text-ink">
-                        Abhijith P A
-                        <span className="text-accent">.</span>
-                    </span>
-                </Link>
+                    <Link
+                        href="/"
+                        onClick={() => setOpen(false)}
+                        className="font-display text-[15px] font-extrabold uppercase tracking-tight text-ink"
+                    >
+                        Abhijith P A<span className="text-accent">.</span>
+                    </Link>
 
-                <ul className="hidden items-center gap-1 lg:flex">
-                    {navItems.map((item) => {
-                        const scrollTarget =
-                            isHome && item.id !== "blog" && item.id !== "services";
-                        return (
-                            <li key={item.id}>
-                                {scrollTarget ? (
-                                    <a
-                                        href={`#${item.id}`}
-                                        onClick={(e) => handleClick(e, item)}
-                                        className="group relative rounded-md px-3 py-1.5 text-[13px] font-medium text-ink-muted transition hover:text-ink cursor-pointer"
-                                    >
-                                        <span className="relative z-10">
-                                            {item.label}
-                                        </span>
-                                        <span className="pointer-events-none absolute -bottom-0.5 left-1/2 h-[1px] w-0 -translate-x-1/2 bg-accent transition-all duration-200 group-hover:w-4" />
-                                    </a>
-                                ) : (
+                    <ul className="hidden items-center gap-8 lg:flex">
+                        {navItems
+                            .filter((i) => i.id !== "home")
+                            .map((item) => (
+                                <li key={item.id}>
                                     <Link
-                                        href={item.href}
-                                        className="group relative rounded-md px-3 py-1.5 text-[13px] font-medium text-ink-muted transition hover:text-ink"
+                                        href={isHome && SCROLL_IDS.has(item.id) ? `/#${item.id}` : item.href}
+                                        onClick={(e) => go(e, item.id)}
+                                        className={`link-underline font-mono text-[11px] uppercase tracking-[0.16em] ${active === item.id ? "text-accent [background-size:100%_1px]" : "text-ink"}`}
+                                        aria-current={active === item.id ? "location" : undefined}
                                     >
-                                        <span className="relative z-10">
-                                            {item.label}
-                                        </span>
-                                        <span className="pointer-events-none absolute -bottom-0.5 left-1/2 h-[1px] w-0 -translate-x-1/2 bg-accent transition-all duration-200 group-hover:w-4" />
+                                        {item.label}
                                     </Link>
-                                )}
-                            </li>
-                        );
-                    })}
-                </ul>
-
-                <div className="flex items-center gap-2">
-                    {isHome ? (
-                        <a
-                            href="#contact"
-                            onClick={(e) => scrollToSection(e, "contact")}
-                            className="btn-primary hidden items-center gap-2 px-3.5 py-1.5 text-xs md:inline-flex cursor-pointer"
-                        >
-                            <span className="h-1.5 w-1.5 rounded-full bg-accent-emerald shrink-0" />
-                            Available for work
-                        </a>
-                    ) : (
-                        <Link
-                            href="/contact"
-                            className="btn-primary hidden items-center gap-2 px-3.5 py-1.5 text-xs md:inline-flex"
-                        >
-                            <span className="h-1.5 w-1.5 rounded-full bg-accent-emerald shrink-0" />
-                            Available for work
-                        </Link>
-                    )}
+                                </li>
+                            ))}
+                    </ul>
 
                     <button
                         type="button"
-                        className="surface inline-flex h-8 w-8 items-center justify-center rounded-md text-ink transition hover:border-accent/40 lg:hidden cursor-pointer"
                         onClick={() => setOpen((v) => !v)}
-                        aria-label="Toggle navigation"
+                        aria-expanded={open}
+                        aria-controls="site-menu"
+                        data-cursor="Menu"
+                        className="group flex items-center gap-3 font-mono text-[11px] uppercase tracking-[0.18em] text-ink"
                     >
-                        <span className="sr-only">Toggle navigation</span>
-                        <div className="space-y-1">
+                        <span>{open ? "Close" : "Menu"}</span>
+                        <span className="relative block h-3 w-8">
                             <span
-                                className={`block h-0.5 w-4 bg-ink transition-transform duration-200 ${
-                                    open ? "translate-y-1.5 rotate-45" : ""
+                                className={`absolute left-0 h-px w-full bg-ink transition-all duration-500 ${
+                                    open ? "top-1.5 rotate-45" : "top-0 group-hover:w-5"
                                 }`}
                             />
                             <span
-                                className={`block h-0.5 w-4 bg-ink transition-opacity duration-200 ${
-                                    open ? "opacity-0" : ""
+                                className={`absolute left-0 h-px w-full bg-ink transition-all duration-500 ${
+                                    open ? "top-1.5 -rotate-45" : "top-3"
                                 }`}
                             />
-                            <span
-                                className={`block h-0.5 w-4 bg-ink transition-transform duration-200 ${
-                                    open ? "-translate-y-1.5 -rotate-45" : ""
-                                }`}
-                            />
-                        </div>
+                        </span>
                     </button>
-                </div>
+                </nav>
+            </header>
 
-                {open && (
-                    <motion.div
-                        initial={{ opacity: 0, y: -10, scale: 0.98 }}
-                        animate={{ opacity: 1, y: 0, scale: 1 }}
-                        exit={{ opacity: 0, y: -10, scale: 0.98 }}
-                        className="surface-card absolute left-3 right-3 top-full mt-2 rounded-2xl border border-line p-3 shadow-soft backdrop-blur-2xl lg:hidden z-50 max-h-[80vh] overflow-y-auto"
-                    >
-                        <ul className="space-y-1 text-sm font-medium text-ink">
-                            {navItems.map((item) =>
-                                isHome &&
-                                item.id !== "blog" &&
-                                item.id !== "services" ? (
-                                    <li key={item.id}>
-                                        <a
-                                            href={`#${item.id}`}
-                                            onClick={(e) => handleClick(e, item)}
-                                            className="flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-left transition hover:bg-ink/[0.04] hover:text-accent cursor-pointer"
-                                        >
-                                            <span className="font-medium">
-                                                {item.label}
-                                            </span>
-                                            <span className="font-mono text-[10px] text-ink/40">
-                                                {item.num}
-                                            </span>
-                                        </a>
-                                    </li>
-                                ) : (
-                                    <li key={item.id}>
-                                        <Link
-                                            href={item.href}
-                                            onClick={() => setOpen(false)}
-                                            className="flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-left transition hover:bg-ink/[0.04] hover:text-accent"
-                                        >
-                                            <span className="font-medium">
-                                                {item.label}
-                                            </span>
-                                            <span className="font-mono text-[10px] text-ink/40">
-                                                {item.num}
-                                            </span>
-                                        </Link>
-                                    </li>
-                                ),
-                            )}
-                            <li className="pt-2 border-t border-line">
-                                <Link
-                                    href="/contact"
-                                    onClick={() => setOpen(false)}
-                                    className="surface flex w-full items-center justify-center gap-2 rounded-xl py-2.5 text-xs font-mono font-semibold text-accent"
-                                >
-                                    <span className="relative flex h-2 w-2">
-                                        <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-accent-emerald opacity-75" />
-                                        <span className="relative inline-flex h-2 w-2 rounded-full bg-accent-emerald" />
-                                    </span>
-                                    <span>Available for Hire</span>
-                                </Link>
-                            </li>
-                        </ul>
-                    </motion.div>
-                )}
-            </nav>
-        </motion.header>
-        {/* Target for the layout's "Skip to main content" link */}
-        <span id="main-content" tabIndex={-1} className="sr-only" />
+            <div
+                id="site-menu"
+                data-dark
+                ref={overlay}
+                aria-hidden={!open}
+                className="fixed inset-0 z-[55] flex flex-col justify-between overflow-y-auto bg-ink px-5 pb-8 pt-28 text-background sm:px-10"
+                data-lenis-prevent
+            >
+                <ul className="flex flex-col">
+                    {navItems.map((item) => (
+                        <li key={item.id} className="overflow-hidden border-b border-background/15">
+                            <Link
+                                href={isHome && SCROLL_IDS.has(item.id) ? `/#${item.id}` : item.href}
+                                onClick={(e) => go(e, item.id)}
+                                tabIndex={open ? 0 : -1}
+                                className="mn-in group flex items-baseline justify-between gap-6 py-3 sm:py-4"
+                            >
+                                <span className="font-display text-[clamp(2.4rem,8vw,6rem)] font-extrabold uppercase leading-none tracking-tight transition-transform duration-500 group-hover:translate-x-3 group-hover:text-accent2">
+                                    {item.label}
+                                </span>
+                                <span className="font-mono text-xs text-background/50">
+                                    {item.num}
+                                </span>
+                            </Link>
+                        </li>
+                    ))}
+                </ul>
+                <div className="mt-10 flex flex-col justify-between gap-6 font-mono text-[11px] uppercase tracking-[0.16em] text-background/60 sm:flex-row">
+                    <span className="overflow-hidden">
+                        <span className="mn-in block">Wayanad, Kerala — Remote worldwide</span>
+                    </span>
+                    <span className="overflow-hidden">
+                        <span className="mn-in block">Founder · Abi Solutions</span>
+                    </span>
+                </div>
+            </div>
+            {/* Target for the layout's "Skip to main content" link */}
+            <span id="main-content" tabIndex={-1} className="sr-only" />
         </>
     );
 }

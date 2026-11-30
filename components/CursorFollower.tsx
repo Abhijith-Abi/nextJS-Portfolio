@@ -1,151 +1,93 @@
 "use client";
 
-import { motion, useMotionValue, useSpring } from "framer-motion";
-import { useEffect, useState } from "react";
+import { useEffect, useRef } from "react";
+import { gsap } from "./fx/gsap";
 
 /**
- * Orbit cursor — a lime probe.
- * A small solid core rides the pointer exactly; a hairline lime ring trails
- * behind it on a spring with a tiny satellite orbiting the ring; a wide
- * soft lime spotlight breathes beneath everything (Aceternity-style mouse
- * spotlight, page-wide). Grows on interactive elements.
+ * Ink cursor: a dot that follows the pointer and a ring that lags behind.
+ * Over [data-cursor="label"] elements the ring grows and shows the label.
+ * Disabled on touch devices and for reduced motion.
  */
 export function CursorFollower() {
-    const [enabled, setEnabled] = useState(false);
-    const [hovering, setHovering] = useState(false);
-
-    const mx = useMotionValue(-200);
-    const my = useMotionValue(-200);
-
-    // Core rides the pointer almost 1:1.
-    const coreX = useSpring(mx, { stiffness: 1400, damping: 60, mass: 0.3 });
-    const coreY = useSpring(my, { stiffness: 1400, damping: 60, mass: 0.3 });
-
-    // Ring trails behind.
-    const ringX = useSpring(mx, { stiffness: 320, damping: 30, mass: 0.7 });
-    const ringY = useSpring(my, { stiffness: 320, damping: 30, mass: 0.7 });
-
-    // Spotlight drifts lazily.
-    const glowX = useSpring(mx, { stiffness: 90, damping: 24, mass: 1.1 });
-    const glowY = useSpring(my, { stiffness: 90, damping: 24, mass: 1.1 });
+    const dot = useRef<HTMLDivElement>(null);
+    const ring = useRef<HTMLDivElement>(null);
+    const label = useRef<HTMLSpanElement>(null);
 
     useEffect(() => {
-        const finePointer = window.matchMedia(
-            "(hover: hover) and (pointer: fine)",
-        ).matches;
-        const reduced = window.matchMedia(
-            "(prefers-reduced-motion: reduce)",
-        ).matches;
-        setEnabled(finePointer && !reduced);
+        const fine = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+        const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        if (!fine || reduced || !dot.current || !ring.current) return;
+
+        const d = dot.current;
+        const r = ring.current;
+        gsap.set([d, r], { xPercent: -50, yPercent: -50, opacity: 0 });
+        const dx = gsap.quickTo(d, "x", { duration: 0.12, ease: "power3" });
+        const dy = gsap.quickTo(d, "y", { duration: 0.12, ease: "power3" });
+        const rx = gsap.quickTo(r, "x", { duration: 0.5, ease: "power3" });
+        const ry = gsap.quickTo(r, "y", { duration: 0.5, ease: "power3" });
+
+        const move = (e: PointerEvent) => {
+            gsap.to([d, r], { opacity: 1, duration: 0.3, overwrite: "auto" });
+            dx(e.clientX);
+            dy(e.clientY);
+            rx(e.clientX);
+            ry(e.clientY);
+        };
+        const over = (e: PointerEvent) => {
+            const t = (e.target as HTMLElement | null)?.closest?.(
+                "[data-cursor], a, button",
+            ) as HTMLElement | null;
+            const text = t?.dataset.cursor;
+            // dark surfaces (marked data-dark) get a light cursor
+            const dark = !!(e.target as HTMLElement | null)?.closest?.("[data-dark]");
+            if (label.current) label.current.textContent = text ?? "";
+            gsap.to(r, {
+                width: text ? 96 : t ? 56 : 34,
+                height: text ? 96 : t ? 56 : 34,
+                backgroundColor: text ? "rgba(179,50,27,0.92)" : "rgba(18,18,18,0)",
+                borderColor: text
+                    ? "rgba(179,50,27,0.92)"
+                    : dark
+                      ? "rgba(236,235,231,0.75)"
+                      : "rgba(18,18,18,0.55)",
+                duration: 0.4,
+                ease: "power3.out",
+            });
+            gsap.to(d, {
+                scale: text ? 0 : 1,
+                backgroundColor: dark ? "#ECEBE7" : "#121212",
+                duration: 0.25,
+            });
+        };
+        const leave = () => gsap.to([d, r], { opacity: 0, duration: 0.3 });
+
+        window.addEventListener("pointermove", move);
+        window.addEventListener("pointerover", over);
+        document.addEventListener("pointerleave", leave);
+        document.documentElement.classList.add("has-ink-cursor");
+        return () => {
+            window.removeEventListener("pointermove", move);
+            window.removeEventListener("pointerover", over);
+            document.removeEventListener("pointerleave", leave);
+            document.documentElement.classList.remove("has-ink-cursor");
+        };
     }, []);
 
-    useEffect(() => {
-        if (!enabled) return;
-        const onMove = (e: PointerEvent) => {
-            mx.set(e.clientX);
-            my.set(e.clientY);
-        };
-        window.addEventListener("pointermove", onMove);
-        return () => window.removeEventListener("pointermove", onMove);
-    }, [enabled, mx, my]);
-
-    useEffect(() => {
-        if (!enabled) return;
-        const interactiveSel =
-            'a, button, input, textarea, select, [role="button"], [data-cursor="hover"]';
-        const onOver = (e: MouseEvent) => {
-            const t = e.target as HTMLElement | null;
-            if (t && t.closest(interactiveSel)) setHovering(true);
-        };
-        const onOut = (e: MouseEvent) => {
-            const t = e.target as HTMLElement | null;
-            const r = e.relatedTarget as HTMLElement | null;
-            if (t && t.closest(interactiveSel)) {
-                if (!r || !r.closest(interactiveSel)) setHovering(false);
-            }
-        };
-        window.addEventListener("mouseover", onOver);
-        window.addEventListener("mouseout", onOut);
-        return () => {
-            window.removeEventListener("mouseover", onOver);
-            window.removeEventListener("mouseout", onOut);
-        };
-    }, [enabled]);
-
-    if (!enabled) return null;
-
     return (
-        <>
-            {/* Page-wide mouse spotlight */}
-            <motion.div
-                aria-hidden
-                className="pointer-events-none fixed left-0 top-0 z-[90] hidden h-[560px] w-[560px] lg:block"
-                style={{
-                    x: glowX,
-                    y: glowY,
-                    translateX: "-50%",
-                    translateY: "-50%",
-                    background:
-                        "radial-gradient(circle, rgba(198,242,78,0.07) 0%, rgba(198,242,78,0.03) 35%, transparent 70%)",
-                    mixBlendMode: "screen",
-                }}
-            />
-
-            {/* Trailing ring + orbiting satellite */}
-            <motion.div
-                aria-hidden
-                className="pointer-events-none fixed left-0 top-0 z-[200] hidden lg:block"
-                style={{ x: ringX, y: ringY, translateX: "-50%", translateY: "-50%" }}
+        <div aria-hidden className="pointer-events-none fixed left-0 top-0 z-[95]">
+            <div
+                ref={ring}
+                className="fixed left-0 top-0 flex h-[34px] w-[34px] items-center justify-center rounded-full border border-ink/50"
             >
-                <motion.div
-                    animate={{
-                        width: hovering ? 64 : 34,
-                        height: hovering ? 64 : 34,
-                        borderColor: hovering
-                            ? "rgba(198,242,78,0.9)"
-                            : "rgba(245,245,243,0.55)",
-                        backgroundColor: hovering
-                            ? "rgba(198,242,78,0.10)"
-                            : "rgba(198,242,78,0)",
-                    }}
-                    transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-                    className="relative flex items-center justify-center rounded-full border"
-                    style={{
-                        boxShadow: hovering
-                            ? "0 0 28px rgba(198,242,78,0.25)"
-                            : "0 0 14px rgba(198,242,78,0.10)",
-                    }}
-                >
-                    {/* orbiting satellite */}
-                    <motion.div
-                        className="absolute inset-[-9px]"
-                        animate={{ rotate: hovering ? 45 : 360 }}
-                        transition={{
-                            duration: 3.2,
-                            ease: "linear",
-                            repeat: Infinity,
-                        }}
-                    >
-                        <span className="absolute left-1/2 top-0 h-[5px] w-[5px] -translate-x-1/2 rounded-full bg-accent" />
-                    </motion.div>
-                </motion.div>
-            </motion.div>
-
-            {/* Precise core */}
-            <motion.div
-                aria-hidden
-                className="pointer-events-none fixed left-0 top-0 z-[201] hidden lg:block"
-                style={{ x: coreX, y: coreY, translateX: "-50%", translateY: "-50%" }}
-            >
-                <motion.span
-                    animate={{
-                        scale: hovering ? 0.4 : 1,
-                        opacity: hovering ? 0.85 : 1,
-                    }}
-                    transition={{ duration: 0.2 }}
-                    className="block h-[6px] w-[6px] rounded-full bg-accent shadow-[0_0_10px_rgba(198,242,78,0.8)]"
+                <span
+                    ref={label}
+                    className="font-mono text-[10px] uppercase tracking-[0.14em] text-white"
                 />
-            </motion.div>
-        </>
+            </div>
+            <div
+                ref={dot}
+                className="fixed left-0 top-0 h-1.5 w-1.5 rounded-full bg-ink"
+            />
+        </div>
     );
 }

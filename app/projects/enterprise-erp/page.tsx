@@ -95,7 +95,7 @@ export default function EnterpriseErpPage() {
                 dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
             />
             <Navbar />
-            <div className="pt-24">
+            <div className="pt-14">
                 <SectionWrapper id="enterprise-erp" index="01" label="Project">
                     <article className="mx-auto max-w-4xl">
                         {/* Header */}

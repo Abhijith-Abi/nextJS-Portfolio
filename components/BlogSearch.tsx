@@ -37,7 +37,7 @@ export function BlogSearch({ posts }: { posts: BlogPost[] }) {
                 action="/blog"
                 method="get"
                 {...searchToolAttrs}
-                className="mb-8 flex items-center gap-2 rounded-full border border-line bg-surface/70 px-4 py-2 focus-within:border-accent"
+                className="mb-10 flex items-center gap-3 border-b border-ink px-1 py-3 transition-colors focus-within:border-accent"
             >
                 <label htmlFor="blog-search" className="sr-only">
                     Search articles
@@ -54,7 +54,7 @@ export function BlogSearch({ posts }: { posts: BlogPost[] }) {
                 />
                 <button
                     type="submit"
-                    className="rounded-full px-3 py-1.5 font-mono text-[11px] uppercase tracking-[0.2em] text-accent hover:text-ink"
+                    className="px-3 py-1.5 font-mono text-[11px] uppercase tracking-[0.2em] text-accent hover:text-ink"
                 >
                     Search
                 </button>

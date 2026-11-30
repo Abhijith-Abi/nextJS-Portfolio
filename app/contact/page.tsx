@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Navbar } from "../../components/Navbar";
 import { ContactSection } from "../../components/ContactSection";
+import { PageHero } from "../../components/PageHero";
 import { Footer } from "../../components/Footer";
 
 export const metadata: Metadata = {
@@ -161,9 +162,14 @@ export default function ContactPage() {
                 dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
             />
             <Navbar />
-            <div className="pt-24">
-                <ContactSection />
-            </div>
+            <PageHero
+                eyebrow="Contact — Let's talk"
+                title={"Start a\nproject"}
+                ghost="Hello"
+                intro="Tell me what you want to build. I reply within 24 hours."
+                crumbs={[{ label: "Contact" }]}
+            />
+            <ContactSection />
             <Footer />
         </main>
     );

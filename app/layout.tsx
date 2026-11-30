@@ -8,7 +8,6 @@ import { SmoothScroll } from "../components/SmoothScroll";
 import { SwCleanup } from "../components/SwCleanup";
 import { Loader } from "../components/Loader";
 import { CursorFollower } from "../components/CursorFollower";
-import { Leaves } from "../components/fx/Leaves";
 import { PageTransition } from "../components/fx/PageTransition";
 import { PageFx } from "../components/fx/PageFx";
 import { CommandPalette } from "../components/CommandPalette";
@@ -661,6 +660,13 @@ export default function RootLayout({
                     title="Sitemap"
                     href="/sitemap.xml"
                 />
+                {/* Skip the intro overlay on repeat visits without a flash */}
+                <script
+                    dangerouslySetInnerHTML={{
+                        __html:
+                            "try{if(sessionStorage.getItem('intro-seen')&&!/[?&]intro/.test(location.search))document.documentElement.classList.add('intro-seen')}catch(e){}",
+                    }}
+                />
                 {/* Site-wide entity graph lives in <head> so it stays out of
                     the page body's markup weight. */}
                 <script
@@ -688,7 +694,6 @@ export default function RootLayout({
                 <Loader />
                 <CursorFollower />
                 <PageTransition />
-                <Leaves />
                 <PageFx />
                 <SwCleanup />
                 <CommandPalette />

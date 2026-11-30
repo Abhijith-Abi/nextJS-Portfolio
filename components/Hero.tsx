@@ -6,6 +6,7 @@ import { AnimeCounter } from "./motion/AnimeCounter";
 import { SplitText } from "./fx/SplitText";
 import { Reveal } from "./fx/Reveal";
 import { MaskImage } from "./fx/MaskImage";
+import { Leaves } from "./fx/Leaves";
 import { gsap, reducedMotion, useIsoLayoutEffect } from "./fx/gsap";
 import { scrollToId } from "./fx/scroll";
 
@@ -45,6 +46,8 @@ export function Hero() {
             ref={root}
             className="relative isolate flex min-h-[100svh] w-full flex-col overflow-hidden bg-background pt-24 sm:pt-28"
         >
+            <Leaves />
+
             <div ref={copy} className="container-width relative z-10 flex flex-1 flex-col">
                 <div className="grid flex-1 items-end gap-x-8 gap-y-10 lg:grid-cols-12">
                     {/* Copy */}

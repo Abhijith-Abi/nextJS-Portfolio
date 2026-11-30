@@ -21,8 +21,37 @@ export function reducedMotion(): boolean {
     );
 }
 
-/** Seconds the intro loader holds the page before hero motion starts. */
-export const INTRO_DELAY = 1.5;
+const SEEN_KEY = "intro-seen";
+
+/** True once the intro loader has finished (or is skipped for this session). */
+export function introDone(): boolean {
+    if (typeof window === "undefined") return false;
+    if (window.__introPlayed) return true;
+    try {
+        return sessionStorage.getItem(SEEN_KEY) === "1";
+    } catch {
+        return false;
+    }
+}
+
+export function markIntroDone() {
+    window.__introPlayed = true;
+    try {
+        sessionStorage.setItem(SEEN_KEY, "1");
+    } catch {}
+    window.dispatchEvent(new Event("intro:done"));
+}
+
+/** Run cb as soon as the intro is over (immediately if it already is). Returns an unsubscribe. */
+export function whenIntroDone(cb: () => void): () => void {
+    if (introDone()) {
+        cb();
+        return () => {};
+    }
+    const on = () => cb();
+    window.addEventListener("intro:done", on, { once: true });
+    return () => window.removeEventListener("intro:done", on);
+}
 
 declare global {
     interface Window {
@@ -30,7 +59,4 @@ declare global {
     }
 }
 
-/** Intro motion waits for the loader on first load only, not on later navigations. */
-export function introDelay(): number {
-    return typeof window !== "undefined" && window.__introPlayed ? 0 : INTRO_DELAY;
-}
+export const INTRO_SEEN_KEY = SEEN_KEY;

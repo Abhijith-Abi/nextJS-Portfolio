@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
-import { gsap, introDelay, reducedMotion } from "./fx/gsap";
+import { gsap, introDone, reducedMotion, whenIntroDone } from "./fx/gsap";
 import { scrollToId } from "./fx/scroll";
 
 const navItems = [
@@ -63,8 +63,9 @@ export function Navbar() {
     useEffect(() => {
         const el = header.current;
         if (!el || reducedMotion()) return;
+        let off: (() => void) | undefined;
         const ctx = gsap.context(() => {
-            gsap.fromTo(
+            const tw = gsap.fromTo(
                 el,
                 { yPercent: -100, opacity: 0 },
                 {
@@ -72,12 +73,17 @@ export function Navbar() {
                     opacity: 1,
                     duration: 1,
                     ease: "expo.out",
-                    delay: introDelay() + 0.2,
+                    delay: 0.2,
+                    paused: !introDone(),
                     clearProps: "transform,opacity",
                 },
             );
+            off = whenIntroDone(() => tw.play());
         }, el);
-        return () => ctx.revert();
+        return () => {
+            off?.();
+            ctx.revert();
+        };
     }, []);
 
     // Overlay timeline.

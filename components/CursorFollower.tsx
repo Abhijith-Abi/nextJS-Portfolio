@@ -14,7 +14,9 @@ export function CursorFollower() {
     const label = useRef<HTMLSpanElement>(null);
 
     useEffect(() => {
-        const fine = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+        const fine =
+            window.matchMedia("(hover: hover) and (pointer: fine)").matches &&
+            !window.matchMedia("(any-pointer: coarse)").matches;
         const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
         if (!fine || reduced || !dot.current || !ring.current) return;
 
@@ -77,7 +79,7 @@ export function CursorFollower() {
         <div aria-hidden className="pointer-events-none fixed left-0 top-0 z-[95]">
             <div
                 ref={ring}
-                className="fixed left-0 top-0 flex h-[34px] w-[34px] items-center justify-center rounded-full border border-ink/50"
+                className="fixed left-0 top-0 flex h-[34px] w-[34px] items-center justify-center rounded-full border border-ink/50 opacity-0"
             >
                 <span
                     ref={label}
@@ -86,7 +88,7 @@ export function CursorFollower() {
             </div>
             <div
                 ref={dot}
-                className="fixed left-0 top-0 h-1.5 w-1.5 rounded-full bg-ink"
+                className="fixed left-0 top-0 h-1.5 w-1.5 rounded-full bg-ink opacity-0"
             />
         </div>
     );

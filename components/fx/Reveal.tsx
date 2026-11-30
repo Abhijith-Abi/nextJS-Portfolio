@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, type ReactNode } from "react";
-import { gsap, introDelay, reducedMotion, useIsoLayoutEffect } from "./gsap";
+import { gsap, introDone, reducedMotion, useIsoLayoutEffect, whenIntroDone } from "./gsap";
 
 type RevealProps = {
     children: ReactNode;
@@ -24,20 +24,26 @@ export function Reveal({
     useIsoLayoutEffect(() => {
         const el = ref.current;
         if (!el || reducedMotion()) return;
+        let off: (() => void) | undefined;
         const ctx = gsap.context(() => {
-            gsap.from(el, {
+            const tw = gsap.from(el, {
+                paused: mode === "intro" && !introDone(),
                 y,
                 opacity: 0,
                 duration: 1.1,
                 ease: "power3.out",
-                delay: mode === "intro" ? introDelay() + delay : delay,
+                delay,
                 scrollTrigger:
                     mode === "view"
                         ? { trigger: el, start: "top 90%", once: true }
                         : undefined,
             });
+            if (mode === "intro") off = whenIntroDone(() => tw.play());
         }, el);
-        return () => ctx.revert();
+        return () => {
+            off?.();
+            ctx.revert();
+        };
     }, [delay, y, mode]);
 
     return (

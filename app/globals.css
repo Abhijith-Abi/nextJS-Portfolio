@@ -366,3 +366,8 @@ main h1:not(#hero-title) {
     font-weight: 800;
     letter-spacing: -0.02em;
 }
+
+/* Repeat visit in this session: never paint the intro overlay */
+html.intro-seen .intro-loader {
+    display: none !important;
+}

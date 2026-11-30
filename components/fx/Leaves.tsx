@@ -38,10 +38,11 @@ export function Leaves() {
         let w = 0;
         let h = 0;
         let dpr = 1;
+        const host = canvas.parentElement as HTMLElement;
         const resize = () => {
             dpr = Math.min(window.devicePixelRatio || 1, 2);
-            w = window.innerWidth;
-            h = window.innerHeight;
+            w = host.clientWidth;
+            h = host.clientHeight;
             canvas.width = w * dpr;
             canvas.height = h * dpr;
             canvas.style.width = `${w}px`;
@@ -49,7 +50,7 @@ export function Leaves() {
         };
         resize();
 
-        const count = window.innerWidth < 768 ? 3 : 9;
+        const count = w < 768 ? 3 : 9;
         // leaves live in the left/right margins so they never sit on top of text
         const band = () => Math.max(28, Math.min(w * 0.05, 80));
         const edgeX = () => {
@@ -85,7 +86,8 @@ export function Leaves() {
             my = e.clientY;
         };
         window.addEventListener("pointermove", onMove, { passive: true });
-        window.addEventListener("resize", resize);
+        const ro = new ResizeObserver(resize);
+        ro.observe(host);
 
         // pointed leaf: wide belly, sharp tip, tiny stem
         const path = new Path2D();
@@ -180,7 +182,7 @@ export function Leaves() {
         return () => {
             cancelAnimationFrame(raf);
             window.removeEventListener("pointermove", onMove);
-            window.removeEventListener("resize", resize);
+            ro.disconnect();
             document.removeEventListener("visibilitychange", onVis);
         };
     }, []);
@@ -189,7 +191,7 @@ export function Leaves() {
         <canvas
             ref={ref}
             aria-hidden
-            className="pointer-events-none fixed left-0 top-0 z-[40]"
+            className="pointer-events-none absolute left-0 top-0 z-[5]"
         />
     );
 }

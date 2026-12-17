@@ -5,12 +5,16 @@ import { PageHero } from "../../components/PageHero";
 import { Footer } from "../../components/Footer";
 
 export const metadata: Metadata = {
-    title: "Projects — Start Visa, House of Vaz, Golden Acres, Yuva Paripalan | Abhijith P A & Abi Solutions",
+    title: "Projects — Clear for Mac, Start Visa, House of Vaz, Golden Acres | Abhijith P A & Abi Solutions",
     description:
-        "Production web applications built by Abhijith P A (Abi Solutions): Start Visa (global visa platform), House of Vaz (luxury e-commerce), Golden Acres Real Estates (property portal), Yuva Paripalan (youth community), Palana Neuro Sync (neurological clinical portal). Built with Next.js 14, React, TypeScript, Django & AWS.",
+        "Production software & web apps built by Abhijith P A (Abi Solutions): Clear (free macOS storage cleaner at clear.abisolutions.in), Start Visa (global visa platform), House of Vaz (luxury e-commerce), Golden Acres Real Estates (property portal), Palana Neuro Sync & Yuva Paripalan.",
     keywords: [
         "Abhijith P A projects",
         "Abi Solutions projects",
+        "Clear Mac app",
+        "Clear by Abi Solutions",
+        "clear.abisolutions.in",
+        "free Mac cleaner",
         "Start Visa",
         "Start Visa developer",
         "House of Vaz",
@@ -40,15 +44,15 @@ export const metadata: Metadata = {
         locale: "en_US",
         url: "https://abisolutions.in/projects",
         siteName: "Abhijith P A — Abi Solutions",
-        title: "Projects by Abhijith P A | Start Visa, House of Vaz, Golden Acres, Yuva Paripalan",
+        title: "Projects by Abhijith P A | Clear for Mac, Start Visa, House of Vaz, Golden Acres",
         description:
-            "Live production apps: Start Visa, House of Vaz E-Commerce, Golden Acres Real Estates, Yuva Paripalan, Palana Neuro Sync. Built with Next.js, React, TypeScript & AWS by Abhijith P A.",
+            "Live production apps: Clear (free Mac cleaner), Start Visa, House of Vaz E-Commerce, Golden Acres Real Estates, Palana Neuro Sync & Yuva Paripalan by Abhijith P A.",
         images: [
             {
                 url: "/og-image.jpg",
                 width: 1200,
                 height: 630,
-                alt: "Projects by Abhijith P A — Start Visa, House of Vaz, Golden Acres, Yuva Paripalan, Palana Neuro Sync",
+                alt: "Projects by Abhijith P A — Clear for Mac, Start Visa, House of Vaz, Golden Acres, Yuva Paripalan, Palana Neuro Sync",
                 type: "image/jpeg",
             },
         ],
@@ -57,9 +61,9 @@ export const metadata: Metadata = {
         card: "summary_large_image",
         site: "@abhijith",
         creator: "@abhijith",
-        title: "Projects — Abhijith P A | Start Visa, House of Vaz, Golden Acres, Yuva Paripalan",
+        title: "Projects — Abhijith P A | Clear for Mac, Start Visa, House of Vaz, Golden Acres",
         description:
-            "Production apps with real users: Start Visa, House of Vaz, Golden Acres, Yuva Paripalan, Palana Neuro Sync. Built with Next.js & React by Abi Solutions.",
+            "Production apps with real users: Clear for Mac, Start Visa, House of Vaz, Golden Acres, Yuva Paripalan & Palana Neuro Sync by Abi Solutions.",
         images: ["/og-image.jpg"],
     },
     robots: {
@@ -100,6 +104,29 @@ const jsonLd = [
                     "@type": "ListItem",
                     position: 1,
                     item: {
+                        "@type": "SoftwareApplication",
+                        name: "Clear for Mac",
+                        description:
+                            "Free 1.6 MB native macOS utility app by Abi Solutions that safely scans and clears app caches, browser data, Xcode DerivedData, node_modules, logs, and large forgotten files locally with zero telemetry.",
+                        url: "https://clear.abisolutions.in/",
+                        applicationCategory: "UtilitiesApplication",
+                        operatingSystem: "macOS 14.0+",
+                        offers: {
+                            "@type": "Offer",
+                            price: "0",
+                            priceCurrency: "USD",
+                        },
+                        creator: {
+                            "@type": "Person",
+                            "@id": "https://abisolutions.in/#person",
+                            name: "Abhijith P A",
+                        },
+                    },
+                },
+                {
+                    "@type": "ListItem",
+                    position: 2,
+                    item: {
                         "@type": "WebApplication",
                         name: "Start Visa",
                         description:
@@ -116,7 +143,7 @@ const jsonLd = [
                 },
                 {
                     "@type": "ListItem",
-                    position: 2,
+                    position: 3,
                     item: {
                         "@type": "WebApplication",
                         name: "House of Vaz",
@@ -134,7 +161,7 @@ const jsonLd = [
                 },
                 {
                     "@type": "ListItem",
-                    position: 3,
+                    position: 4,
                     item: {
                         "@type": "WebApplication",
                         name: "Golden Acres Real Estates",
@@ -152,7 +179,7 @@ const jsonLd = [
                 },
                 {
                     "@type": "ListItem",
-                    position: 4,
+                    position: 5,
                     item: {
                         "@type": "WebApplication",
                         name: "Palana Neuro Sync",
@@ -170,7 +197,7 @@ const jsonLd = [
                 },
                 {
                     "@type": "ListItem",
-                    position: 5,
+                    position: 6,
                     item: {
                         "@type": "WebApplication",
                         name: "Yuva Paripalan",

@@ -4,6 +4,11 @@ import fs from "fs";
 
 const targets = [
   {
+    name: "clear",
+    url: "https://clear.abisolutions.in/",
+    selector: "body"
+  },
+  {
     name: "startvisa",
     url: "https://www.startvisa.com/",
     selector: "body"

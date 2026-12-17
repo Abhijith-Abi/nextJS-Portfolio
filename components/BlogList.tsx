@@ -16,9 +16,9 @@ function Featured({ post }: { post: BlogPost }) {
         <Link
             href={`/blog/${post.slug}`}
             data-cursor="Read"
-            className="group grid gap-8 border-y border-ink py-8 lg:grid-cols-12 lg:gap-12 lg:py-12"
+            className="group grid gap-8 border-y border-line py-8 lg:grid-cols-12 lg:gap-12 lg:py-12"
         >
-            <div className="relative aspect-[16/10] overflow-hidden bg-ink/5 lg:col-span-7">
+            <div className="relative aspect-[16/10] overflow-hidden rounded-2xl border border-white/15 bg-[#13151d] lg:col-span-7">
                 {post.coverImage ? (
                     <Image
                         src={post.coverImage}
@@ -28,8 +28,12 @@ function Featured({ post }: { post: BlogPost }) {
                         className="object-cover transition-transform duration-[1200ms] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-105"
                     />
                 ) : (
-                    <div data-dark className="absolute inset-0 flex items-center justify-center bg-ink text-background">
-                        <span className="font-display text-[clamp(5rem,16vw,12rem)] font-extrabold uppercase leading-none text-background/15 transition-transform duration-[1200ms] group-hover:scale-110">
+                    <div className="relative flex h-full w-full items-center justify-center overflow-hidden bg-[#13151d] text-white">
+                        <div
+                            aria-hidden
+                            className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_75%_25%,rgba(228,84,56,0.18),transparent_60%)]"
+                        />
+                        <span className="relative z-10 font-display text-[clamp(3.5rem,11vw,8.5rem)] font-bold uppercase leading-none tracking-tight text-white/15 transition-transform duration-[1200ms] group-hover:scale-105">
                             {post.tags[0] ?? "Blog"}
                         </span>
                     </div>
@@ -40,17 +44,17 @@ function Featured({ post }: { post: BlogPost }) {
                     <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-accent">
                         Latest · {fmt(post.date)} · {post.readTime}
                     </p>
-                    <h2 className="mt-5 font-display text-[clamp(1.6rem,3.2vw,2.9rem)] font-extrabold uppercase leading-[1] tracking-tight transition-colors group-hover:text-accent">
+                    <h2 className="mt-4 font-display text-[clamp(1.6rem,3vw,2.6rem)] font-bold leading-[1.08] tracking-[-0.03em] text-ink transition-colors group-hover:text-accent">
                         {post.title}
                     </h2>
-                    <p className="mt-5 line-clamp-4 text-[15px] leading-relaxed text-ink-muted">
+                    <p className="mt-4 line-clamp-4 text-[15px] leading-relaxed text-ink-muted">
                         {post.description}
                     </p>
                 </div>
                 <div className="mt-8 flex items-center justify-between">
                     <ul className="flex flex-wrap gap-2">
                         {post.tags.slice(0, 3).map((t) => (
-                            <li key={t} className="border border-line2 px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.1em]">
+                            <li key={t} className="rounded-full border border-line bg-surface2 px-3 py-1 font-mono text-[10px] uppercase tracking-[0.1em] text-ink/80">
                                 {t}
                             </li>
                         ))}
@@ -115,7 +119,7 @@ export function BlogList({ posts }: { posts: BlogPost[] }) {
         <div ref={root} data-nofx>
             {lead && <Featured post={lead} />}
             {rest.length > 0 && (
-                <ul className="mt-2 border-t border-ink">
+                <ul className="mt-2 border-t border-line">
                     {rest.map((p, i) => (
                         <Row key={p.slug} post={p} index={i + 1} />
                     ))}

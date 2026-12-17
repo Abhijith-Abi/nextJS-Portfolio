@@ -149,7 +149,7 @@ export function SkillsSteps() {
                                 }}
                                 data-step={i}
                                 data-nofx
-                                className={`border-t border-ink py-10 transition-opacity duration-700 lg:min-h-[62vh] lg:py-14 ${
+                                className={`border-t border-line py-10 transition-opacity duration-700 lg:min-h-[62vh] lg:py-14 ${
                                     on ? "lg:opacity-100" : "lg:opacity-35"
                                 }`}
                             >

@@ -37,7 +37,7 @@ export function BlogSearch({ posts }: { posts: BlogPost[] }) {
                 action="/blog"
                 method="get"
                 {...searchToolAttrs}
-                className="mb-10 flex items-center gap-3 border-b border-ink px-1 py-3 transition-colors focus-within:border-accent"
+                className="mb-10 flex items-center gap-3 border-b border-line px-1 py-3 transition-colors focus-within:border-accent"
             >
                 <label htmlFor="blog-search" className="sr-only">
                     Search articles

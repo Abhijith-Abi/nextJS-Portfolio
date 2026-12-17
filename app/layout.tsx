@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Inter, Space_Mono, Instrument_Serif, Syne } from "next/font/google";
+import { DM_Sans, Space_Mono, Instrument_Serif } from "next/font/google";
 import "./globals.css";
 import { GoogleAnalytics } from "../components/GoogleAnalytics";
 import { PreviewWidget } from "../components/PreviewWidget";
@@ -7,7 +7,6 @@ import { CONTACT, SAME_AS, SCHEMA_IDS, SITE_URL } from "../lib/site";
 import { SmoothScroll } from "../components/SmoothScroll";
 import { SwCleanup } from "../components/SwCleanup";
 import { Loader } from "../components/Loader";
-import { CursorFollower } from "../components/CursorFollower";
 import { PageTransition } from "../components/fx/PageTransition";
 import { PageFx } from "../components/fx/PageFx";
 import { CommandPalette } from "../components/CommandPalette";
@@ -15,7 +14,7 @@ import { HydrationCleanup } from "../components/HydrationCleanup";
 import { portfolioPhotos } from "../lib/photos";
 import { WEBMCP_SCRIPT } from "../lib/webmcp";
 
-const inter = Inter({
+const dmSans = DM_Sans({
     subsets: ["latin"],
     variable: "--font-inter",
     display: "swap",
@@ -28,9 +27,9 @@ const spaceMono = Space_Mono({
     display: "swap",
 });
 
-const syne = Syne({
+const displaySans = DM_Sans({
     subsets: ["latin"],
-    weight: ["500", "700"],
+    weight: ["500", "600", "700", "800"],
     variable: "--font-display",
     display: "swap",
 });
@@ -44,7 +43,7 @@ const instrumentSerif = Instrument_Serif({
 });
 
 export const viewport = {
-    themeColor: "#ECEBE7",
+    themeColor: "#0D0E12",
 };
 
 export const metadata: Metadata = {
@@ -338,8 +337,8 @@ export const metadata: Metadata = {
         "google-site-verification": "google008d788f2689e4cb",
         // Standard name; Next 14 only emits the legacy apple-* variant.
         "mobile-web-app-capable": "yes",
-        "theme-color": "#ECEBE7",
-        "msapplication-TileColor": "#ECEBE7",
+        "theme-color": "#0D0E12",
+        "msapplication-TileColor": "#0D0E12",
     },
 };
 
@@ -658,11 +657,11 @@ export default function RootLayout({
         <html
             lang="en"
             style={{
-                colorScheme: "light",
-                // Hard lock: graphite survives even if cached CSS goes stale
-                backgroundColor: "#ECEBE7",
+                colorScheme: "dark",
+                // Hard lock: obsidian survives even if cached CSS goes stale
+                backgroundColor: "#0D0E12",
             }}
-            className={`${inter.variable} ${spaceMono.variable} ${instrumentSerif.variable} ${syne.variable}`}
+            className={`${dmSans.variable} ${spaceMono.variable} ${instrumentSerif.variable} ${displaySans.variable}`}
         >
             <head>
                 <link
@@ -671,11 +670,11 @@ export default function RootLayout({
                     title="Sitemap"
                     href="/sitemap.xml"
                 />
-                {/* Skip the intro overlay on repeat visits without a flash */}
+                {/* Skip the intro overlay on repeat visits and apply saved theme without flash */}
                 <script
                     dangerouslySetInnerHTML={{
                         __html:
-                            "try{if(sessionStorage.getItem('intro-seen')&&!/[?&]intro/.test(location.search))document.documentElement.classList.add('intro-seen')}catch(e){}",
+                            "try{if(sessionStorage.getItem('intro-seen')&&!/[?&]intro/.test(location.search))document.documentElement.classList.add('intro-seen');var t=localStorage.getItem('theme');if(t==='light'){document.documentElement.classList.add('light');document.documentElement.style.colorScheme='light';document.documentElement.style.backgroundColor='#F7F7F9';}}catch(e){}",
                     }}
                 />
                 {/* Site-wide entity graph lives in <head> so it stays out of
@@ -694,7 +693,6 @@ export default function RootLayout({
             </head>
             <body
                 className="bg-background font-sans text-ink antialiased"
-                style={{ backgroundColor: "#ECEBE7" }}
             >
                 <a
                     href="#main-content"
@@ -703,7 +701,6 @@ export default function RootLayout({
                     Skip to main content
                 </a>
                 <Loader />
-                <CursorFollower />
                 <PageTransition />
                 <PageFx />
                 <SwCleanup />

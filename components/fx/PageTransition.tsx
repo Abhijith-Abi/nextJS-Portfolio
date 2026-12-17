@@ -109,14 +109,14 @@ export function PageTransition() {
         <div
             ref={panel}
             aria-hidden
-            className="pointer-events-none fixed inset-0 z-[98] flex items-end justify-between bg-ink p-6 text-background sm:p-10"
+            className="pointer-events-none fixed inset-0 z-[98] flex items-end justify-between bg-[#090C14] p-6 text-white sm:p-10"
             style={{ clipPath: OPEN }}
         >
             <span
                 ref={label}
                 className="font-display text-[clamp(2.2rem,8vw,6rem)] font-extrabold uppercase leading-none tracking-tight"
             />
-            <span className="inline-flex items-center gap-2.5 font-mono text-[11px] uppercase tracking-[0.3em] text-background/60">
+            <span className="inline-flex items-center gap-2.5 font-mono text-[11px] uppercase tracking-[0.3em] text-white/60">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                     src="/icon.svg"

@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import { Plus } from "lucide-react";
-import { SplitText } from "../fx/SplitText";
 import { Reveal } from "../fx/Reveal";
 
 const roles = [
@@ -50,7 +49,7 @@ const roles = [
     },
 ];
 
-/** Accordion timeline: hover or tap a row to open its detail. */
+/** Modern Drift-style dark glass experience cards. */
 export function ExperienceList() {
     const [open, setOpen] = useState(0);
 
@@ -58,89 +57,121 @@ export function ExperienceList() {
         <section
             id="experience"
             aria-labelledby="experience-heading"
-            className="relative bg-background py-14 sm:py-20 lg:py-24"
+            className="relative bg-background py-16 sm:py-24"
         >
             <div className="container-width">
-                <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-accent">
-                    04 — Experience
-                </p>
-                <SplitText
-                    id="experience-heading"
-                    text={"Where I have\nbuilt things"}
-                    className="mt-4 font-display text-[clamp(1.8rem,4.6vw,4.4rem)] font-extrabold uppercase leading-[0.92] tracking-tight"
-                />
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+                    <div>
+                        <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-accent">
+                            04 — Experience
+                        </p>
+                        <h2
+                            id="experience-heading"
+                            className="mt-3 font-display text-[clamp(2rem,4.4vw,3.6rem)] font-bold leading-[1.04] tracking-[-0.04em] text-ink"
+                        >
+                            Where I have built things
+                        </h2>
+                    </div>
+                    <p className="max-w-sm text-sm leading-relaxed text-ink-muted">
+                        4+ years shipping production web platforms, ERP systems, and AI products across Kerala and globally.
+                    </p>
+                </div>
 
-                <ul className="mt-14 border-t border-ink lg:mt-20">
+                <ul className="mt-10 space-y-3.5 lg:mt-14">
                     {roles.map((r, i) => {
                         const on = open === i;
                         return (
-                            <li key={`${r.company}-${i}`} className="border-b border-line">
-                                <Reveal delay={i * 0.06} y={24}>
-                                    <button
-                                        type="button"
-                                        aria-expanded={on}
-                                        onClick={() => setOpen(on ? -1 : i)}
-                                        onMouseEnter={() => setOpen(i)}
-                                        className="group grid w-full grid-cols-[auto_1fr_auto] items-center gap-4 py-6 text-left sm:gap-8 sm:py-8"
-                                    >
-                                        <span className="font-mono text-xs text-ink-muted">
-                                            {String(i + 1).padStart(2, "0")}
-                                        </span>
-                                        <span>
-                                            <span
-                                                className={`block font-display text-[clamp(1.25rem,3.6vw,3rem)] font-extrabold uppercase leading-none tracking-tight transition-all duration-500 ${
-                                                    on ? "translate-x-2 text-accent" : "text-ink"
-                                                }`}
-                                            >
-                                                {r.company}
-                                                {r.current && (
-                                                    <span className="ml-3 inline-block translate-y-[-0.3em] rounded-full bg-accent-emerald px-2 py-0.5 align-middle font-mono text-[9px] tracking-[0.14em] text-white">
-                                                        NOW
-                                                    </span>
-                                                )}
-                                            </span>
-                                            <span className="mt-2 block font-mono text-[11px] uppercase tracking-[0.12em] text-ink-muted">
-                                                {r.title}
-                                            </span>
-                                            <span className="mt-1 block font-mono text-[10px] uppercase tracking-[0.12em] text-ink-muted/70">
-                                                {r.place}
-                                            </span>
-                                        </span>
-                                        <span className="flex items-center gap-4">
-                                            <span className="hidden font-mono text-[11px] uppercase tracking-[0.12em] text-ink-muted sm:block">
-                                                {r.time}
-                                            </span>
-                                            <Plus
-                                                aria-hidden
-                                                className={`h-5 w-5 transition-transform duration-500 ${
-                                                    on ? "rotate-45 text-accent" : ""
-                                                }`}
-                                            />
-                                        </span>
-                                    </button>
+                            <li key={`${r.company}-${i}`}>
+                                <Reveal delay={i * 0.05} y={18}>
                                     <div
-                                        className={`grid transition-[grid-template-rows] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-                                            on ? "grid-rows-[1fr]" : "grid-rows-[0fr]"
+                                        className={`overflow-hidden rounded-2xl border transition-all duration-300 ${
+                                            on
+                                                ? "border-line2 bg-surface shadow-card"
+                                                : "border-line bg-surface/65 hover:border-line2"
                                         }`}
                                     >
-                                        <div className="overflow-hidden">
-                                            <div className="grid gap-6 pb-8 pl-0 sm:pl-12 lg:grid-cols-12">
-                                                <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-ink-muted sm:hidden">
+                                        <button
+                                            type="button"
+                                            aria-expanded={on}
+                                            onClick={() => setOpen(on ? -1 : i)}
+                                            className="group grid w-full grid-cols-[auto_1fr_auto] items-center gap-4 p-5 text-left sm:gap-6 sm:p-6"
+                                        >
+                                            <span
+                                                className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border font-mono text-xs transition-colors ${
+                                                    on
+                                                        ? "border-accent/40 bg-accent/15 text-accent"
+                                                        : "border-line bg-surface2 text-ink-muted"
+                                                }`}
+                                            >
+                                                {String(i + 1).padStart(2, "0")}
+                                            </span>
+
+                                            <div className="min-w-0">
+                                                <div className="flex flex-wrap items-center gap-2.5">
+                                                    <h3 className="font-display text-lg font-bold tracking-tight text-ink transition-colors sm:text-2xl">
+                                                        {r.company}
+                                                    </h3>
+                                                    {r.current && (
+                                                        <span className="inline-flex items-center gap-1.5 rounded-full border border-[#22C55E]/35 bg-[#22C55E]/15 px-2.5 py-0.5 font-mono text-[10px] font-medium uppercase tracking-[0.12em] text-[#16A34A] dark:text-[#4ADE80]">
+                                                            <span className="h-1.5 w-1.5 rounded-full bg-[#22C55E]" />
+                                                            Now
+                                                        </span>
+                                                    )}
+                                                </div>
+                                                <p className="mt-1 text-xs font-medium text-ink-muted sm:text-sm">
+                                                    {r.title}
+                                                    <span className="mx-2 text-ink/25">·</span>
+                                                    <span className="text-ink-muted/80">{r.place}</span>
+                                                </p>
+                                            </div>
+
+                                            <div className="flex items-center gap-3 sm:gap-4">
+                                                <span className="hidden rounded-full border border-line bg-surface2 px-3 py-1 font-mono text-[11px] text-ink-muted sm:inline-block">
                                                     {r.time}
-                                                </p>
-                                                <p className="text-[15px] leading-relaxed text-ink-muted lg:col-span-6">
-                                                    {r.text}
-                                                </p>
-                                                <ul className="flex flex-wrap content-start gap-2 lg:col-span-6">
-                                                    {r.skills.map((s) => (
-                                                        <li
-                                                            key={s}
-                                                            className="border border-line2 px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.1em]"
-                                                        >
-                                                            {s}
-                                                        </li>
-                                                    ))}
-                                                </ul>
+                                                </span>
+                                                <span
+                                                    className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full border transition-all duration-300 ${
+                                                        on
+                                                            ? "border-accent/40 bg-accent/15 text-accent"
+                                                            : "border-line bg-surface2 text-ink-muted group-hover:border-line2 group-hover:text-ink"
+                                                    }`}
+                                                >
+                                                    <Plus
+                                                        aria-hidden
+                                                        className={`h-4 w-4 transition-transform duration-300 ${
+                                                            on ? "rotate-45" : ""
+                                                        }`}
+                                                    />
+                                                </span>
+                                            </div>
+                                        </button>
+
+                                        <div
+                                            className={`grid transition-[grid-template-rows] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                                                on ? "grid-rows-[1fr]" : "grid-rows-[0fr]"
+                                            }`}
+                                        >
+                                            <div className="overflow-hidden">
+                                                <div className="border-t border-line px-5 pb-6 pt-5 sm:px-6 sm:pl-[4.75rem]">
+                                                    <p className="mb-3 font-mono text-[11px] text-ink-muted sm:hidden">
+                                                        {r.time}
+                                                    </p>
+                                                    <div className="grid gap-5 lg:grid-cols-12 lg:items-start">
+                                                        <p className="text-[15px] leading-relaxed text-ink-muted lg:col-span-7">
+                                                            {r.text}
+                                                        </p>
+                                                        <ul className="flex flex-wrap gap-2 lg:col-span-5 lg:justify-end">
+                                                            {r.skills.map((s) => (
+                                                                <li
+                                                                    key={s}
+                                                                    className="rounded-full border border-line bg-surface2 px-3 py-1 font-mono text-[10.5px] text-ink/85"
+                                                                >
+                                                                    {s}
+                                                                </li>
+                                                            ))}
+                                                        </ul>
+                                                    </div>
+                                                </div>
                                             </div>
                                         </div>
                                     </div>

@@ -3,6 +3,7 @@ import { Navbar } from "../components/Navbar";
 import { Hero } from "../components/Hero";
 import { MarqueeBand } from "../components/home/MarqueeBand";
 import { ProfileSection } from "../components/home/ProfileSection";
+import { DriftShowcase } from "../components/home/DriftShowcase";
 import { SkillsSteps } from "../components/home/SkillsSteps";
 import { WorksSection } from "../components/home/WorksSection";
 import { SectionFx } from "../components/fx/SectionFx";
@@ -129,6 +130,7 @@ export default function HomePage() {
                     <Hero />
                     <MarqueeBand />
                     <SectionFx><ProfileSection /></SectionFx>
+                    <DriftShowcase />
                     <SkillsSteps />
                     <WorksSection />
                     <SectionFx><ExperienceList /></SectionFx>

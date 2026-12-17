@@ -40,7 +40,7 @@ function RenderSection({ section }: { section: BlogSection }) {
             );
         case "code":
             return (
-                <pre data-dark className="mb-6 overflow-x-auto bg-ink p-5 font-mono text-[13px] leading-relaxed text-background/90" data-lenis-prevent>
+                <pre data-dark className="mb-6 overflow-x-auto rounded-2xl border border-white/15 bg-[#13151d] p-5 font-mono text-[13px] leading-relaxed text-white/90" data-lenis-prevent>
                     <code>{section.content}</code>
                 </pre>
             );
@@ -49,14 +49,14 @@ function RenderSection({ section }: { section: BlogSection }) {
     }
 }
 
-/** Editorial cover when a post has no image: ink panel, giant tag word. */
+/** Editorial cover when a post has no image: dark obsidian panel, giant tag word. */
 function GeneratedCover({ post }: { post: BlogPost }) {
     return (
-        <div data-dark className="absolute inset-0 flex flex-col justify-between overflow-hidden bg-ink p-6 text-background sm:p-10">
-            <p className="font-mono text-[11px] uppercase tracking-[0.24em] text-background/60">
+        <div data-dark className="absolute inset-0 flex flex-col justify-between overflow-hidden rounded-2xl border border-white/15 bg-[#13151d] p-6 text-white sm:p-10">
+            <p className="font-mono text-[11px] uppercase tracking-[0.24em] text-white/60">
                 {post.tags.slice(0, 3).join(" · ")}
             </p>
-            <p className="font-display text-[clamp(4rem,17vw,15rem)] font-extrabold uppercase leading-[0.8] tracking-tight text-background/90">
+            <p className="font-display text-[clamp(4rem,17vw,15rem)] font-extrabold uppercase leading-[0.8] tracking-tight text-white/15">
                 {post.tags[0] ?? "Blog"}
             </p>
             <p className="font-mono text-[11px] uppercase tracking-[0.24em] text-accent2">
@@ -153,7 +153,7 @@ export function BlogPostView({ post }: { post: BlogPost }) {
                     {post.content.map((section, i) => (
                         <RenderSection key={i} section={section} />
                     ))}
-                    <footer className="mt-14 flex items-center justify-between border-t border-ink pt-6">
+                    <footer className="mt-14 flex items-center justify-between border-t border-line pt-6">
                         <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-ink-muted">
                             Thanks for reading
                         </p>

@@ -221,8 +221,8 @@ export function FAQSection() {
                     return (
                         <div
                             key={f.id}
-                            className={`border-b border-line transition-colors ${
-                                isOpen ? "bg-surface/30" : "hover:bg-surface/10"
+                            className={`border-b border-line px-3 sm:px-5 transition-colors ${
+                                isOpen ? "bg-ink/[0.04]" : "hover:bg-ink/[0.02]"
                             }`}
                         >
                             <h3>

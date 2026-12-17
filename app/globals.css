@@ -42,11 +42,38 @@ html.lenis body {
     overscroll-behavior: contain;
 }
 
+:root {
+    --bg: 13 14 18;
+    --surface: 20 22 30;
+    --surface2: 24 27 36;
+    --surface-card: 22 24 34;
+    --ink: 255 255 255;
+    --ink-muted: 182 183 192;
+    --line: rgba(255, 255, 255, 0.14);
+    --line2: rgba(255, 255, 255, 0.28);
+    --accent: 228 84 56;
+    --accent2: 240 100 73;
+}
+
+html.light {
+    --bg: 247 247 249;
+    --surface: 255 255 255;
+    --surface2: 236 236 240;
+    --surface-card: 255 255 255;
+    --ink: 13 14 18;
+    --ink-muted: 82 84 97;
+    --line: rgba(13, 14, 18, 0.12);
+    --line2: rgba(13, 14, 18, 0.25);
+    --accent: 201 59 33;
+    --accent2: 228 84 56;
+}
+
 body {
-    background-color: #ecebe7;
-    color: #121212;
+    background-color: rgb(var(--bg));
+    color: rgb(var(--ink));
     overflow-x: clip;
     width: 100%;
+    transition: background-color 250ms ease, color 250ms ease;
 }
 
 /* Prevent auto-zoom on mobile Safari */
@@ -57,38 +84,40 @@ body {
 }
 
 ::selection {
-    background: #121212;
-    color: #ecebe7;
+    background: rgb(var(--ink));
+    color: rgb(var(--bg));
 }
 
 ::-webkit-scrollbar {
     width: 6px;
 }
 ::-webkit-scrollbar-track {
-    background: #ecebe7;
+    background: rgb(var(--bg));
 }
 ::-webkit-scrollbar-thumb {
-    background: #bdbcb6;
+    background: var(--line2);
     border-radius: 999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-    background: #b3321b;
+    background: rgb(var(--accent));
 }
 
 /* ───────── Container ───────── */
 .container-width {
-    @apply mx-auto max-w-[1440px] px-4 sm:px-6 md:px-8 lg:px-12 xl:px-16 2xl:px-20 w-full;
+    @apply mx-auto w-[92%] max-w-[1560px] sm:w-[90%] lg:w-[88%];
 }
 
 /* ───────── Surfaces ───────── */
 .surface {
-    background: rgba(255, 255, 255, 0.55);
-    border: 1px solid rgba(18, 18, 18, 0.12);
+    background: rgb(var(--surface) / 0.8);
+    border: 1px solid var(--line);
+    backdrop-filter: blur(16px);
 }
 
 .surface-card {
-    background: rgba(255, 255, 255, 0.7);
-    border: 1px solid rgba(18, 18, 18, 0.12);
+    background: rgb(var(--surface-card) / 0.85);
+    border: 1px solid var(--line);
+    backdrop-filter: blur(16px);
 }
 
 .surface-hover {
@@ -97,21 +126,21 @@ body {
         background-color 200ms ease;
 }
 .surface-hover:hover {
-    background: #fff;
-    border-color: rgba(18, 18, 18, 0.3);
+    background: rgb(var(--surface2));
+    border-color: var(--line2);
 }
 
 /* Hairline divider */
 .hairline {
     height: 1px;
-    background: rgba(18, 18, 18, 0.14);
+    background: var(--line);
 }
 
 .section-eyebrow {
     @apply font-mono text-[11px] uppercase tracking-[0.14em] text-accent;
 }
 
-/* ───────── Buttons — square editorial, ink fill with sliding wipe ───────── */
+/* ───────── Buttons — Drift-inspired high-contrast pill + frosted glass pill ───────── */
 .btn-primary,
 .hero-btn-primary {
     position: relative;
@@ -120,32 +149,19 @@ body {
     justify-content: center;
     overflow: hidden;
     isolation: isolate;
-    background: #121212;
-    color: #ecebe7;
-    font-weight: 500;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    font-size: 0.72rem;
-    border-radius: 2px;
-    transition: color 400ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-.btn-primary::before,
-.hero-btn-primary::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    background: #b3321b;
-    transform: translateY(101%);
-    transition: transform 500ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-.btn-primary:hover::before,
-.hero-btn-primary:hover::before {
-    transform: translateY(0);
+    background: rgb(var(--ink));
+    color: rgb(var(--bg));
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    font-size: 0.875rem;
+    border-radius: 9999px;
+    transition:
+        opacity 200ms ease,
+        transform 150ms ease;
 }
 .btn-primary:hover,
 .hero-btn-primary:hover {
-    color: #fff;
+    opacity: 0.9;
 }
 .btn-primary:active {
     transform: translateY(1px);
@@ -157,23 +173,24 @@ body {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    background: transparent;
-    color: #121212;
-    border: 1px solid rgba(18, 18, 18, 0.3);
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    font-size: 0.72rem;
-    border-radius: 2px;
+    background: rgb(var(--surface) / 0.6);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    color: rgb(var(--ink));
+    border: 1px solid var(--line2);
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    font-size: 0.875rem;
+    border-radius: 9999px;
     transition:
-        background 250ms ease,
-        color 250ms ease,
-        border-color 250ms ease;
+        background 200ms ease,
+        color 200ms ease,
+        border-color 200ms ease;
 }
 .btn-ghost:hover,
 .hero-btn-ghost:hover {
-    background: #121212;
-    color: #ecebe7;
-    border-color: #121212;
+    background: rgb(var(--surface2));
+    border-color: rgb(var(--ink) / 0.5);
 }
 .btn-ghost:active {
     transform: translateY(1px);
@@ -182,28 +199,28 @@ body {
 /* ───────── Cards ───────── */
 .bento-card {
     position: relative;
-    background: rgba(255, 255, 255, 0.55);
-    border: 1px solid rgba(18, 18, 18, 0.12);
-    border-radius: 4px;
+    background: rgb(var(--surface) / 0.8);
+    border: 1px solid var(--line);
+    border-radius: 16px;
     transition:
         border-color 250ms ease,
         background-color 250ms ease;
 }
 .bento-card:hover {
-    background: #fff;
-    border-color: rgba(18, 18, 18, 0.3);
+    background: rgb(var(--surface2));
+    border-color: var(--line2);
 }
 
 .ghost-text {
-    color: rgba(18, 18, 18, 0.4);
+    color: rgb(var(--ink) / 0.45);
 }
 
 .gradient-text {
-    color: #121212;
+    color: rgb(var(--ink));
 }
 
 .gradient-text-blue {
-    color: #b3321b;
+    color: rgb(var(--accent));
 }
 
 /* ───────── anime.js text reveal helpers ───────── */
@@ -339,25 +356,23 @@ body {
     }
 }
 
-/* ───────── Ink cursor: hide native pointer on fine-pointer devices ───────── */
-html.has-ink-cursor,
-html.has-ink-cursor a,
-html.has-ink-cursor button {
-    cursor: none;
+/* Accessibility & touch responsiveness */
+a,
+button {
+    touch-action: manipulation;
 }
-html.has-ink-cursor input,
-html.has-ink-cursor textarea,
-html.has-ink-cursor select {
-    cursor: text;
+:focus-visible {
+    outline: 2px solid #e45438;
+    outline-offset: 3px;
 }
 
-/* Header sits above the dark menu overlay: flip it to paper colour. */
+/* Header sits above the dark menu overlay. */
 html.menu-open header[role="banner"] a,
 html.menu-open header[role="banner"] button {
-    color: #ecebe7;
+    color: #ffffff;
 }
 html.menu-open header[role="banner"] .bg-ink {
-    background-color: #ecebe7;
+    background-color: #ffffff;
 }
 
 /* Inner-page titles share the display treatment (homepage hero sets its own). */

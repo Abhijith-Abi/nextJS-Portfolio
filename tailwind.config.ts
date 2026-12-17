@@ -9,22 +9,22 @@ const config: Config = {
     theme: {
         extend: {
             colors: {
-                // Light editorial — warm paper, near-black ink, vermilion accent
-                background: "#ECEBE7",
-                surface: "rgba(255, 255, 255, 0.55)",
-                surface2: "#E2E1DC",
-                "surface-card": "rgba(255, 255, 255, 0.7)",
-                ink: "#121212",
-                "ink-muted": "#5B5A55",
-                line: "rgba(18, 18, 18, 0.14)",
-                line2: "rgba(18, 18, 18, 0.34)",
-                accent: "#B3321B", // vermilion
-                accent2: "#D9573D",
-                "accent-ocean": "#8F2713",
-                "accent-abyss": "#0E0E0E",
-                "accent-emerald": "#1F8A5B",
-                muted: "#74736C",
-                paper: "#FFFFFF",
+                // Theme-aware tokens driven by CSS variables (:root dark, html.light light)
+                background: "rgb(var(--bg) / <alpha-value>)",
+                surface: "rgb(var(--surface) / <alpha-value>)",
+                surface2: "rgb(var(--surface2) / <alpha-value>)",
+                "surface-card": "rgb(var(--surface-card) / <alpha-value>)",
+                ink: "rgb(var(--ink) / <alpha-value>)",
+                "ink-muted": "rgb(var(--ink-muted) / <alpha-value>)",
+                line: "var(--line)",
+                line2: "var(--line2)",
+                accent: "rgb(var(--accent) / <alpha-value>)",
+                accent2: "rgb(var(--accent2) / <alpha-value>)",
+                "accent-ocean": "#B3321B",
+                "accent-abyss": "#090C14",
+                "accent-emerald": "#22C55E",
+                muted: "#8B8D98",
+                paper: "rgb(var(--surface) / <alpha-value>)",
             },
             fontFamily: {
                 sans: ["var(--font-inter)", "system-ui", "sans-serif"],

@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
+import { ThemeToggle } from "./ThemeToggle";
 import { gsap, introDone, reducedMotion, whenIntroDone } from "./fx/gsap";
 import { scrollToId } from "./fx/scroll";
 
@@ -115,17 +116,27 @@ export function Navbar() {
     }, []);
 
     useEffect(() => {
+        setOpen(false);
+    }, [pathname]);
+
+    useEffect(() => {
         const t = tl.current;
-        if (!t) return;
         if (open) {
-            t.timeScale(1).play();
+            t?.timeScale(1).play();
             document.documentElement.classList.add("menu-open");
+            document.documentElement.style.overflow = "hidden";
             window.__lenis?.stop();
         } else {
-            t.timeScale(1.6).reverse();
+            t?.timeScale(1.6).reverse();
             document.documentElement.classList.remove("menu-open");
+            document.documentElement.style.overflow = "";
             window.__lenis?.start();
         }
+        return () => {
+            document.documentElement.classList.remove("menu-open");
+            document.documentElement.style.overflow = "";
+            window.__lenis?.start();
+        };
     }, [open]);
 
     useEffect(() => {
@@ -135,10 +146,13 @@ export function Navbar() {
     }, []);
 
     const go = (e: React.MouseEvent<HTMLAnchorElement>, id: string) => {
+        const wasOpen = open;
         setOpen(false);
+        document.documentElement.style.overflow = "";
+        window.__lenis?.start();
         if (!isHome || !SCROLL_IDS.has(id)) return;
         e.preventDefault();
-        window.setTimeout(() => scrollToId(id), open ? 650 : 0);
+        window.setTimeout(() => scrollToId(id), wasOpen ? 350 : 0);
     };
 
     return (
@@ -179,7 +193,7 @@ export function Navbar() {
                         </span>
                     </Link>
 
-                    <ul className="hidden items-center gap-8 lg:flex">
+                    <ul className="hidden items-center gap-1 rounded-full border border-line bg-surface/75 p-1 backdrop-blur-xl lg:flex">
                         {navItems
                             .filter((i) => i.id !== "home")
                             .map((item) => (
@@ -187,7 +201,11 @@ export function Navbar() {
                                     <Link
                                         href={isHome && SCROLL_IDS.has(item.id) ? `/#${item.id}` : item.href}
                                         onClick={(e) => go(e, item.id)}
-                                        className={`link-underline font-mono text-[11px] uppercase tracking-[0.16em] ${active === item.id ? "text-accent [background-size:100%_1px]" : "text-ink"}`}
+                                        className={`rounded-full px-4 py-2 text-[13px] font-medium tracking-tight transition-colors ${
+                                            active === item.id
+                                                ? "bg-ink/10 text-ink"
+                                                : "text-ink-muted hover:bg-ink/5 hover:text-ink"
+                                        }`}
                                         aria-current={active === item.id ? "location" : undefined}
                                     >
                                         {item.label}
@@ -196,28 +214,40 @@ export function Navbar() {
                             ))}
                     </ul>
 
-                    <button
-                        type="button"
-                        onClick={() => setOpen((v) => !v)}
-                        aria-expanded={open}
-                        aria-controls="site-menu"
-                        data-cursor="Menu"
-                        className="group flex items-center gap-3 font-mono text-[11px] uppercase tracking-[0.18em] text-ink"
-                    >
-                        <span>{open ? "Close" : "Menu"}</span>
-                        <span className="relative block h-3 w-8">
-                            <span
-                                className={`absolute left-0 h-px w-full bg-ink transition-all duration-500 ${
-                                    open ? "top-1.5 rotate-45" : "top-0 group-hover:w-5"
-                                }`}
-                            />
-                            <span
-                                className={`absolute left-0 h-px w-full bg-ink transition-all duration-500 ${
-                                    open ? "top-1.5 -rotate-45" : "top-3"
-                                }`}
-                            />
-                        </span>
-                    </button>
+                    <div className="flex items-center gap-2.5">
+                        <ThemeToggle />
+                        <Link
+                            href={isHome ? "/#contact" : "/contact"}
+                            onClick={(e) => go(e, "contact")}
+                            className="hidden items-center gap-2 rounded-full border border-line2 bg-surface/75 px-4 py-2 text-[13px] font-medium text-ink backdrop-blur-xl transition-colors hover:bg-surface2 lg:inline-flex"
+                        >
+                            <span>Start a project</span>
+                            <span aria-hidden>↗</span>
+                        </Link>
+
+                        <button
+                            type="button"
+                            onClick={() => setOpen((v) => !v)}
+                            aria-expanded={open}
+                            aria-controls="site-menu"
+                            data-cursor="Menu"
+                            className="group flex items-center gap-2.5 rounded-full border border-line2 bg-surface/75 px-4 py-2 text-[13px] font-medium text-ink backdrop-blur-xl transition-colors hover:bg-surface2 lg:hidden"
+                        >
+                            <span>{open ? "Close" : "Menu"}</span>
+                            <span className="relative block h-3 w-5">
+                                <span
+                                    className={`absolute left-0 h-px w-full bg-ink transition-all duration-500 ${
+                                        open ? "top-1.5 rotate-45" : "top-0.5 group-hover:w-3.5"
+                                    }`}
+                                />
+                                <span
+                                    className={`absolute left-0 h-px w-full bg-ink transition-all duration-500 ${
+                                        open ? "top-1.5 -rotate-45" : "top-2.5"
+                                    }`}
+                                />
+                            </span>
+                        </button>
+                    </div>
                 </nav>
             </header>
 
@@ -226,12 +256,14 @@ export function Navbar() {
                 data-dark
                 ref={overlay}
                 aria-hidden={!open}
-                className="fixed inset-0 z-[55] flex flex-col justify-between overflow-y-auto bg-ink px-5 pb-8 pt-28 text-background sm:px-10"
+                style={{ clipPath: "inset(0% 0% 100% 0%)", visibility: "hidden" }}
+                onWheel={(e) => e.stopPropagation()}
+                className="fixed inset-0 z-[55] flex flex-col justify-between overflow-y-auto overscroll-contain bg-[#090C14] px-5 pb-8 pt-28 text-white sm:px-10"
                 data-lenis-prevent
             >
                 <ul className="flex flex-col">
                     {navItems.map((item) => (
-                        <li key={item.id} className="overflow-hidden border-b border-background/15">
+                        <li key={item.id} className="overflow-hidden border-b border-white/15">
                             <Link
                                 href={isHome && SCROLL_IDS.has(item.id) ? `/#${item.id}` : item.href}
                                 onClick={(e) => go(e, item.id)}
@@ -241,7 +273,7 @@ export function Navbar() {
                                 <span className="font-display text-[clamp(2.4rem,8vw,6rem)] font-extrabold uppercase leading-none tracking-tight transition-transform duration-500 group-hover:translate-x-3 group-hover:text-accent2">
                                     {item.label}
                                 </span>
-                                <span className="font-mono text-xs text-background/50">
+                                <span className="font-mono text-xs text-white/50">
                                     {item.num}
                                 </span>
                             </Link>

@@ -83,9 +83,9 @@ export function Loader() {
             ref={root}
             role="status"
             aria-label="Loading portfolio"
-            className="intro-loader fixed inset-0 z-[100] flex flex-col justify-between bg-ink p-6 text-background sm:p-10"
+            className="intro-loader fixed inset-0 z-[100] flex flex-col justify-between bg-[#090C14] p-6 text-white sm:p-10"
         >
-            <div className="flex items-start justify-between font-mono text-[11px] uppercase tracking-[0.28em] text-background/60">
+            <div className="flex items-start justify-between font-mono text-[11px] uppercase tracking-[0.28em] text-white/60">
                 <div data-fade className="flex items-center gap-3">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
@@ -119,7 +119,7 @@ export function Loader() {
                 </div>
                 <p
                     data-fade
-                    className="mt-5 font-mono text-[11px] uppercase tracking-[0.28em] text-background/60"
+                    className="mt-5 font-mono text-[11px] uppercase tracking-[0.28em] text-white/60"
                 >
                     Full stack developer · AI engineer
                 </p>
@@ -127,7 +127,7 @@ export function Loader() {
 
             <div>
                 <div className="flex items-end justify-between">
-                    <p data-fade className="font-mono text-[11px] uppercase tracking-[0.28em] text-background/60">
+                    <p data-fade className="font-mono text-[11px] uppercase tracking-[0.28em] text-white/60">
                         Loading
                     </p>
                     <span

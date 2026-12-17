@@ -242,18 +242,18 @@ export function CommandPalette() {
         <>
             {/* Global Floating Trigger Button (Bottom Right) */}
             <div className="fixed bottom-4 sm:bottom-6 right-4 sm:right-6 z-40">
-                <button
-                    type="button"
-                    onClick={toggleOpen}
-                    className="group flex items-center gap-2 sm:gap-2.5 rounded-full border border-accent bg-accent px-3.5 sm:px-4 py-2 sm:py-2.5 text-xs font-mono text-background shadow-soft backdrop-blur-2xl transition-all duration-300 hover:border-accent2 hover:bg-accent2 hover:scale-105"
-                    aria-label="Open Command Menu (⌘K)"
-                >
-                    <span className="flex h-5 w-5 items-center justify-center rounded-lg bg-background/15 text-background font-bold text-[11px]">
-                        ⌘
-                    </span>
-                    <span className="hidden sm:inline text-background/80 group-hover:text-background font-medium">Command Menu</span>
-                    <span className="rounded-md border border-background/25 bg-background/15 px-1.5 py-0.5 text-[10px] text-background/80 font-mono">K</span>
-                </button>
+                    <button
+                        type="button"
+                        onClick={toggleOpen}
+                        className="group flex items-center gap-2 sm:gap-2.5 rounded-full border border-white/25 bg-[#1a191f]/75 px-3.5 sm:px-4 py-2 sm:py-2.5 text-xs font-mono text-white shadow-soft backdrop-blur-2xl transition-all duration-300 hover:border-white/50 hover:bg-white/15 hover:scale-105"
+                        aria-label="Open Command Menu (⌘K)"
+                    >
+                        <span className="flex h-5 w-5 items-center justify-center rounded-lg bg-white/15 text-white font-bold text-[11px]">
+                            ⌘
+                        </span>
+                        <span className="hidden sm:inline text-white/85 group-hover:text-white font-medium">Command Menu</span>
+                        <span className="rounded-md border border-white/25 bg-white/10 px-1.5 py-0.5 text-[10px] text-white/80 font-mono">K</span>
+                    </button>
             </div>
 
             {/* Ultra-Minimal Frosted Glass Modal & Command Palette */}
@@ -264,7 +264,7 @@ export function CommandPalette() {
                         animate={{ opacity: 1 }}
                         exit={{ opacity: 0 }}
                         onClick={() => setOpen(false)}
-                        className="fixed inset-0 z-[200] flex items-start justify-center bg-ink/40 p-3 sm:p-6 pt-[6vh] sm:pt-[12vh] backdrop-blur-sm"
+                        className="fixed inset-0 z-[200] flex items-start justify-center bg-black/65 p-3 sm:p-6 pt-[6vh] sm:pt-[12vh] backdrop-blur-sm"
                     >
                         <motion.div
                             initial={{ scale: 0.95, opacity: 0, y: -16 }}
@@ -272,7 +272,7 @@ export function CommandPalette() {
                             exit={{ scale: 0.95, opacity: 0, y: -16 }}
                             transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
                             onClick={(e) => e.stopPropagation()}
-                            className="relative w-full max-w-2xl overflow-hidden rounded-sm border border-ink bg-background shadow-[0_30px_80px_-20px_rgba(0,0,0,0.45)]"
+                            className="relative w-full max-w-2xl overflow-hidden rounded-2xl border border-line2 bg-surface/95 backdrop-blur-2xl shadow-[0_30px_80px_-20px_rgba(0,0,0,0.65)]"
                         >
                 
                             {/* Search Header */}
@@ -341,32 +341,28 @@ export function CommandPalette() {
                                                     <div
                                                         className={`flex h-8 w-8 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-xl transition-all duration-200 ${
                                                             isSelected
-                                                                ? "bg-accent text-background"
-                                                                : "border border-line bg-white/60 text-ink/70 group-hover:text-accent group-hover:border-accent/40"
+                                                                ? "bg-accent text-white"
+                                                                : "border border-line bg-surface2 text-ink/75 group-hover:text-accent group-hover:border-accent/40"
                                                         }`}
                                                     >
                                                         <Icon className="h-4 w-4" />
                                                     </div>
                                                     <div className="min-w-0">
-                                                        <p
-                                                            className={`font-display text-xs sm:text-sm font-bold truncate ${
-                                                                "text-ink"
-                                                            }`}
-                                                        >
+                                                        <p className="font-display text-xs sm:text-sm font-bold truncate text-ink">
                                                             {item.title}
                                                         </p>
-                                                        <p className="font-mono text-[10px] sm:text-[11px] text-ink/60 truncate">
+                                                        <p className="font-mono text-[10px] sm:text-[11px] text-ink-muted truncate">
                                                             {item.description}
                                                         </p>
                                                     </div>
                                                 </div>
 
                                                 <div className="flex items-center gap-1.5 sm:gap-2 shrink-0 ml-2">
-                                                    <span className="font-mono text-[8px] sm:text-[9px] uppercase tracking-wider text-ink/60 bg-white/60 border border-line px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-full hidden xs:inline">
+                                                    <span className="font-mono text-[8px] sm:text-[9px] uppercase tracking-wider text-ink-muted bg-surface2 border border-line px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-full hidden xs:inline">
                                                         {item.category}
                                                     </span>
                                                     {item.shortcut && (
-                                                        <kbd className="hidden sm:inline border border-line bg-white/70 px-2 py-0.5 font-mono text-[10px] text-ink/70">
+                                                        <kbd className="hidden sm:inline rounded border border-line bg-surface2 px-2 py-0.5 font-mono text-[10px] text-ink-muted">
                                                             {item.shortcut}
                                                         </kbd>
                                                     )}
@@ -385,11 +381,11 @@ export function CommandPalette() {
                             </div>
 
                             {/* Minimal Footer Navigation Hints */}
-                            <div className="flex items-center justify-between border-t border-line bg-surface2 px-4 sm:px-5 py-2.5 sm:py-3 font-mono text-[10px] sm:text-[11px] text-ink/50">
+                            <div className="flex items-center justify-between border-t border-line bg-surface2 px-4 sm:px-5 py-2.5 sm:py-3 font-mono text-[10px] sm:text-[11px] text-ink-muted">
                                 <div className="flex items-center gap-2 sm:gap-3.5">
-                                    <span><kbd className="rounded border border-line bg-white/70 px-1 py-0.5 text-[9px] sm:text-[10px]">↑↓</kbd> Nav</span>
-                                    <span><kbd className="rounded border border-line bg-white/70 px-1 py-0.5 text-[9px] sm:text-[10px]">↵</kbd> Select</span>
-                                    <span><kbd className="rounded border border-line bg-white/70 px-1 py-0.5 text-[9px] sm:text-[10px]">esc</kbd> Close</span>
+                                    <span><kbd className="rounded border border-line bg-surface px-1 py-0.5 text-[9px] sm:text-[10px] text-ink">↑↓</kbd> Nav</span>
+                                    <span><kbd className="rounded border border-line bg-surface px-1 py-0.5 text-[9px] sm:text-[10px] text-ink">↵</kbd> Select</span>
+                                    <span><kbd className="rounded border border-line bg-surface px-1 py-0.5 text-[9px] sm:text-[10px] text-ink">esc</kbd> Close</span>
                                 </div>
                                 <div className="flex items-center gap-2">
                                     <span className="h-1.5 w-1.5 sm:h-2 sm:w-2 rounded-full bg-accent-emerald shadow-[0_0_6px_#10b981]" />

@@ -2,14 +2,14 @@ import { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
     return {
-        name: "Abhijith P A — Full Stack Developer",
-        short_name: "Abhijith P A",
+        name: "Abi Solutions — Abhijith P A",
+        short_name: "Abi Solutions",
         description:
-            "Full Stack Developer specializing in React, Next.js, TypeScript, and AI-driven products.",
+            "Full Stack Developer & AI Engineer specializing in React, Next.js, TypeScript, macOS apps, and AI-driven products.",
         start_url: "/",
         display: "standalone",
-        background_color: "#ECEBE7",
-        theme_color: "#ECEBE7",
+        background_color: "#0A0A0B",
+        theme_color: "#0A0A0B",
         icons: [
             {
                 src: "/icon1.png",

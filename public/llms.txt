@@ -10,6 +10,7 @@ Contact: abi@abisolutions.in · +91 99613 16468 · WhatsApp https://wa.me/919961
 - [About](https://abisolutions.in/about): Background and career history
 - [Services](https://abisolutions.in/services): Web, full stack, Next.js, ERP, SaaS and AI development services
 - [Projects](https://abisolutions.in/projects): Case studies and client work
+- [Drift for Mac](https://abisolutions.in/projects/drift): Free live wallpapers app for macOS by Abi Solutions (https://drift.abisolutions.in/)
 - [Clear for Mac](https://abisolutions.in/projects/clear): Free native macOS cache and developer junk cleaner by Abi Solutions (https://clear.abisolutions.in/)
 - [Resume](https://abisolutions.in/resume): Experience and skills
 - [Contact](https://abisolutions.in/contact): Start a project

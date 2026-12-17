@@ -86,7 +86,17 @@ export function Loader() {
             className="intro-loader fixed inset-0 z-[100] flex flex-col justify-between bg-ink p-6 text-background sm:p-10"
         >
             <div className="flex items-start justify-between font-mono text-[11px] uppercase tracking-[0.28em] text-background/60">
-                <p data-fade>Portfolio — {new Date().getFullYear()}</p>
+                <div data-fade className="flex items-center gap-3">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                        src="/icon.svg"
+                        alt=""
+                        width={26}
+                        height={26}
+                        className="h-[26px] w-[26px] rounded-md border border-white/15"
+                    />
+                    <p>Portfolio — {new Date().getFullYear()}</p>
+                </div>
                 <p data-fade>Wayanad, Kerala</p>
             </div>
 

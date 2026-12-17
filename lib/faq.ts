@@ -37,7 +37,7 @@ export const homeFaqs: FaqItem[] = [
     {
         id: "what-projects-has-abhijith-built",
         question: "What projects has Abhijith built?",
-        answer: "Recent work includes Clear (clear.abisolutions.in), a free native macOS storage cleaner app by Abi Solutions, Start Visa (visa and immigration platform), House of Vaz (luxury online store), and Golden Acres Real Estates (real estate and property platform in Trivandrum). He also built Yuva Paripalan, a youth community site, and Palana Neuro Sync, a portal for a neuro rehab clinic. At Steyp he worked on Hosface, Tegain and an ERP system.",
+        answer: "Recent work includes Drift (drift.abisolutions.in), a free macOS live wallpaper app, Clear (clear.abisolutions.in), a free native macOS storage cleaner app by Abi Solutions, Start Visa (visa and immigration platform), House of Vaz (luxury online store), and Golden Acres Real Estates (real estate and property platform in Trivandrum). He also built Yuva Paripalan, a youth community site, and Palana Neuro Sync, a portal for a neuro rehab clinic. At Steyp he worked on Hosface, Tegain and an ERP system.",
     },
     {
         id: "does-abhijith-work-with-clients-outside-wayanad",

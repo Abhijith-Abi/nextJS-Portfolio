@@ -111,7 +111,7 @@ export function CommandPalette() {
         {
             id: "nav-projects",
             title: "Projects & Case Studies",
-            description: "Clear for Mac, Start Visa, House of Vaz, Golden Acres, Yuva Paripalan & Palana Neuro Sync",
+            description: "Drift for Mac, Clear for Mac, Start Visa, House of Vaz, Golden Acres & more",
             category: "Navigation",
             icon: FolderGit2,
             action: () => {

@@ -159,9 +159,24 @@ export function Navbar() {
                     <Link
                         href="/"
                         onClick={() => setOpen(false)}
-                        className="font-display text-[15px] font-extrabold uppercase tracking-tight text-ink"
+                        className="group inline-flex items-center gap-2.5 font-display text-[15px] font-extrabold uppercase tracking-tight text-ink transition-opacity hover:opacity-80"
                     >
-                        Abhijith P A<span className="text-accent">.</span>
+                        <span
+                            aria-hidden
+                            className="flex h-7 w-7 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-line bg-[#0A0A0B]"
+                        >
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img
+                                src="/icon.svg"
+                                alt=""
+                                width={28}
+                                height={28}
+                                className="h-full w-full object-contain"
+                            />
+                        </span>
+                        <span>
+                            Abhijith P A<span className="text-accent">.</span>
+                        </span>
                     </Link>
 
                     <ul className="hidden items-center gap-8 lg:flex">

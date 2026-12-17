@@ -148,6 +148,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
         // ─── Individual Project Pages ───
         {
+            url: `${baseUrl}/projects/drift`,
+            lastModified: new Date(),
+            changeFrequency: "weekly",
+            priority: 0.9,
+        },
+        {
             url: `${baseUrl}/projects/clear`,
             lastModified: new Date(),
             changeFrequency: "weekly",

@@ -23,6 +23,21 @@ type Project = {
 
 const projects: Project[] = [
     {
+        name: "Drift for Mac",
+        domain: "macOS Live Wallpaper App",
+        category: "Native macOS App",
+        role: "Creator & Systems Engineer",
+        description:
+            "A free universal macOS 14+ menu bar app that brings your desktop to life with animated scenes or your own MP4/MOV/M4V videos. Features multi-display control, Low Power Mode auto-pause, and local library privacy.",
+        image: "/projects/drift.webp",
+        url: "https://drift.abisolutions.in/",
+        host: "drift.abisolutions.in",
+        caseStudyUrl: "/projects/drift",
+        tech: ["Swift", "SwiftUI", "AVFoundation", "macOS 14+", "Apple Silicon"],
+        metrics: ["Universal macOS app", "Custom video import", "Low Power aware"],
+        featured: true,
+    },
+    {
         name: "Clear for Mac",
         domain: "macOS Utility & Storage Cleaner",
         category: "Native macOS App",
@@ -138,7 +153,9 @@ export function ProjectsSection() {
             {/* Asymmetrical Bento Grid */}
             <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
                 {projects.map((project, idx) => {
-                    const isWide = [0, 3, 4].includes(idx);
+                    const isFullWidth =
+                        projects.length % 2 === 1 && idx === projects.length - 1;
+                    const isWide = !isFullWidth && [0, 3, 4].includes(idx);
                     const total = String(projects.length).padStart(2, "0");
                     const indexLabel = `${String(idx + 1).padStart(2, "0")} / ${total}`;
 
@@ -154,7 +171,11 @@ export function ProjectsSection() {
                                 delay: idx === 0 ? 0 : Math.min(idx * 0.05, 0.2),
                             }}
                             className={`group flex flex-col justify-between overflow-hidden rounded-xl border border-line bg-surface transition-all duration-300 hover:border-line2 ${
-                                isWide ? "lg:col-span-7" : "lg:col-span-5"
+                                isFullWidth
+                                    ? "lg:col-span-12"
+                                    : isWide
+                                      ? "lg:col-span-7"
+                                      : "lg:col-span-5"
                             }`}
                         >
                             <div className={isWide ? "p-6 sm:p-8 pb-5" : "p-6 sm:p-7 pb-4"}>

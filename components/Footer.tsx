@@ -39,15 +39,15 @@ export function Footer() {
                 {/* Column 1: Company Profile */}
                 <div>
                     <div className="mb-4 flex items-center gap-2.5">
-                        <span className="relative flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-full border border-line bg-surface2">
+                        <span className="relative flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-line bg-[#0A0A0B]">
                             <Image
-                                src="/avatar.webp"
+                                src="/icon.svg"
                                 alt="Abi Solutions Logo"
                                 width={32}
                                 height={32}
                                 unoptimized
                                 loading="lazy"
-                                className="h-full w-full object-cover object-center"
+                                className="h-full w-full object-contain"
                             />
                         </span>
                         <h3 className="font-mono text-sm font-bold tracking-wider text-ink">

@@ -116,8 +116,18 @@ export function PageTransition() {
                 ref={label}
                 className="font-display text-[clamp(2.2rem,8vw,6rem)] font-extrabold uppercase leading-none tracking-tight"
             />
-            <span className="font-mono text-[11px] uppercase tracking-[0.3em] text-background/60">
-                Abhijith P A<span className="text-accent2">.</span>
+            <span className="inline-flex items-center gap-2.5 font-mono text-[11px] uppercase tracking-[0.3em] text-background/60">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                    src="/icon.svg"
+                    alt=""
+                    width={22}
+                    height={22}
+                    className="h-[22px] w-[22px] rounded-md border border-white/15"
+                />
+                <span>
+                    Abhijith P A<span className="text-accent2">.</span>
+                </span>
             </span>
         </div>
     );

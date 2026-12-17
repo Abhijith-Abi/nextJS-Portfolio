@@ -11,6 +11,28 @@ export type Project = {
 
 export const projects: Project[] = [
     {
+        name: "Drift for Mac",
+        domain: "macOS live wallpaper app",
+        role: "Creator & Systems Engineer",
+        description:
+            "Free universal macOS 14+ menu bar app that brings desktops to life with animated scenes or custom MP4/MOV/M4V videos, multi-display control and Low Power Mode auto-pause.",
+        image: "/projects/drift.webp",
+        url: "https://drift.abisolutions.in/",
+        tech: ["Swift", "SwiftUI", "AVFoundation", "macOS 14+"],
+        metrics: ["Universal macOS app", "Custom video import"],
+    },
+    {
+        name: "Clear for Mac",
+        domain: "macOS utility & storage cleaner",
+        role: "Creator & Systems Engineer",
+        description:
+            "Free 1.6 MB native macOS utility that safely scans and clears app caches, browser data, Xcode DerivedData, node_modules and large forgotten files locally with zero telemetry.",
+        image: "/projects/clear.webp",
+        url: "https://clear.abisolutions.in/",
+        tech: ["Swift", "SwiftUI", "macOS 14+", "SHA-256"],
+        metrics: ["1.6 MB native binary", "1-click Trash undo"],
+    },
+    {
         name: "Start Visa",
         domain: "AI immigration & visa platform",
         role: "Lead Full Stack Architect",

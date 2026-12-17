@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState, useCallback, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import {
@@ -194,6 +194,30 @@ export function CommandPalette() {
         }
     };
 
+    const listRef = useRef<HTMLDivElement>(null);
+
+    // Pause Lenis smooth-scroll while modal is open so the list scrolls natively
+    useEffect(() => {
+        if (open) {
+            window.__lenis?.stop();
+            document.documentElement.style.overflow = "hidden";
+        } else {
+            document.documentElement.style.overflow = "";
+            window.__lenis?.start();
+        }
+        return () => {
+            document.documentElement.style.overflow = "";
+            window.__lenis?.start();
+        };
+    }, [open]);
+
+    // Keep keyboard-selected item scrolled into view
+    useEffect(() => {
+        if (!open || !listRef.current) return;
+        const activeEl = listRef.current.children[selectedIndex] as HTMLElement | undefined;
+        activeEl?.scrollIntoView({ block: "nearest" });
+    }, [open, selectedIndex]);
+
     // Keyboard navigation within modal
     useEffect(() => {
         const handleNav = (e: KeyboardEvent) => {
@@ -285,7 +309,12 @@ export function CommandPalette() {
                             </div>
 
                             {/* Command Results List */}
-                            <div className="max-h-[55vh] sm:max-h-[58vh] overflow-y-auto p-2 sm:p-3 space-y-1">
+                            <div
+                                ref={listRef}
+                                data-lenis-prevent
+                                onWheel={(e) => e.stopPropagation()}
+                                className="max-h-[55vh] sm:max-h-[58vh] overflow-y-auto overscroll-contain p-2 sm:p-3 space-y-1"
+                            >
                                 {filtered.length === 0 ? (
                                     <div className="py-12 text-center">
                                         <p className="font-mono text-xs text-ink/50">

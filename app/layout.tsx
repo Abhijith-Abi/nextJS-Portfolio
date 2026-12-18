@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { DM_Sans, Space_Mono, Instrument_Serif } from "next/font/google";
+import { Plus_Jakarta_Sans, Orbitron, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import { GoogleAnalytics } from "../components/GoogleAnalytics";
 import { PreviewWidget } from "../components/PreviewWidget";
@@ -14,36 +14,29 @@ import { HydrationCleanup } from "../components/HydrationCleanup";
 import { portfolioPhotos } from "../lib/photos";
 import { WEBMCP_SCRIPT } from "../lib/webmcp";
 
-const dmSans = DM_Sans({
+const plusJakarta = Plus_Jakarta_Sans({
     subsets: ["latin"],
+    weight: ["400", "500", "600", "700"],
     variable: "--font-inter",
     display: "swap",
 });
 
-const spaceMono = Space_Mono({
+const jetbrainsMono = JetBrains_Mono({
     subsets: ["latin"],
-    weight: ["400", "700"],
+    weight: ["400", "500", "600", "700"],
     variable: "--font-space",
     display: "swap",
 });
 
-const displaySans = DM_Sans({
+const orbitron = Orbitron({
     subsets: ["latin"],
-    weight: ["500", "600", "700", "800"],
+    weight: ["500", "600", "700", "800", "900"],
     variable: "--font-display",
     display: "swap",
 });
 
-const instrumentSerif = Instrument_Serif({
-    subsets: ["latin"],
-    weight: "400",
-    style: ["normal", "italic"],
-    variable: "--font-serif",
-    display: "swap",
-});
-
 export const viewport = {
-    themeColor: "#0D0E12",
+    themeColor: "#FFFFFF",
 };
 
 export const metadata: Metadata = {
@@ -657,11 +650,10 @@ export default function RootLayout({
         <html
             lang="en"
             style={{
-                colorScheme: "dark",
-                // Hard lock: obsidian survives even if cached CSS goes stale
-                backgroundColor: "#0D0E12",
+                colorScheme: "light",
+                backgroundColor: "#FFFFFF",
             }}
-            className={`${dmSans.variable} ${spaceMono.variable} ${instrumentSerif.variable} ${displaySans.variable}`}
+            className={`light ${plusJakarta.variable} ${jetbrainsMono.variable} ${orbitron.variable}`}
         >
             <head>
                 <link
@@ -670,11 +662,11 @@ export default function RootLayout({
                     title="Sitemap"
                     href="/sitemap.xml"
                 />
-                {/* Skip the intro overlay on repeat visits and apply saved theme without flash */}
+                {/* Skip the intro overlay on repeat visits and apply saved theme without flash (defaults to light/white) */}
                 <script
                     dangerouslySetInnerHTML={{
                         __html:
-                            "try{if(sessionStorage.getItem('intro-seen')&&!/[?&]intro/.test(location.search))document.documentElement.classList.add('intro-seen');var t=localStorage.getItem('theme');if(t==='light'){document.documentElement.classList.add('light');document.documentElement.style.colorScheme='light';document.documentElement.style.backgroundColor='#F7F7F9';}}catch(e){}",
+                            "try{if(sessionStorage.getItem('intro-seen')&&!/[?&]intro/.test(location.search))document.documentElement.classList.add('intro-seen');var t=localStorage.getItem('theme');if(t==='dark'){document.documentElement.classList.remove('light');document.documentElement.style.colorScheme='dark';document.documentElement.style.backgroundColor='#0D0E12';}else{document.documentElement.classList.add('light');document.documentElement.style.colorScheme='light';document.documentElement.style.backgroundColor='#FFFFFF';}}catch(e){}",
                     }}
                 />
                 {/* Site-wide entity graph lives in <head> so it stays out of

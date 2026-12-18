@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { Moon, Sun } from "lucide-react";
 
 export function ThemeToggle({ className = "" }: { className?: string }) {
-    const [theme, setTheme] = useState<"dark" | "light">("dark");
+    const [theme, setTheme] = useState<"dark" | "light">("light");
 
     useEffect(() => {
         const isLight = document.documentElement.classList.contains("light");
@@ -17,8 +17,8 @@ export function ThemeToggle({ className = "" }: { className?: string }) {
         if (next === "light") {
             document.documentElement.classList.add("light");
             document.documentElement.style.colorScheme = "light";
-            document.documentElement.style.backgroundColor = "#F7F7F9";
-            document.body.style.backgroundColor = "#F7F7F9";
+            document.documentElement.style.backgroundColor = "#FFFFFF";
+            document.body.style.backgroundColor = "#FFFFFF";
         } else {
             document.documentElement.classList.remove("light");
             document.documentElement.style.colorScheme = "dark";

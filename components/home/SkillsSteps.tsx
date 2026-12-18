@@ -119,7 +119,7 @@ export function SkillsSteps() {
                                         onClick={() => go(i)}
                                         aria-current={i === active ? "step" : undefined}
                                         className={`flex items-center gap-4 font-display text-xl font-bold uppercase tracking-tight transition-all duration-500 ${
-                                            i === active ? "translate-x-3 text-ink" : "text-ink/30 hover:text-ink/70"
+                                            i === active ? "translate-x-3 text-ink" : "text-ink/55 hover:text-ink/85"
                                         }`}
                                     >
                                         <span className="font-mono text-xs text-accent">

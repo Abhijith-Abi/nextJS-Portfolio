@@ -112,7 +112,7 @@ export function ExperienceList() {
                                                         {r.company}
                                                     </h3>
                                                     {r.current && (
-                                                        <span className="inline-flex items-center gap-1.5 rounded-full border border-[#22C55E]/35 bg-[#22C55E]/15 px-2.5 py-0.5 font-mono text-[10px] font-medium uppercase tracking-[0.12em] text-[#16A34A] dark:text-[#4ADE80]">
+                                                        <span className="inline-flex items-center gap-1.5 rounded-full border border-[#22C55E]/40 bg-[#22C55E]/15 px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[#15803D]">
                                                             <span className="h-1.5 w-1.5 rounded-full bg-[#22C55E]" />
                                                             Now
                                                         </span>

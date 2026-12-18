@@ -75,11 +75,10 @@ export function WorksSection() {
 
     return (
         <section
-            data-dark
             id="projects"
             ref={root}
             aria-labelledby="projects-heading"
-            className="relative flex flex-col justify-center overflow-hidden bg-[#090C14] py-20 text-white lg:h-screen lg:py-0"
+            className="relative flex flex-col justify-center overflow-hidden bg-surface py-20 text-ink lg:h-screen lg:py-0"
         >
             <div className="container-width flex items-end justify-between gap-6 lg:pt-20">
                 <div>
@@ -95,10 +94,10 @@ export function WorksSection() {
                 <div className="hidden text-right lg:block">
                     <p className="font-display text-5xl font-extrabold tabular-nums">
                         <span ref={counter}>01</span>
-                        <span className="text-white/30"> / {pad(projects.length)}</span>
+                        <span className="text-ink/35"> / {pad(projects.length)}</span>
                     </p>
-                    <div className="mt-3 h-px w-48 bg-white/20">
-                        <div ref={bar} className="h-full origin-left scale-x-0 bg-accent2" />
+                    <div className="mt-3 h-px w-48 bg-line">
+                        <div ref={bar} className="h-full origin-left scale-x-0 bg-accent" />
                     </div>
                 </div>
             </div>
@@ -136,7 +135,7 @@ export function WorksSection() {
                         </a>
                         <div className="flex items-start justify-between gap-6">
                             <div>
-                                <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-white/50">
+                                <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-ink-muted">
                                     {pad(i + 1)} · {p.domain}
                                 </p>
                                 <h3 className="mt-2 font-display text-3xl font-extrabold uppercase tracking-tight sm:text-4xl">
@@ -148,14 +147,14 @@ export function WorksSection() {
                                 className="mt-1 h-7 w-7 shrink-0 text-accent2 transition-transform duration-500 group-hover:-translate-y-1 group-hover:translate-x-1"
                             />
                         </div>
-                        <p className="max-w-xl text-sm leading-relaxed text-white/70">
+                        <p className="max-w-xl text-sm leading-relaxed text-ink-muted">
                             {p.description}
                         </p>
                         <ul className="flex flex-wrap gap-2">
                             {[...p.metrics, ...p.tech].map((t) => (
                                 <li
                                     key={t}
-                                    className="rounded-full border border-white/20 bg-white/[0.04] px-3 py-1 font-mono text-[10px] uppercase tracking-[0.1em] text-white/75"
+                                    className="rounded-full border border-line bg-surface2/70 px-3 py-1 font-mono text-[10px] uppercase tracking-[0.1em] text-ink/85"
                                 >
                                     {t}
                                 </li>

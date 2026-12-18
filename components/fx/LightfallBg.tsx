@@ -136,11 +136,11 @@ void main() {
         col += accum;
         col += u_c0 * cursorAura;
     } else {
-        // Light mode: crisp paper canvas with vivid colored lightfall streaks
-        vec3 streakDarkened = accum * 0.85;
-        col = mix(col, u_originGlow, originAura * 0.35);
-        col = mix(col, streakDarkened, clamp(length(accum) * 0.65, 0.0, 0.88));
-        col += u_originGlow * cursorAura * 0.3;
+        // Light mode: crisp pure-white canvas with soft, tasteful lightfall streaks
+        vec3 streakDarkened = accum * 0.68;
+        col = mix(col, u_originGlow, originAura * 0.18);
+        col = mix(col, streakDarkened, clamp(length(accum) * 0.42, 0.0, 0.62));
+        col += u_originGlow * cursorAura * 0.2;
     }
 
     gl_FragColor = vec4(clamp(col, 0.0, 1.0), 1.0);
@@ -331,12 +331,12 @@ export function LightfallBg({
 
                 const [ar, ag, ab] = accentRef.current;
                 if (isLight) {
-                    gl.uniform3f(uBgColor, 0.98, 0.976, 0.965);
-                    gl.uniform3f(uOriginGlow, ar * 0.65, ag * 0.65, ab * 0.65);
-                    gl.uniform3f(uC0, ar * 0.85, ag * 0.85, ab * 0.85);
-                    gl.uniform3f(uC1, 0.89, 0.33, 0.22); // signature coral
-                    gl.uniform3f(uC2, 0.22, 0.24, 0.32); // deep slate
-                    gl.uniform3f(uC3, 0.38, 0.42, 0.56); // cool steel
+                    gl.uniform3f(uBgColor, 1.0, 1.0, 1.0);
+                    gl.uniform3f(uOriginGlow, ar * 0.55, ag * 0.55, ab * 0.55);
+                    gl.uniform3f(uC0, ar * 0.75, ag * 0.75, ab * 0.75);
+                    gl.uniform3f(uC1, 0.79, 0.23, 0.13); // deep coral for light bg
+                    gl.uniform3f(uC2, 0.18, 0.20, 0.28); // deep slate
+                    gl.uniform3f(uC3, 0.32, 0.36, 0.48); // cool steel
                     gl.uniform1f(uLightMode, 1.0);
                 } else {
                     gl.uniform3f(uBgColor, 0.043, 0.043, 0.055);

@@ -45,25 +45,25 @@ html.lenis body {
 :root {
     --bg: 13 14 18;
     --surface: 20 22 30;
-    --surface2: 24 27 36;
+    --surface2: 26 29 38;
     --surface-card: 22 24 34;
     --ink: 255 255 255;
-    --ink-muted: 182 183 192;
-    --line: rgba(255, 255, 255, 0.14);
-    --line2: rgba(255, 255, 255, 0.28);
+    --ink-muted: 214 217 226;
+    --line: rgba(255, 255, 255, 0.16);
+    --line2: rgba(255, 255, 255, 0.30);
     --accent: 228 84 56;
     --accent2: 240 100 73;
 }
 
 html.light {
-    --bg: 247 247 249;
-    --surface: 255 255 255;
-    --surface2: 236 236 240;
+    --bg: 255 255 255;
+    --surface: 249 250 251;
+    --surface2: 241 243 246;
     --surface-card: 255 255 255;
-    --ink: 13 14 18;
-    --ink-muted: 82 84 97;
-    --line: rgba(13, 14, 18, 0.12);
-    --line2: rgba(13, 14, 18, 0.25);
+    --ink: 12 14 20;
+    --ink-muted: 52 56 68;
+    --line: rgba(12, 14, 20, 0.14);
+    --line2: rgba(12, 14, 20, 0.28);
     --accent: 201 59 33;
     --accent2: 228 84 56;
 }
@@ -262,10 +262,9 @@ body {
 }
 
 .display-serif-italic {
-    font-family: var(--font-serif), Georgia, serif;
-    font-style: italic;
-    font-weight: 400;
-    letter-spacing: -0.01em;
+    font-family: var(--font-display), var(--font-inter), sans-serif;
+    font-weight: 600;
+    letter-spacing: -0.02em;
 }
 
 /* ───────── Falling petals (drift) ───────── */

@@ -92,7 +92,11 @@ export function Hero() {
             <LightfallBg accentHex={activePortrait.swatch} />
             <div
                 aria-hidden
-                className="pointer-events-none absolute inset-0 bg-gradient-to-b from-background/40 via-transparent to-background/85"
+                className="pointer-events-none absolute inset-0 bg-gradient-to-b from-background/55 via-background/30 to-background/90"
+            />
+            <div
+                aria-hidden
+                className="pointer-events-none absolute inset-0 bg-gradient-to-r from-background/92 via-background/72 to-transparent lg:via-background/60"
             />
 
             <div ref={copy} className="container-width relative z-10 flex flex-1 flex-col justify-center">
@@ -110,7 +114,7 @@ export function Hero() {
 
                         <h1
                             id="hero-title"
-                            className="mt-6 font-display text-[clamp(2.35rem,8vw,4.75rem)] lg:text-[clamp(2.9rem,4.5vw,4.75rem)] font-extrabold uppercase leading-[0.94] tracking-[-0.04em] text-ink lg:whitespace-nowrap"
+                            className="mt-6 font-display text-[clamp(2rem,7.2vw,4.1rem)] lg:text-[clamp(2.4rem,3.8vw,4.1rem)] font-extrabold uppercase leading-[0.96] tracking-[-0.02em] text-ink lg:whitespace-nowrap"
                         >
                             <SplitText
                                 as="span"
@@ -121,7 +125,7 @@ export function Hero() {
                         </h1>
 
                         <Reveal mode="intro" delay={0.25} y={14}>
-                            <p className="mt-2 font-serif text-[clamp(1.45rem,2.6vw,2.35rem)] italic leading-tight text-ink/80">
+                            <p className="mt-2 font-display text-[clamp(1.35rem,2.4vw,2.15rem)] font-semibold leading-tight tracking-[-0.02em] text-ink/90">
                                 Full Stack Developer &amp; AI Engineer
                             </p>
                         </Reveal>
@@ -129,7 +133,7 @@ export function Hero() {
                         <Reveal mode="intro" delay={0.4}>
                             <p
                                 id="hero-summary"
-                                className="mt-5 max-w-xl text-base leading-relaxed text-ink-muted sm:text-[17px]"
+                                className="mt-5 max-w-xl text-base font-medium leading-relaxed text-ink/90 sm:text-[17px]"
                             >
                                 Founder of{" "}
                                 <strong className="font-semibold text-ink">
@@ -175,16 +179,16 @@ export function Hero() {
                                     <Link
                                         key={p.label}
                                         href={p.href}
-                                        className={`rounded-full border px-3 py-1 font-mono text-[11px] transition-colors ${
+                                        className={`rounded-full border px-3 py-1 font-mono text-[11px] backdrop-blur-md transition-colors ${
                                             p.accent
-                                                ? "border-accent/40 bg-accent/10 text-accent hover:border-accent hover:bg-accent/20"
-                                                : "border-line bg-surface/70 text-ink-muted hover:border-line2 hover:text-ink"
+                                                ? "border-accent/50 bg-accent/15 font-medium text-accent hover:border-accent hover:bg-accent/25"
+                                                : "border-line bg-surface/90 text-ink/85 hover:border-line2 hover:text-ink"
                                         }`}
                                     >
                                         {p.label}
                                     </Link>
                                 ))}
-                                <span className="ml-1 inline-flex items-center gap-1.5 font-mono text-[11px] text-ink-muted">
+                                <span className="ml-1 inline-flex items-center gap-1.5 rounded-full border border-line bg-surface/85 px-3 py-1 font-mono text-[11px] text-ink/80 backdrop-blur-md">
                                     <MapPin className="h-3 w-3 text-accent" />
                                     11.68° N, 76.13° E
                                 </span>
@@ -194,7 +198,7 @@ export function Hero() {
 
                     {/* Right Column — Enhanced Illustrated Portrait Card */}
                     <div className="relative mx-auto w-[min(86vw,26rem)] lg:col-span-5 lg:mx-0 lg:ml-auto lg:w-[min(100%,31rem)]">
-                        <div className="relative aspect-square w-full overflow-hidden rounded-3xl border border-white/15 bg-[#13151d] shadow-[0_32px_90px_-20px_rgba(0,0,0,0.9)]">
+                        <div className="relative aspect-square w-full overflow-hidden rounded-3xl border border-line bg-surface2 shadow-[0_24px_64px_-20px_rgba(12,14,20,0.32)]">
                             <Image
                                 key={activePortrait.id}
                                 src={activePortrait.src}
@@ -258,7 +262,7 @@ export function Hero() {
                     {FIGURES.map((f) => (
                         <div
                             key={f.label}
-                            className="flex items-baseline justify-between rounded-2xl border border-line bg-surface/70 px-5 py-3.5 backdrop-blur-sm"
+                            className="flex items-baseline justify-between rounded-2xl border border-line bg-surface/88 px-5 py-3.5 backdrop-blur-md"
                         >
                             <dt className="font-mono text-[11px] uppercase tracking-[0.14em] text-ink-muted">
                                 {f.label}

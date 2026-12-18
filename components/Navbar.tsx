@@ -258,7 +258,7 @@ export function Navbar() {
                 aria-hidden={!open}
                 style={{ clipPath: "inset(0% 0% 100% 0%)", visibility: "hidden" }}
                 onWheel={(e) => e.stopPropagation()}
-                className="fixed inset-0 z-[55] flex flex-col justify-between overflow-y-auto overscroll-contain bg-[#090C14] px-5 pb-8 pt-28 text-white sm:px-10"
+                className="fixed inset-0 z-[55] flex flex-col justify-between overflow-y-auto overscroll-contain bg-background px-5 pb-8 pt-28 text-ink sm:px-10"
                 data-lenis-prevent
             >
                 <ul className="flex flex-col">
@@ -273,7 +273,7 @@ export function Navbar() {
                                 <span className="font-display text-[clamp(2.4rem,8vw,6rem)] font-extrabold uppercase leading-none tracking-tight transition-transform duration-500 group-hover:translate-x-3 group-hover:text-accent2">
                                     {item.label}
                                 </span>
-                                <span className="font-mono text-xs text-white/50">
+                                <span className="font-mono text-xs text-ink-muted">
                                     {item.num}
                                 </span>
                             </Link>

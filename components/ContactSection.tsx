@@ -135,7 +135,7 @@ export function ContactSection() {
     };
 
     const inputClasses =
-        "mt-2 w-full rounded-md border border-line bg-surface px-3.5 py-2.5 text-base sm:text-sm text-ink outline-none transition placeholder:text-ink/30 focus:border-accent";
+        "mt-2 w-full rounded-md border border-line bg-surface px-3.5 py-2.5 text-base sm:text-sm text-ink outline-none transition placeholder:text-ink-muted/70 focus:border-accent";
 
     return (
         <section

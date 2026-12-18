@@ -112,7 +112,7 @@ export function TestimonialsSection() {
                                         <span className="block font-display tabular-nums text-base sm:text-lg font-bold leading-none text-accent">
                                             {t.metric}
                                         </span>
-                                        <span className="font-mono text-[9px] uppercase tracking-[0.1em] text-ink/40">
+                                        <span className="font-mono text-[9px] uppercase tracking-[0.1em] text-ink-muted">
                                             {t.metricLabel}
                                         </span>
                                     </div>

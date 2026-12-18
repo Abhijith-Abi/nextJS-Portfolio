@@ -23,7 +23,7 @@ const config: Config = {
                 "accent-ocean": "#B3321B",
                 "accent-abyss": "#090C14",
                 "accent-emerald": "#22C55E",
-                muted: "#8B8D98",
+                muted: "rgb(var(--ink-muted) / <alpha-value>)",
                 paper: "rgb(var(--surface) / <alpha-value>)",
             },
             fontFamily: {
@@ -33,7 +33,7 @@ const config: Config = {
                     "var(--font-inter)",
                     "sans-serif",
                 ],
-                serif: ["var(--font-serif)", "Georgia", "serif"],
+                serif: ["var(--font-display)", "var(--font-inter)", "sans-serif"],
                 mono: ["var(--font-space)", "ui-monospace", "monospace"],
             },
             boxShadow: {

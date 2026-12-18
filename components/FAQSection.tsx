@@ -19,7 +19,7 @@ const paramAttr = (description: string) =>
     ({ toolparamdescription: description }) as Record<string, string>;
 
 const inputClasses =
-    "mt-1.5 w-full rounded-md border border-line bg-surface px-3 py-2 text-sm text-ink outline-none transition placeholder:text-ink/30 focus:border-accent";
+    "mt-1.5 w-full rounded-md border border-line bg-surface px-3 py-2 text-sm text-ink outline-none transition placeholder:text-ink-muted/70 focus:border-accent";
 const labelClasses =
     "font-mono text-[10px] uppercase tracking-[0.1em] text-ink-muted";
 
@@ -188,12 +188,12 @@ export function FAQSection() {
                             value={query}
                             onChange={(e) => setQuery(e.target.value)}
                             placeholder="Search questions (e.g. ERP, Next.js, pricing)..."
-                            className="w-full rounded-md border border-line bg-surface py-2.5 pl-3.5 pr-20 text-sm text-ink outline-none transition placeholder:text-ink/30 focus:border-accent"
+                            className="w-full rounded-md border border-line bg-surface py-2.5 pl-3.5 pr-20 text-sm text-ink outline-none transition placeholder:text-ink-muted/70 focus:border-accent"
                             {...paramAttr(
                                 "Words to look for in the FAQ questions and answers, for example 'ERP' or 'WhatsApp bot'. Leave empty to list every question.",
                             )}
                         />
-                        <div className="absolute right-2.5 flex items-center gap-1.5 font-mono text-[10px] text-ink/40">
+                        <div className="absolute right-2.5 flex items-center gap-1.5 font-mono text-[10px] text-ink-muted">
                             {query ? (
                                 <button
                                     type="button"
@@ -234,7 +234,7 @@ export function FAQSection() {
                                     className="flex w-full items-center justify-between gap-4 py-5 sm:py-6 text-left cursor-pointer group"
                                 >
                                     <div className="flex items-baseline gap-4 sm:gap-6 min-w-0 pr-2">
-                                        <span className="font-mono text-xs text-ink/30 shrink-0 select-none">
+                                        <span className="font-mono text-xs text-ink-muted shrink-0 select-none">
                                             {String(idx + 1).padStart(2, "0")}
                                         </span>
                                         <span
@@ -248,7 +248,7 @@ export function FAQSection() {
                                         className={`flex h-6 w-6 shrink-0 items-center justify-center rounded border border-line transition-transform duration-200 ${
                                             isOpen
                                                 ? "rotate-180 border-line2 text-accent"
-                                                : "text-ink/40 group-hover:text-ink"
+                                                : "text-ink-muted group-hover:text-ink"
                                         }`}
                                     >
                                         <ChevronDown className="h-3.5 w-3.5" />

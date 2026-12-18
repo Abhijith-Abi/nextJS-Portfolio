@@ -245,14 +245,14 @@ export function CommandPalette() {
                     <button
                         type="button"
                         onClick={toggleOpen}
-                        className="group flex items-center gap-2 sm:gap-2.5 rounded-full border border-white/25 bg-[#1a191f]/75 px-3.5 sm:px-4 py-2 sm:py-2.5 text-xs font-mono text-white shadow-soft backdrop-blur-2xl transition-all duration-300 hover:border-white/50 hover:bg-white/15 hover:scale-105"
+                        className="group flex items-center gap-2 sm:gap-2.5 rounded-full border border-line bg-surface/90 px-3.5 sm:px-4 py-2 sm:py-2.5 text-xs font-mono text-ink shadow-soft backdrop-blur-2xl transition-all duration-300 hover:border-line2 hover:bg-surface2 hover:scale-105"
                         aria-label="Open Command Menu (⌘K)"
                     >
-                        <span className="flex h-5 w-5 items-center justify-center rounded-lg bg-white/15 text-white font-bold text-[11px]">
+                        <span className="flex h-5 w-5 items-center justify-center rounded-lg bg-surface2 text-ink font-bold text-[11px]">
                             ⌘
                         </span>
-                        <span className="hidden sm:inline text-white/85 group-hover:text-white font-medium">Command Menu</span>
-                        <span className="rounded-md border border-white/25 bg-white/10 px-1.5 py-0.5 text-[10px] text-white/80 font-mono">K</span>
+                        <span className="hidden sm:inline text-ink/90 group-hover:text-ink font-medium">Command Menu</span>
+                        <span className="rounded-md border border-line bg-surface2 px-1.5 py-0.5 text-[10px] text-ink-muted font-mono">K</span>
                     </button>
             </div>
 
@@ -293,7 +293,7 @@ export function CommandPalette() {
                                     <button
                                         type="button"
                                         onClick={() => setQuery("")}
-                                        className="text-xs font-mono text-ink/40 hover:text-ink mr-2"
+                                        className="text-xs font-mono text-ink-muted hover:text-ink mr-2"
                                     >
                                         Clear
                                     </button>
@@ -317,7 +317,7 @@ export function CommandPalette() {
                             >
                                 {filtered.length === 0 ? (
                                     <div className="py-12 text-center">
-                                        <p className="font-mono text-xs text-ink/50">
+                                        <p className="font-mono text-xs text-ink-muted">
                                             No matching commands for "{query}"
                                         </p>
                                     </div>

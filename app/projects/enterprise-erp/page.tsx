@@ -1,99 +1,17 @@
-import type { Metadata } from "next";
+import { JsonLd } from "@/components/JsonLd";
+import { projectSeo } from "../projectSeo";
 import { Navbar } from "../../../components/Navbar";
 import { SectionWrapper } from "../../../components/SectionWrapper";
 import { Footer } from "../../../components/Footer";
 import Link from "next/link";
 
-export const metadata: Metadata = {
-    title: "Enterprise ERP — Enterprise Resource Planning | Abhijith P A",
-    description:
-        "Enterprise ERP: A full-featured enterprise resource planning platform built by Abhijith P A. Covers inventory, finance, HR with real-time insights. Built with Next.js, TypeScript, Tailwind & Zustand.",
-    keywords: [
-        "Enterprise ERP",
-        "Enterprise ERP developer",
-        "Abhijith P A ERP",
-        "ERP platform Next.js",
-        "Enterprise resource planning React",
-        "ERP Developer India",
-        "Next.js ERP system",
-        "Inventory management system",
-        "Finance module ERP",
-        "HR management platform",
-        "Abi Solutions project",
-    ],
-    authors: [{ name: "Abhijith P A", url: "https://abisolutions.in" }],
-    creator: "Abhijith P A",
-    publisher: "Abi Solutions",
-    alternates: {
-        canonical: "https://abisolutions.in/projects/enterprise-erp",
-    },
-    openGraph: {
-        type: "article",
-        locale: "en_US",
-        url: "https://abisolutions.in/projects/enterprise-erp",
-        siteName: "Abi Solutions",
-        title: "Enterprise ERP — Built by Abhijith P A | Next.js, TypeScript",
-        description:
-            "Enterprise resource planning platform with inventory, finance & HR modules. Real-time insights and granular permissions.",
-        images: [
-            {
-                url: "/og-image.jpg",
-                width: 1200,
-                height: 630,
-                alt: "Enterprise ERP — Enterprise Resource Planning by Abhijith P A",
-                type: "image/jpeg",
-            },
-        ],
-    },
-    twitter: {
-        card: "summary_large_image",
-        title: "Enterprise ERP — Abhijith P A",
-        description:
-            "Full-featured ERP with inventory, finance & HR. Built with Next.js, TypeScript & Zustand.",
-        images: ["/og-image.jpg"],
-        creator: "@abhijith",
-    },
-    robots: {
-        index: true,
-        follow: true,
-        googleBot: {
-            index: true,
-            follow: true,
-            "max-video-preview": -1,
-            "max-image-preview": "large",
-            "max-snippet": -1,
-        },
-    },
-};
-
-const jsonLd = {
-    "@context": "https://schema.org",
-    "@type": "WebApplication",
-    name: "Enterprise ERP",
-    description:
-        "Enterprise resource planning platform covering inventory, finance, and HR with real-time insights, granular permissions, and a unified design language.",
-    url: "https://abisolutions.in/projects/enterprise-erp",
-    applicationCategory: "BusinessApplication",
-    operatingSystem: "Web",
-    creator: {
-        "@type": "Person",
-        name: "Abhijith P A",
-        alternateName: ["Abi", "Abi Solutions"],
-        url: "https://abisolutions.in",
-    },
-    offers: {
-        "@type": "Offer",
-        category: "Enterprise Software",
-    },
-};
+const project = projectSeo("enterprise-erp");
+export const metadata = project.metadata;
 
 export default function EnterpriseErpPage() {
     return (
         <main className="relative min-h-screen">
-            <script
-                type="application/ld+json"
-                dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-            />
+            <JsonLd data={project.schema} />
             <Navbar />
             <div className="pt-14">
                 <SectionWrapper id="enterprise-erp" index="01" label="Project">

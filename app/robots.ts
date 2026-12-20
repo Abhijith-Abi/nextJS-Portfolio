@@ -1,53 +1,15 @@
-import { MetadataRoute } from "next";
+import type { MetadataRoute } from "next";
+import { SITE_URL } from "../lib/site";
 
 export default function robots(): MetadataRoute.Robots {
     return {
-        rules: [
-            {
-                userAgent: "*",
-                allow: ["/"],
-                disallow: [
-                    "/api/",
-                    "/admin/",
-                    "/private/",
-                    "/*.json$",
-                ],
-            },
-            {
-                userAgent: "Googlebot",
-                allow: ["/"],
-                disallow: ["/api/"],
-            },
-            {
-                userAgent: "Bingbot",
-                allow: ["/"],
-                disallow: ["/api/"],
-            },
-            {
-                userAgent: "GPTBot",
-                allow: ["/"],
-            },
-            {
-                userAgent: "ChatGPT-User",
-                allow: ["/"],
-            },
-            {
-                userAgent: "Google-Extended",
-                allow: ["/"],
-            },
-            {
-                userAgent: "PerplexityBot",
-                allow: ["/"],
-            },
-            {
-                userAgent: "ClaudeBot",
-                allow: ["/"],
-            },
-        ],
-        sitemap: [
-            "https://abisolutions.in/sitemap.xml",
-            "https://abisolutions.in/image-sitemap.xml",
-        ],
-        host: "https://abisolutions.in",
+        // One policy for search and AI crawlers. Specific groups otherwise
+        // replace the wildcard exclusions instead of inheriting them.
+        rules: {
+            userAgent: "*",
+            allow: "/",
+            disallow: ["/api/", "/admin/", "/private/"],
+        },
+        sitemap: [`${SITE_URL}/sitemap.xml`, `${SITE_URL}/image-sitemap.xml`],
     };
 }

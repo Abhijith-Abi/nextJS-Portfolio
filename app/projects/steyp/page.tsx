@@ -1,95 +1,16 @@
-import type { Metadata } from "next";
+import { JsonLd } from "@/components/JsonLd";
+import { projectSeo } from "../projectSeo";
 import { Navbar } from "../../../components/Navbar";
 import { SectionWrapper } from "../../../components/SectionWrapper";
 import { Footer } from "../../../components/Footer";
 
-export const metadata: Metadata = {
-    title: "Steyp — Coding Education Platform | Abhijith P A",
-    description:
-        "Steyp: Video-led coding education platform built by Abhijith P A. Structured learning tracks, exercises, and progress tracking. Built with React, Styled Components & Redux.",
-    keywords: [
-        "Steyp",
-        "Steyp platform",
-        "Steyp developer",
-        "Steyp website",
-        "Abhijith P A Steyp",
-        "Coding education platform",
-        "E-learning developer",
-        "React education platform",
-        "Online learning React",
-        "Video learning platform",
-        "Steyp coding platform",
-        "Abi Solutions education",
-    ],
-    authors: [{ name: "Abhijith P A", url: "https://abisolutions.in" }],
-    creator: "Abhijith P A",
-    publisher: "Abi Solutions",
-    alternates: {
-        canonical: "https://abisolutions.in/projects/steyp",
-    },
-    openGraph: {
-        type: "article",
-        locale: "en_US",
-        url: "https://abisolutions.in/projects/steyp",
-        siteName: "Abi Solutions",
-        title: "Steyp — Coding Education Platform by Abhijith P A",
-        description:
-            "Video-led coding education with structured tracks & progress tracking. Built with React & Redux.",
-        images: [
-            {
-                url: "/og-image.jpg",
-                width: 1200,
-                height: 630,
-                alt: "Steyp — Coding Education Platform by Abhijith P A",
-                type: "image/jpeg",
-            },
-        ],
-    },
-    twitter: {
-        card: "summary_large_image",
-        title: "Steyp — Education Platform | Abhijith P A",
-        description:
-            "Coding education with video tracks & exercises. React, Redux & Styled Components.",
-        images: ["/og-image.jpg"],
-        creator: "@abhijith",
-    },
-    robots: {
-        index: true,
-        follow: true,
-        googleBot: {
-            index: true,
-            follow: true,
-            "max-video-preview": -1,
-            "max-image-preview": "large",
-            "max-snippet": -1,
-        },
-    },
-};
-
-const jsonLd = {
-    "@context": "https://schema.org",
-    "@type": "WebApplication",
-    name: "Steyp",
-    description:
-        "Video-led coding education platform with structured tracks, exercises, and progress tracking.",
-    url: "https://steyp.com/",
-    applicationCategory: "EducationalApplication",
-    operatingSystem: "Web",
-    creator: {
-        "@type": "Person",
-        name: "Abhijith P A",
-        alternateName: ["Abi", "Abi Solutions"],
-        url: "https://abisolutions.in",
-    },
-};
+const project = projectSeo("steyp");
+export const metadata = project.metadata;
 
 export default function SteypPage() {
     return (
         <main className="relative min-h-screen">
-            <script
-                type="application/ld+json"
-                dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-            />
+            <JsonLd data={project.schema} />
             <Navbar />
             <div className="pt-14">
                 <SectionWrapper id="steyp" index="03" label="Project">

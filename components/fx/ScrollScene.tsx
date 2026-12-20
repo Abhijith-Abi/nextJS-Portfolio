@@ -70,15 +70,11 @@ function animate(scene: Scene, section: HTMLElement, wide: boolean) {
 
     if (scene === "experience") {
         const history = section.querySelector("[data-history]")!;
-        gsap.from(history.querySelector("[data-track]"), {
-            scaleY: 0, ease: "none",
-            scrollTrigger: { trigger: history, start: "top 61%", end: "bottom 61%", scrub: true },
-        });
-        history.querySelectorAll("summary").forEach((summary) => {
-            enter(summary, 65)
-                .from(summary.querySelector("[data-stop]"), { scale: 0 }, 0)
-                .from(summary.querySelectorAll("[data-role]"), { x: 24, opacity: 0.6, stagger: 0.16 }, 0);
-        });
+        enter(history, 60)
+            .from(history.querySelectorAll("[data-employer]"), {
+                x: wide ? -24 : 0, y: wide ? 0 : 10, opacity: 0.4, stagger: 0.12,
+            })
+            .from(history.querySelector("[data-art] svg"), { xPercent: 18, opacity: 0 }, 0);
     }
 
     if (scene === "testimonials") {

@@ -1,4 +1,5 @@
-import type { Metadata } from "next";
+import { JsonLd } from "@/components/JsonLd";
+import { projectSeo } from "../projectSeo";
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowUpRight } from "lucide-react";
@@ -6,133 +7,13 @@ import { Navbar } from "../../../components/Navbar";
 import { SectionWrapper } from "../../../components/SectionWrapper";
 import { Footer } from "../../../components/Footer";
 
-export const metadata: Metadata = {
-    title: "Clear — Free Mac Cleaner & Storage Utility | Abi Solutions",
-    description:
-        "Clear (clear.abisolutions.in) is a free, lightweight 1.6 MB macOS utility app by Abhijith P A (Abi Solutions) that safely scans and cleans app caches, browser data, Xcode DerivedData, node_modules, logs, and large forgotten files with zero telemetry.",
-    keywords: [
-        "Clear Mac app",
-        "Clear by Abi Solutions",
-        "clear.abisolutions.in",
-        "free Mac cleaner",
-        "macOS cache cleaner",
-        "clean Xcode DerivedData",
-        "macOS developer junk cleaner",
-        "node_modules cleaner Mac",
-        "free up space on Mac",
-        "Abhijith P A Mac app",
-        "Abi Solutions software",
-    ],
-    authors: [{ name: "Abhijith P A", url: "https://abisolutions.in" }],
-    creator: "Abhijith P A",
-    publisher: "Abi Solutions",
-    alternates: {
-        canonical: "https://abisolutions.in/projects/clear",
-    },
-    openGraph: {
-        type: "article",
-        locale: "en_US",
-        url: "https://abisolutions.in/projects/clear",
-        siteName: "Abi Solutions",
-        title: "Clear — Free Mac Cleaner & Storage Utility | Abi Solutions",
-        description:
-            "Free 1.6 MB native macOS app by Abi Solutions. Safely clears app caches, browser caches, developer junk, and large files locally with 1-click Trash undo.",
-        images: [
-            {
-                url: "/projects/clear.jpg",
-                width: 1440,
-                height: 900,
-                alt: "Clear — Free up space on your Mac by Abi Solutions",
-                type: "image/jpeg",
-            },
-        ],
-    },
-    twitter: {
-        card: "summary_large_image",
-        title: "Clear — Free Mac Cleaner by Abi Solutions",
-        description:
-            "1.6 MB native macOS cleaner for caches, Xcode DerivedData, node_modules, and large files. 100% local, zero telemetry.",
-        images: ["/projects/clear.jpg"],
-        creator: "@abhijith",
-    },
-    robots: {
-        index: true,
-        follow: true,
-        googleBot: {
-            index: true,
-            follow: true,
-            "max-video-preview": -1,
-            "max-image-preview": "large",
-            "max-snippet": -1,
-        },
-    },
-};
-
-const jsonLd = [
-    {
-        "@context": "https://schema.org",
-        "@type": "SoftwareApplication",
-        name: "Clear",
-        alternateName: ["Clear for Mac", "Clear by Abi Solutions"],
-        description:
-            "Free macOS utility app by Abi Solutions that finds and safely clears app caches, browser caches, diagnostic logs, developer junk (Xcode DerivedData, simulator caches, npm/pnpm/Yarn/Homebrew/pip/node_modules), cookies, old downloads, and large forgotten files. Runs 100% locally with zero telemetry.",
-        url: "https://clear.abisolutions.in/",
-        sameAs: ["https://clear.abisolutions.in/"],
-        applicationCategory: "UtilitiesApplication",
-        operatingSystem: "macOS 14.0+ (Apple Silicon & Intel)",
-        softwareVersion: "1.2.2",
-        fileSize: "1.6 MB",
-        screenshot: "https://abisolutions.in/projects/clear.jpg",
-        offers: {
-            "@type": "Offer",
-            price: "0",
-            priceCurrency: "USD",
-            availability: "https://schema.org/InStock",
-        },
-        author: {
-            "@type": "Person",
-            "@id": "https://abisolutions.in/#person",
-            name: "Abhijith P A",
-        },
-        publisher: {
-            "@type": "Organization",
-            "@id": "https://abisolutions.in/#organization",
-            name: "Abi Solutions",
-        },
-    },
-    {
-        "@context": "https://schema.org",
-        "@type": "BreadcrumbList",
-        itemListElement: [
-            {
-                "@type": "ListItem",
-                position: 1,
-                name: "Home",
-                item: "https://abisolutions.in",
-            },
-            {
-                "@type": "ListItem",
-                position: 2,
-                name: "Projects",
-                item: "https://abisolutions.in/projects",
-            },
-            {
-                "@type": "ListItem",
-                position: 3,
-                name: "Clear",
-                item: "https://abisolutions.in/projects/clear",
-            },
-        ],
-    },
-];
+const project = projectSeo("clear");
+export const metadata = project.metadata;
 
 export default function ClearProjectPage() {
     return (
         <main className="relative min-h-screen">
-            <script
-                type="application/ld+json"
-                dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-            />
+            <JsonLd data={project.schema} />
             <Navbar />
             <div className="pt-14">
                 <SectionWrapper id="clear-project" index="01" label="Project">

@@ -131,3 +131,49 @@ test("keeps recurring dates and avoids stale movable holidays outside the table"
     assert.equal(on("2040-12-22"), "christmas");
     assert.equal(getFestival(new Date(NaN)), null);
 });
+
+test("activities keep changing after the delivery, without rerolling on a redraw", async () => {
+    const { activities } = await import("../components/seasons/characters/activities");
+    const cue = activities(["catch", "wave", "dance"], () => 0.5);
+    assert.equal(cue(12.8), undefined);
+    const sequence: string[] = [];
+    for (let start = 15; start < 315; start += 6) {
+        const first = cue(start)!;
+        assert.equal(first.phase, 0);
+        assert.notEqual(first.name, sequence.at(-1));
+        sequence.push(first.name);
+        const halfway = cue(start + 2)!;
+        assert.equal(halfway.name, first.name);
+        assert.ok(halfway.phase > 0 && halfway.phase < 1);
+        assert.deepEqual(cue(start + 2), halfway);
+    }
+    assert.equal(cue(0), undefined);
+    assert.equal(cue(15)?.phase, 0);
+});
+
+test("festival guests vary without repeats and reserve quiet entrances for vigils", async () => {
+    const { visits } = await import("../components/seasons/characters/plan");
+    const { guestProgram } = await import("../components/seasons/characters/guests");
+    for (const id of festivalIds) {
+        const plan = visits[id];
+        // Even a constant random source must not yield a single repeated visitor.
+        const choose = guestProgram({ id, plan }, () => 0.92);
+        const arrivals = Array.from({ length: 15 }, choose);
+        for (let i = 1; i < arrivals.length; i++) {
+            const guest = arrivals[i];
+            assert.notEqual(guest.role, arrivals[i - 1].role, id);
+            assert.notEqual(guest.trick, arrivals[i - 1].trick, id);
+            assert.notEqual(guest.path, arrivals[i - 1].path, id);
+            if (i >= 2) assert.equal(new Set(arrivals.slice(i - 2, i + 1).map(g => g.side)).size, 2);
+            if (plan.story === "vigil" || plan.story === "remembrance") {
+                assert.ok(["walk", "approach"].includes(guest.path));
+                assert.ok(["lantern", "petals"].includes(guest.trick));
+            }
+        }
+        if (id === "christmas") {
+            const opening = arrivals.slice(0, 4);
+            assert.deepEqual(new Set(opening.map(g => g.role)), new Set(["penguin","gingerbread","snowman","toySoldier"]));
+            assert.deepEqual(new Set(opening.map(g => g.trick)), new Set(["juggle","ribbons","drum","sparklers"]));
+        }
+    }
+});

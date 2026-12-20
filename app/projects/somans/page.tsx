@@ -1,91 +1,16 @@
-import type { Metadata } from "next";
+import { JsonLd } from "@/components/JsonLd";
+import { projectSeo } from "../projectSeo";
 import { Navbar } from "../../../components/Navbar";
 import { SectionWrapper } from "../../../components/SectionWrapper";
 import { Footer } from "../../../components/Footer";
 
-export const metadata: Metadata = {
-    title: "Somans Leisure Tours — Travel Platform | Abhijith P A",
-    description:
-        "Somans: Travel management platform built by Abhijith P A. Bookings, approvals, analytics with role-based dashboards. Built with Next.js, Tailwind & Zustand.",
-    keywords: [
-        "Somans Leisure Tours",
-        "Somans developer",
-        "Abhijith P A Somans",
-        "Travel management platform",
-        "Travel booking system",
-        "Next.js travel platform",
-        "Role-based dashboard",
-        "Travel developer India",
-        "Scheduling platform React",
-        "Abi Solutions travel",
-    ],
-    authors: [{ name: "Abhijith P A", url: "https://abisolutions.in" }],
-    creator: "Abhijith P A",
-    publisher: "Abi Solutions",
-    alternates: { canonical: "https://abisolutions.in/projects/somans" },
-    openGraph: {
-        type: "article",
-        locale: "en_US",
-        url: "https://abisolutions.in/projects/somans",
-        siteName: "Abi Solutions",
-        title: "Somans — Travel Management Platform by Abhijith P A",
-        description:
-            "Bookings, approvals & analytics with role-based dashboards. Next.js & Tailwind.",
-        images: [
-            {
-                url: "/og-image.jpg",
-                width: 1200,
-                height: 630,
-                alt: "Somans — Travel Platform by Abhijith P A",
-                type: "image/jpeg",
-            },
-        ],
-    },
-    twitter: {
-        card: "summary_large_image",
-        title: "Somans — Travel Platform | Abhijith P A",
-        description:
-            "Travel management with bookings, approvals & role-based dashboards.",
-        images: ["/og-image.jpg"],
-        creator: "@abhijith",
-    },
-    robots: {
-        index: true,
-        follow: true,
-        googleBot: {
-            index: true,
-            follow: true,
-            "max-video-preview": -1,
-            "max-image-preview": "large",
-            "max-snippet": -1,
-        },
-    },
-};
-
-const jsonLd = {
-    "@context": "https://schema.org",
-    "@type": "WebApplication",
-    name: "Somans Leisure Tours",
-    description:
-        "Travel management platform with bookings, approvals, and role-based analytics dashboards.",
-    url: "https://www.somansleisuretours.com/",
-    applicationCategory: "TravelApplication",
-    operatingSystem: "Web",
-    creator: {
-        "@type": "Person",
-        name: "Abhijith P A",
-        alternateName: ["Abi", "Abi Solutions"],
-        url: "https://abisolutions.in",
-    },
-};
+const project = projectSeo("somans");
+export const metadata = project.metadata;
 
 export default function SomansPage() {
     return (
         <main className="relative min-h-screen">
-            <script
-                type="application/ld+json"
-                dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-            />
+            <JsonLd data={project.schema} />
             <Navbar />
             <div className="pt-14">
                 <SectionWrapper id="somans" index="05" label="Project">

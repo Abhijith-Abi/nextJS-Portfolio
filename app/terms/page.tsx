@@ -1,16 +1,19 @@
-import type { Metadata } from "next";
+import { JsonLd } from "../../components/JsonLd";
+import { pageMetadata } from "../../lib/page-metadata";
+import { CONTACT, SCHEMA_IDS } from "../../lib/site";
 import { LegalPage } from "../../components/LegalPage";
-import { CONTACT, SITE_URL } from "../../lib/site";
 
 const UPDATED = "2026-10-28";
 
-export const metadata: Metadata = {
+const page = pageMetadata({
+    path: "/terms",
     title: "Terms of Use",
     description:
-        "The terms for using abisolutions.in, the website of Abhijith P A and Abi Solutions.",
-    alternates: { canonical: `${SITE_URL}/terms` },
-    robots: { index: true, follow: true },
-};
+        "Read the terms for using abisolutions.in, including how to share content, use the contact form and follow links to external projects.",
+    schema: { "@type": "WebPage", about: { "@id": SCHEMA_IDS.website }, dateModified: UPDATED },
+});
+
+export const metadata = page.metadata;
 
 export default function TermsPage() {
     return (
@@ -68,6 +71,7 @@ export default function TermsPage() {
                     any question about these terms.
                 </p>
             </section>
+            <JsonLd data={page.jsonLd} />
         </LegalPage>
     );
 }

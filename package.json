@@ -7,7 +7,8 @@
         "build": "next build",
         "start": "next start",
         "lint": "eslint app components lib scripts",
-        "test": "node --import tsx --test scripts/test-festivals.ts scripts/test-inbox.ts",
+        "test": "node --import tsx --test scripts/test-festivals.ts scripts/test-inbox.ts scripts/test-sitemap.ts",
+        "test:seo": "node scripts/check-seo.mjs --strict",
         "blog:generate": "npx tsx scripts/generate-blog.ts",
         "blog:topics": "npx tsx scripts/generate-blog.ts --topics",
         "test:ui": "node --import tsx scripts/check-portfolio.mjs"
@@ -26,12 +27,14 @@
         "next": "16.5.3",
         "react": "19.3.1",
         "react-dom": "19.3.1",
-        "tailwind-merge": "^3.4.0"
+        "tailwind-merge": "^3.4.0",
+        "three": "^0.184.0"
     },
     "devDependencies": {
         "@types/node": "^22.7.5",
         "@types/react": "^19",
         "@types/react-dom": "^19",
+        "@types/three": "^0.184.1",
         "autoprefixer": "^10.4.20",
         "eslint": "^9",
         "eslint-config-next": "16.5.3",

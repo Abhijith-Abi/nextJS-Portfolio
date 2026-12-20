@@ -1,3 +1,4 @@
+import { serviceLanding } from "../../[slug]/landing";
 import type { Metadata } from "next";
 import { whatsappUrl } from "@/lib/site";
 import { notFound } from "next/navigation";
@@ -23,50 +24,10 @@ export async function generateStaticParams() {
     return [...primarySlugs, ...aliasSlugs];
 }
 
-// Dynamic metadata generation for SEO
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
-    const resolvedParams = await params;
-    const item = getServiceSEOData(resolvedParams?.service);
-
-    if (!item) {
-        return {
-            title: "Service Not Found | Algobiz Innovations LLP",
-        };
-    }
-
-    const canonicalUrl = `https://abisolutions.in/services/${resolvedParams.service}`;
-    const allKeywords = [
-        ...item.semanticKeywords,
-        ...item.longTailKeywords,
-        ...item.nlpKeywords,
-        "Algobiz Innovations LLP",
-        "Algobiz Kerala",
-        "Software Development Company Kerala"
-    ];
-
-    return {
-        title: `${item.serviceName} | Algobiz Innovations LLP`,
-        description: item.metaDescription,
-        keywords: allKeywords,
-        alternates: {
-            canonical: canonicalUrl,
-        },
-        openGraph: {
-            type: "website",
-            locale: "en_US",
-            url: canonicalUrl,
-            siteName: "Algobiz Innovations LLP — Kerala",
-            title: item.title,
-            description: item.metaDescription,
-            images: [{ url: "/og-image.jpg", width: 1200, height: 630 }],
-        },
-        twitter: {
-            card: "summary_large_image",
-            title: item.title,
-            description: item.metaDescription,
-            images: ["/og-image.jpg"],
-        },
-    };
+    const item = getServiceSEOData((await params).service);
+    if (!item) notFound();
+    return serviceLanding(item).metadata;
 }
 
 export default async function ServicePage({ params }: PageProps) {
@@ -77,73 +38,11 @@ export default async function ServicePage({ params }: PageProps) {
         notFound();
     }
 
-    const canonicalUrl = `https://abisolutions.in/services/${resolvedParams.service}`;
-
-    // Schema.org JSON-LD Structured Data
-    const jsonLdData = [
-        {
-            "@context": "https://schema.org",
-            "@type": "Organization",
-            "@id": "https://algobiz.in/#organization",
-            name: "Algobiz Innovations LLP",
-            legalName: "Algobiz Innovations LLP",
-            url: "https://algobiz.in",
-            logo: "https://algobiz.in/logo.png",
-            contactPoint: {
-                "@type": "ContactPoint",
-                telephone: "+919961316468",
-                contactType: "customer service",
-                areaServed: "IN",
-                availableLanguage: ["English", "Malayalam"],
-            },
-            sameAs: [
-                "https://abisolutions.in",
-                "https://github.com/Abhijith-Abi",
-                "https://www.linkedin.com/in/abhijith-pa/",
-            ],
-        },
-        {
-            "@context": "https://schema.org",
-            "@type": "Service",
-            name: item.serviceName,
-            serviceType: item.schemaServiceType,
-            provider: {
-                "@type": "Organization",
-                name: "Algobiz Innovations LLP",
-                url: "https://algobiz.in",
-            },
-            areaServed: {
-                "@type": "State",
-                name: "Kerala",
-            },
-            description: item.metaDescription,
-        },
-        {
-            "@context": "https://schema.org",
-            "@type": "BreadcrumbList",
-            itemListElement: [
-                { "@type": "ListItem", position: 1, name: "Home", item: "https://abisolutions.in" },
-                { "@type": "ListItem", position: 2, name: "Services", item: "https://abisolutions.in/services" },
-                { "@type": "ListItem", position: 3, name: item.serviceName, item: canonicalUrl },
-            ],
-        },
-        {
-            "@context": "https://schema.org",
-            "@type": "FAQPage",
-            mainEntity: item.faqs.map((faq) => ({
-                "@type": "Question",
-                name: faq.question,
-                acceptedAnswer: {
-                    "@type": "Answer",
-                    text: faq.answer,
-                },
-            })),
-        },
-    ];
+    const { schema } = serviceLanding(item);
 
     return (
         <main className="relative min-h-screen bg-background text-ink selection:bg-accent selection:text-white font-sans">
-            <JsonLd data={jsonLdData} />
+            <JsonLd data={schema} />
 
             <Navbar />
 
@@ -220,7 +119,7 @@ export default async function ServicePage({ params }: PageProps) {
             <SectionWrapper id="faq" index="02" label="Technical FAQs">
                 <div className="mb-8">
                     <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-ink mb-3">
-                        {item.h2List[6]}
+                        {item.h2List.at(-1)}
                     </h2>
                 </div>
 

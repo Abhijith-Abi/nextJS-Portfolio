@@ -1,3 +1,4 @@
+import { locationLanding } from "../../[slug]/landing";
 import type { Metadata } from "next";
 import { whatsappUrl } from "@/lib/site";
 import { notFound } from "next/navigation";
@@ -23,50 +24,10 @@ export async function generateStaticParams() {
     return [...primarySlugs, ...aliasSlugs];
 }
 
-// Dynamic metadata generation for Local SEO
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
-    const resolvedParams = await params;
-    const loc = getLocationData(resolvedParams?.location);
-
-    if (!loc) {
-        return {
-            title: "Location Not Found | Algobiz Innovations LLP",
-        };
-    }
-
-    const canonicalUrl = `https://abisolutions.in/locations/${resolvedParams.location}`;
-    const allKeywords = [
-        ...loc.primaryKeywords,
-        ...loc.techKeywords,
-        ...loc.highIntentKeywords,
-        "Algobiz Innovations LLP",
-        "Software Company Kerala",
-        "Web Developer Kerala"
-    ];
-
-    return {
-        title: `${loc.shortName} Software & Web Development Company | Algobiz`,
-        description: loc.metaDescription,
-        keywords: allKeywords,
-        alternates: {
-            canonical: canonicalUrl,
-        },
-        openGraph: {
-            type: "website",
-            locale: "en_US",
-            url: canonicalUrl,
-            siteName: `Algobiz — ${loc.shortName}`,
-            title: loc.metaTitle,
-            description: loc.metaDescription,
-            images: [{ url: "/og-image.jpg", width: 1200, height: 630 }],
-        },
-        twitter: {
-            card: "summary_large_image",
-            title: loc.metaTitle,
-            description: loc.metaDescription,
-            images: ["/og-image.jpg"],
-        },
-    };
+    const loc = getLocationData((await params).location);
+    if (!loc) notFound();
+    return locationLanding(loc).metadata;
 }
 
 export default async function LocationPage({ params }: PageProps) {
@@ -77,62 +38,11 @@ export default async function LocationPage({ params }: PageProps) {
         notFound();
     }
 
-    const canonicalUrl = `https://abisolutions.in/locations/${resolvedParams.location}`;
-
-    // Schema.org JSON-LD Structured Data
-    const jsonLdData = [
-        {
-            "@context": "https://schema.org",
-            "@type": "LocalBusiness",
-            name: `Algobiz Innovations LLP — ${loc.shortName}`,
-            image: "https://abisolutions.in/og-image.jpg",
-            url: canonicalUrl,
-            telephone: "+919961316468",
-            email: "abi@abisolutions.in",
-            address: {
-                "@type": "PostalAddress",
-                addressLocality: loc.shortName,
-                addressRegion: "Kerala",
-                postalCode: loc.postalCode,
-                addressCountry: "IN",
-            },
-            geo: {
-                "@type": "GeoCoordinates",
-                latitude: loc.geoCoordinates.latitude,
-                longitude: loc.geoCoordinates.longitude,
-            },
-            areaServed: [
-                ...loc.nearbyCities.map((city) => ({ "@type": "City", name: city })),
-                { "@type": "AdministrativeArea", name: loc.district },
-                { "@type": "State", name: "Kerala" },
-            ],
-            priceRange: "$$",
-        },
-        {
-            "@context": "https://schema.org",
-            "@type": "BreadcrumbList",
-            itemListElement: [
-                { "@type": "ListItem", position: 1, name: "Home", item: "https://abisolutions.in" },
-                { "@type": "ListItem", position: 2, name: loc.shortName, item: canonicalUrl },
-            ],
-        },
-        {
-            "@context": "https://schema.org",
-            "@type": "FAQPage",
-            mainEntity: loc.faqs.map((faq) => ({
-                "@type": "Question",
-                name: faq.question,
-                acceptedAnswer: {
-                    "@type": "Answer",
-                    text: faq.answer,
-                },
-            })),
-        },
-    ];
+    const { schema } = locationLanding(loc);
 
     return (
         <main className="min-h-screen bg-background text-ink selection:bg-accent selection:text-background font-sans">
-            <JsonLd data={jsonLdData} />
+            <JsonLd data={schema} />
 
             <Navbar />
 

@@ -1,4 +1,6 @@
-import type { Metadata } from "next";
+import { JsonLd } from "../../components/JsonLd";
+import { pageMetadata } from "../../lib/page-metadata";
+import { SCHEMA_IDS, SITE_URL } from "../../lib/site";
 import Image from "next/image";
 import Link from "next/link";
 import { Navbar } from "../../components/Navbar";
@@ -6,7 +8,7 @@ import { PhotoGallery } from "../../components/PhotoGallery";
 import { Footer } from "../../components/Footer";
 import { FadeIn } from "../../components/motion/RevealText";
 import { SpotlightCard } from "../../components/ui/SpotlightCard";
-import { portfolioPhotos, generatePhotoSchema } from "../../lib/photos";
+import { portfolioPhotos } from "../../lib/photos";
 import {
     Sparkles,
     Code2,
@@ -22,129 +24,29 @@ import {
     Send,
 } from "lucide-react";
 
-export const metadata: Metadata = {
-    title: "Abhijith P A — Full Stack Developer & AI Engineer | Founder of Abi Solutions",
+const page = pageMetadata({
+    path: "/abhijith-pa",
+    title: "Developer Profile and Photos",
     description:
-        "Abhijith P A (Abi) is a Full Stack Developer & AI Engineer, Founder of Abi Solutions from Wayanad, Kerala, India. React, Next.js, Django, Python, AWS specialist. 4+ years building ERP, SaaS & AI automation products.",
-    keywords: [
-        "Abhijith P A",
-        "Abhijith PA",
-        "Abhijith",
-        "Abijith",
-        "Abi",
-        "Abhijith Developer",
-        "Abhijith Software Engineer",
-        "Abhijith Full Stack Developer",
-        "Abhijith React Developer",
-        "Abhijith Next.js Developer",
-        "Abhijith Django Developer",
-        "Abhijith AI Developer",
-        "Abhijith Portfolio",
-        "Abhijith Kerala",
-        "Abhijith Wayanad",
-        "Abhijith India",
-        "Abi Solutions",
-        "Abi Solutions Founder",
-        "Full Stack Developer Kerala",
-        "AI Engineer India",
-        "Abhijith P A Photos",
-    ],
-    alternates: { canonical: "https://abisolutions.in/abhijith-pa" },
-    openGraph: {
-        type: "profile",
-        locale: "en_US",
-        url: "https://abisolutions.in/abhijith-pa",
-        siteName: "Abhijith P A — Abi Solutions",
-        title: "Abhijith P A — Full Stack Developer & AI Engineer | Founder of Abi Solutions",
-        description:
-            "Full Stack Developer & AI Engineer, Founder of Abi Solutions. React, Next.js, Django, AWS, AI Automation from Kerala, India.",
-        images: [
-            {
-                url: "https://abisolutions.in/og-image.jpg",
-                width: 1200,
-                height: 630,
-                alt: "Abhijith P A — Full Stack Developer & AI Engineer | Founder of Abi Solutions",
-                type: "image/jpeg",
-            },
-            ...portfolioPhotos.map((photo) => ({
-                url: photo.src,
-                width: 800,
-                height: 1000,
-                alt: photo.alt,
-                type: "image/jpeg",
-            })),
-        ],
-        firstName: "Abhijith",
-        lastName: "P A",
-    },
-    twitter: {
-        card: "summary_large_image",
-        title: "Abhijith P A — Full Stack Developer & AI Engineer | Founder of Abi Solutions",
-        description:
-            "React, Next.js, Django, AWS. Founder of Abi Solutions. Kerala, India.",
-        images: ["/og-image.jpg", "/profile.jpg"],
-    },
-};
-
-const jsonLd = [
-    {
-        "@context": "https://schema.org",
+        "Explore Abhijith P A’s engineering work, career milestones and photo gallery, including portraits and a look inside his workspace in Kerala.",
+    schema: {
         "@type": "ProfilePage",
-        name: "Abhijith P A — Full Stack Developer & AI Engineer",
-        url: "https://abisolutions.in/abhijith-pa",
-        mainEntity: {
-            "@type": "Person",
-            "@id": "https://abisolutions.in/#person",
-            name: "Abhijith P A",
-            alternateName: [
-                "Abi",
-                "Abhijith",
-                "Abhijith PA",
-                "Abijith",
-                "AP Abhijith",
-                "Abhijith Developer",
-                "Abhijith Full Stack Developer",
-            ],
-            url: "https://abisolutions.in",
-            image: portfolioPhotos.map((p) => `https://abisolutions.in${p.src}`),
-            jobTitle: "Full Stack Developer & AI Engineer",
-            description:
-                "Abhijith P A is a Full Stack Developer and AI Engineer, Founder of Abi Solutions from Wayanad, Kerala, India. He specializes in React, Next.js, Django, Python, AWS, and AI automation.",
-            worksFor: { "@type": "Organization", name: "Abi Solutions" },
-            founder: { "@type": "Organization", name: "Abi Solutions" },
-            alumniOf: [
-                { "@type": "Organization", name: "Talrop", url: "https://www.talrop.com/" },
-                { "@type": "Organization", name: "Steyp", url: "https://steyp.com/" },
-                { "@type": "Organization", name: "Tegain", url: "https://tegain.com/" },
-            ],
-            knowsAbout: [
-                "React.js",
-                "Next.js",
-                "TypeScript",
-                "Django",
-                "Python",
-                "AWS",
-                "Node.js",
-                "PostgreSQL",
-                "AI Automation",
-                "ERP Development",
-                "SaaS Development",
-            ],
-            sameAs: [
-                "https://github.com/Abhijith-Abi",
-                "https://www.linkedin.com/in/abhijith-pa/",
-                "https://abisolutions.in",
-            ],
-            address: {
-                "@type": "PostalAddress",
-                addressLocality: "Wayanad",
-                addressRegion: "Kerala",
-                addressCountry: "IN",
-            },
+        mainEntity: { "@id": SCHEMA_IDS.person },
+        hasPart: {
+            "@type": "ImageGallery",
+            "@id": `${SITE_URL}/abhijith-pa#gallery`,
+            name: "Abhijith P A’s portraits and workspace",
+            image: portfolioPhotos.map(({ src, title, caption }) => ({
+                "@type": "ImageObject",
+                contentUrl: SITE_URL + src,
+                name: title,
+                caption,
+            })),
         },
     },
-    generatePhotoSchema(),
-];
+});
+
+export const metadata = page.metadata;
 
 const highlights = [
     { number: "04+", label: "Years Engineering", sub: "Production Cloud Code" },
@@ -183,9 +85,9 @@ const careerMilestones = [
     {
         role: "Software Engineer · Next.js Developer",
         company: "Steyp",
-        period: "Apr 2022 – May 2025",
+        period: "Oct 2022 – May 2025",
         description:
-            "Started as an intern and was promoted to UI Engineer Level 2. Engineered high-performance web products including Hosface, Tegain, and internal ERP systems for the education sector.",
+            "Joined full-time after a software engineering internship from April to October 2022. Built interfaces for Hosface, Tegain and an education ERP system.",
         skills: ["React", "Redux", "Next.js", "REST APIs", "Tailwind"],
     },
 ];
@@ -216,10 +118,7 @@ const techDomains = [
 export default function AbhijithPAPage() {
     return (
         <main className="relative min-h-screen bg-background overflow-hidden">
-            <script
-                type="application/ld+json"
-                dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-            />
+            <JsonLd data={page.jsonLd} />
             <Navbar />
 
             {/* HERO SECTION */}

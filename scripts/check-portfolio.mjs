@@ -25,7 +25,10 @@ try {
             ? route.continue() : route.fulfill({ status: 200, body: "" }));
         await page.clock.install({time: new Date("2026-12-20T03:00:00Z")});
         await page.goto(origin, { waitUntil: "networkidle" });
-        assert.equal(await page.locator("header .festival-trigger, header button:has-text('Christmas')").count(), 0);
+        assert.equal(await page.locator("header .festival-trigger, header button:has-text('Christmas'), header select[aria-label='Preview festival']").count(), 0);
+        assert.equal(await page.locator("#home video, #festival-story, [data-film], button:has-text('Play story')").count(), 0);
+        const webgl = await page.evaluate(() => Boolean(document.createElement("canvas").getContext("webgl2")));
+        const floating = page.locator("[data-visit] [data-drawn] canvas");
         const settings = async () => {
             await page.keyboard.press("Control+k");
             await page.getByRole("combobox", { name: "Search commands" }).fill("festival themes");
@@ -51,6 +54,7 @@ try {
         await page.getByText("Merry Christmas!").waitFor();
         const character = page.locator("[data-visit] button[data-pose]");
         await page.locator("[data-visit]").scrollIntoViewIfNeeded();
+        if (webgl) await floating.waitFor();
         await page.getByRole("button", {name:"Open festival gift"}).waitFor();
         await page.locator('[data-pose="idle"]').waitFor();
         await page.getByRole("button", {name:"Open festival gift"}).click();
@@ -102,6 +106,7 @@ try {
             await choose(festivalTitles[id]);
             await verify(id, scenes[id].art);
             assert.equal(await page.locator("[data-visit]").getAttribute("data-visit"), scenes[id].visitor);
+            if (webgl) await floating.waitFor();
         }
         await settings();
         await dialog.getByLabel("Pause effects").check();
@@ -114,6 +119,7 @@ try {
         }));
         await choose("Off");
         await verify(null, "studio");
+        assert.equal(await page.locator("[data-visit]").count(), 0);
         assert.equal(await page.locator(".atmosphere").count(), 0);
         await page.getByRole("button", {name:"Switch to dark mode"}).click();
         await page.reload({ waitUntil: "networkidle" });
@@ -141,6 +147,38 @@ try {
         await page.locator('input[name="project"]').first().focus();
         await page.keyboard.press("ArrowRight");
         await page.getByRole("heading", {name:"Clear for Mac"}).waitFor();
+
+        const employers = page.locator('#experience input[type="radio"]');
+        assert.equal(await employers.count(), 4);
+        await employers.first().focus();
+        for (const id of ["abi-solutions", "talrop", "steyp", "algobiz"]) {
+            await page.keyboard.press("ArrowRight");
+            await page.locator("#role-" + id).waitFor();
+            assert.equal(await page.locator("#experience article:visible").count(), 1);
+            assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+        }
+
+        const faq = page.locator("#faq");
+        const search = faq.getByRole("searchbox");
+        const questions = faq.locator("details");
+        assert.equal(await questions.count(), 8);
+        await questions.first().locator("summary").focus();
+        await page.keyboard.press("Enter");
+        assert(await questions.first().locator(".faq-answer").isVisible());
+        await search.fill("Next.js");
+        await faq.getByText(/Abhijith builds interfaces/).waitFor();
+        await search.fill("nomatchxyz");
+        assert.equal(await questions.count(), 0);
+        await faq.getByRole("button", { name: "Clear search" }).click();
+        assert.equal(await questions.count(), 8);
+        await faq.getByRole("button", { name: "Ask a question" }).click();
+        await faq.getByRole("button", { name: "Ask on WhatsApp" }).click();
+        await faq.getByText(/name is required/).waitFor();
+        await faq.getByRole("button", { name: "Close form" }).click();
+        await search.fill("nomatchxyz");
+        await page.evaluate(() => { location.hash = "what-projects-has-abhijith-built-answer"; });
+        await page.locator("#what-projects-has-abhijith-built-answer").waitFor();
+        assert.equal(await search.inputValue(), "");
         await page.close();
         console.log((mobile ? "Mobile" : "Desktop") + " passed");
     }

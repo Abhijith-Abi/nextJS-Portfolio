@@ -1,16 +1,19 @@
-import type { Metadata } from "next";
+import { JsonLd } from "../../components/JsonLd";
+import { pageMetadata } from "../../lib/page-metadata";
+import { CONTACT, SCHEMA_IDS } from "../../lib/site";
 import { LegalPage } from "../../components/LegalPage";
-import { CONTACT, SITE_URL } from "../../lib/site";
 
 const UPDATED = "2026-10-28";
 
-export const metadata: Metadata = {
+const page = pageMetadata({
+    path: "/privacy",
     title: "Privacy Policy",
     description:
-        "How Abi Solutions (abisolutions.in) collects, uses and protects the information you share through the contact form and site analytics.",
-    alternates: { canonical: `${SITE_URL}/privacy` },
-    robots: { index: true, follow: true },
-};
+        "Learn how Abi Solutions handles contact form messages and site analytics, how long it keeps your data and how to request a correction or deletion.",
+    schema: { "@type": "WebPage", about: { "@id": SCHEMA_IDS.website }, dateModified: UPDATED },
+});
+
+export const metadata = page.metadata;
 
 export default function PrivacyPage() {
     return (
@@ -102,6 +105,7 @@ export default function PrivacyPage() {
                     this page with a new “last updated” date.
                 </p>
             </section>
+            <JsonLd data={page.jsonLd} />
         </LegalPage>
     );
 }

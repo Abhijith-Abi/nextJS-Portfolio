@@ -1,8 +1,23 @@
 "use client";
 
 import Link from "next/link";
-import { FormEvent, useCallback, useMemo, useState, useSyncExternalStore } from "react";
-import { Search, ChevronDown, Send } from "lucide-react";
+import { FormEvent, useEffect, useState } from "react";
+import {
+    ArrowUpRight,
+    Blocks,
+    CodeXml,
+    Globe2,
+    Layers3,
+    ListChecks,
+    MessageCirclePlus,
+    Plus,
+    Rocket,
+    Search,
+    Send,
+    UserRound,
+    X,
+    BriefcaseBusiness,
+} from "lucide-react";
 import { SectionWrapper } from "./SectionWrapper";
 import { faqAnswerText, homeFaqs, searchFaqs } from "../lib/faq";
 import { prepareWhatsAppMessage } from "../lib/send-message";
@@ -14,73 +29,70 @@ type AgentSubmitEvent = {
     respondWith?: (result: Promise<unknown>) => void;
 };
 
-const toolAttrs = (attrs: Record<string, string>) =>
-    attrs as Record<string, string>;
-const paramAttr = (description: string) =>
-    ({ toolparamdescription: description }) as Record<string, string>;
+const toolAttrs = (attrs: Record<string, string>) => attrs as Record<string, string>;
+const paramAttr = (description: string) => ({ toolparamdescription: description }) as Record<string, string>;
 
 const inputClasses =
     "mt-1.5 w-full rounded-md border border-line bg-surface px-3 py-2 text-base sm:text-sm text-ink outline-none transition placeholder:text-ink-muted/70 focus:border-accent";
-const labelClasses =
-    "text-sm font-medium text-ink";
+const labelClasses = "text-sm font-medium text-ink";
 
 type AskState = { name: string; email: string; question: string };
 const emptyAsk: AskState = { name: "", email: "", question: "" };
 
-function linkedQuestion() {
-    const id = window.location.hash.slice(1);
-    return homeFaqs.find((faq) => faq.id === id)?.id;
-}
+const icons = {
+    profile: UserRound,
+    studio: BriefcaseBusiness,
+    services: Blocks,
+    stack: CodeXml,
+    work: Layers3,
+    remote: Globe2,
+    process: ListChecks,
+    start: Rocket,
+};
 
 export function FAQSection() {
     const [query, setQuery] = useState("");
-    const results = useMemo(() => searchFaqs(query), [query]);
-    const visibleIds = useMemo(() => new Set(results.map((f) => f.id)), [results]);
-
-    const [manualOpenIds, setManualOpenIds] = useState<Set<string> | null>(null);
+    const [asking, setAsking] = useState(false);
+    const results = searchFaqs(query);
+    const middle = Math.ceil(results.length / 2);
     const [ask, setAsk] = useState<AskState>(emptyAsk);
     const [whatsappLink, setWhatsappLink] = useState<string | null>(null);
     const [askError, setAskError] = useState<string | null>(null);
 
-    // Follow direct links on hydration and when navigating browser history.
-    const subscribeHash = useCallback((notify: () => void) => {
-        const followHash = () => {
-            if (linkedQuestion()) {
-                setQuery("");
-                setManualOpenIds(null);
-            }
-            notify();
-        };
-        window.addEventListener("hashchange", followHash);
-        return () => window.removeEventListener("hashchange", followHash);
-    }, []);
-    const linkedId = useSyncExternalStore(subscribeHash, linkedQuestion, () => undefined);
-    const openIds = manualOpenIds ?? (
-        query.trim() ? visibleIds : new Set([linkedId ?? homeFaqs[0].id])
-    );
-
-    const updateQuery = (value: string) => {
-        if (value === query) return;
-        setQuery(value);
-        setManualOpenIds(null);
-    };
-
-    // Keep all search matches open until the visitor toggles one.
-    const toggleItem = (id: string) => {
-        const next = new Set(openIds);
-        if (!next.delete(id)) {
-            if (!query.trim()) next.clear();
-            next.add(id);
+    // Keep the native disclosure controls usable before hydration. Follow
+    // both question and answer permalinks, even after filtering the list.
+    useEffect(() => {
+        let frame: number;
+        function followHash() {
+            const id = window.location.hash.slice(1);
+            const match = homeFaqs.find((f) => f.id === id || f.id + "-answer" === id);
+            if (!match && id !== "faq-ask") return;
+            setQuery("");
+            setAsking(!match);
+            cancelAnimationFrame(frame);
+            frame = requestAnimationFrame(() => {
+                const target = document.getElementById(match?.id ?? "faq-ask");
+                if (target instanceof HTMLDetailsElement) target.open = true;
+                target?.scrollIntoView({ block: "center", behavior: "instant" });
+            });
         }
-        setManualOpenIds(next);
-    };
+        followHash();
+        window.addEventListener("hashchange", followHash);
+        return () => {
+            cancelAnimationFrame(frame);
+            window.removeEventListener("hashchange", followHash);
+        };
+    }, []);
+
+    function updateQuery(value: string) {
+        setQuery(value);
+        setAsking(false);
+    }
 
     const handleSearch = (event: FormEvent<HTMLFormElement>) => {
         event.preventDefault();
         const native = event.nativeEvent as SubmitEvent & AgentSubmitEvent;
-        const value = String(
-            new FormData(event.currentTarget).get("q") ?? "",
-        );
+        const value = String(new FormData(event.currentTarget).get("q") ?? "");
         updateQuery(value);
         if (native.agentInvoked) {
             const matches = searchFaqs(value).map((f) => ({
@@ -95,17 +107,15 @@ export function FAQSection() {
     const handleAsk = (event: FormEvent<HTMLFormElement>) => {
         event.preventDefault();
         const native = event.nativeEvent as SubmitEvent & AgentSubmitEvent;
+        setAsking(true);
         setWhatsappLink(null);
         const problems: string[] = [];
         if (!ask.name.trim()) problems.push("name is required");
-        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(ask.email))
-            problems.push("a valid email is required");
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(ask.email)) problems.push("a valid email is required");
         if (!ask.question.trim()) problems.push("question is required");
         if (problems.length) {
             setAskError(`Please check: ${problems.join(", ")}.`);
-            native.respondWith?.(
-                Promise.resolve(`Not sent. Please check: ${problems.join(", ")}.`),
-            );
+            native.respondWith?.(Promise.resolve(`Not sent. Please check: ${problems.join(", ")}.`));
             return;
         }
         setAskError(null);
@@ -121,9 +131,7 @@ export function FAQSection() {
             setWhatsappLink(url);
             setAsk(emptyAsk);
             if (native.agentInvoked) {
-                native.respondWith?.(
-                    Promise.resolve("Question prepared. Confirm sending in WhatsApp."),
-                );
+                native.respondWith?.(Promise.resolve("Question prepared. Confirm sending in WhatsApp."));
             }
         } catch {
             setAskError("Could not launch WhatsApp. Please reach out via WhatsApp at +91 99613 16468.");
@@ -132,31 +140,21 @@ export function FAQSection() {
     };
 
     return (
-        <SectionWrapper
-            id="faq"
-            labelledBy="faq-heading"
-        >
-            {/* Header and search */}
-            <div className="mb-10 sm:mb-14 grid gap-6 md:grid-cols-[1.2fr_0.8fr] md:items-end">
-                <div>
-                    <h2
-                        id="faq-heading"
-                        className="font-display text-[clamp(1.6rem,4.2vw,3.2rem)] font-bold leading-[1.08] tracking-tight text-ink"
-                    >
-                        Frequently asked questions
-                    </h2>
-                    <p className="mt-3 max-w-xl text-sm leading-relaxed text-ink-muted">
-                        Find out how I work, what I build and how long a project might take.
-                    </p>
-                </div>
-
-                {/* Integrated Search Box */}
+        <SectionWrapper id="faq" labelledBy="faq-heading">
+            <div className="mb-6 grid grid-cols-[1fr_auto] items-center gap-4 sm:mb-8 md:grid-cols-[1fr_minmax(260px,340px)_auto]">
+                <h2
+                    id="faq-heading"
+                    className="font-display text-[clamp(2rem,4.4vw,3.8rem)] font-bold leading-[1.08] tracking-[-0.04em]"
+                >
+                    <span aria-hidden>FAQs</span>
+                    <span className="sr-only">Frequently asked questions</span>
+                </h2>
                 <form
                     id="faq-search"
                     role="search"
                     aria-label="Search the FAQ"
                     onSubmit={handleSearch}
-                    className="w-full max-w-md md:ml-auto"
+                    className="col-span-2 row-start-2 md:col-span-1 md:row-start-auto"
                     {...toolAttrs({
                         toolname: "searchFAQ",
                         tooldescription:
@@ -168,6 +166,11 @@ export function FAQSection() {
                         Search the FAQ
                     </label>
                     <div className="relative flex items-center">
+                        <Search
+                            className="pointer-events-none absolute left-4 text-ink-muted"
+                            size={17}
+                            aria-hidden
+                        />
                         <input
                             id="faq-search-input"
                             name="q"
@@ -175,138 +178,63 @@ export function FAQSection() {
                             autoComplete="off"
                             value={query}
                             onChange={(e) => updateQuery(e.target.value)}
-                            placeholder="Search questions…"
-                            className="w-full rounded-md border border-line bg-surface py-2.5 pl-3.5 pr-20 text-sm text-ink outline-none transition placeholder:text-ink-muted/70 focus:border-accent"
+                            onKeyDown={(e) => {
+                                if (e.key === "Escape") updateQuery("");
+                            }}
+                            placeholder="Search questions"
+                            className="h-11 w-full rounded-full border border-line bg-surface pl-11 pr-10 text-sm text-ink outline-none placeholder:text-ink-muted focus:border-accent [&::-webkit-search-cancel-button]:hidden"
                             {...paramAttr(
-                                "Words to look for in the FAQ questions and answers, for example 'ERP' or 'WhatsApp bot'. Leave empty to list every question.",
+                                "Search FAQ questions and answers by keyword. Leave empty for every question.",
                             )}
                         />
-                        <div className="absolute right-2.5 flex items-center gap-1.5 font-mono text-[10px] text-ink-muted">
-                            {query ? (
-                                <button
-                                    type="button"
-                                    onClick={() => updateQuery("")}
-                                    className="text-xs hover:text-ink text-ink-muted px-1"
-                                    aria-label="Clear search"
-                                >
-                                    ✕
-                                </button>
-                            ) : null}
-                            <Search className="h-3.5 w-3.5" />
-                        </div>
-                    </div>
-                </form>
-            </div>
-
-            {/* Accordion List */}
-            <div className="border-t border-line">
-                {homeFaqs.map((f, idx) => {
-                    const isVisible = visibleIds.has(f.id);
-                    const isOpen = openIds.has(f.id);
-
-                    if (!isVisible) return null;
-
-                    return (
-                        <div
-                            key={f.id}
-                            className={`border-b border-line px-3 sm:px-5 transition-colors ${
-                                isOpen ? "bg-ink/[0.04]" : "hover:bg-ink/[0.02]"
-                            }`}
-                        >
-                            <h3>
-                                <button
-                                    type="button"
-                                    onClick={() => toggleItem(f.id)}
-                                    aria-expanded={isOpen}
-                                    aria-controls={`faq-answer-${f.id}`}
-                                    className="flex w-full items-center justify-between gap-4 py-5 sm:py-6 text-left cursor-pointer group"
-                                >
-                                    <div className="flex items-baseline gap-4 sm:gap-6 min-w-0 pr-2">
-                                        <span className="font-mono text-xs text-ink-muted shrink-0 select-none">
-                                            {String(idx + 1).padStart(2, "0")}
-                                        </span>
-                                        <span
-                                            id={f.id}
-                                            className="font-display text-base sm:text-lg font-bold tracking-tight text-ink group-hover:text-accent transition-colors scroll-mt-28"
-                                        >
-                                            {f.question}
-                                        </span>
-                                    </div>
-                                    <span
-                                        className={`flex h-6 w-6 shrink-0 items-center justify-center rounded border border-line transition-transform duration-200 ${
-                                            isOpen
-                                                ? "rotate-180 border-line2 text-accent"
-                                                : "text-ink-muted group-hover:text-ink"
-                                        }`}
-                                    >
-                                        <ChevronDown className="h-3.5 w-3.5" />
-                                    </span>
-                                </button>
-                            </h3>
-
-                            <div
-                                className={`grid transition-[grid-template-rows] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-                                    isOpen ? "grid-rows-[1fr]" : "grid-rows-[0fr]"
-                                }`}
+                        {query && (
+                            <button
+                                type="button"
+                                aria-label="Clear search"
+                                className="absolute right-0 grid size-11 place-items-center rounded-full text-ink-muted hover:text-ink"
+                                onClick={() => {
+                                    updateQuery("");
+                                    document.getElementById("faq-search-input")?.focus();
+                                }}
                             >
-                              <div className="overflow-hidden">
-                                <div
-                                    id={`faq-answer-${f.id}`}
-                                    role="region"
-                                    aria-labelledby={f.id}
-                                    aria-hidden={!isOpen}
-                                    className={`pb-6 sm:pb-7 pl-8 sm:pl-12 pr-4 sm:pr-8 transition-opacity duration-500 ${
-                                        isOpen ? "opacity-100" : "pointer-events-none opacity-0"
-                                    }`}
-                                >
-                                    <p className="faq-answer max-w-3xl text-sm leading-relaxed text-ink/80 sm:text-[15px]">
-                                        {f.answer}
-                                    </p>
-                                    {f.steps && (
-                                        <ol className="mt-4 max-w-3xl space-y-2.5 border-l border-line pl-4 text-sm text-ink-muted">
-                                            {f.steps.map((step, sIdx) => (
-                                                <li
-                                                    key={step}
-                                                    className="flex items-start gap-2.5"
-                                                >
-                                                    <span className="font-mono text-xs font-semibold text-accent shrink-0 pt-0.5">
-                                                        {sIdx + 1}.
-                                                    </span>
-                                                    <span className="leading-relaxed">
-                                                        {step}
-                                                    </span>
-                                                </li>
-                                            ))}
-                                        </ol>
-                                    )}
-                                </div>
-                              </div>
-                            </div>
-                        </div>
-                    );
-                })}
-
-                {results.length === 0 && (
-                    <div className="py-10 text-center text-sm text-ink-muted">
-                        No answers matched &ldquo;{query}&rdquo;. You can submit your question directly below.
+                                <X size={16} aria-hidden />
+                            </button>
+                        )}
                     </div>
-                )}
+                    <span className="sr-only" role="status">
+                        {query.trim() && `${results.length} matching questions`}
+                    </span>
+                </form>
+                <button
+                    type="button"
+                    aria-expanded={asking}
+                    aria-controls="faq-compose"
+                    onClick={() => setAsking(!asking)}
+                    className="inline-flex h-11 items-center justify-center gap-2 rounded-full bg-ink px-4 text-sm font-semibold text-background hover:bg-ink/90 sm:px-5"
+                >
+                    {asking ? <X aria-hidden size={17} /> : <MessageCirclePlus aria-hidden size={17} />}
+                    {asking ? "Close form" : "Ask a question"}
+                </button>
             </div>
 
-            {/* Bottom Card: Ask an unlisted question */}
-            <div className="mt-12 sm:mt-16 rounded-xl border border-line bg-surface p-6 sm:p-8">
+            <div
+                id="faq-compose"
+                hidden={!asking}
+                className="mb-6 rounded-2xl border border-line bg-surface p-5 sm:p-7"
+            >
                 <div className="grid gap-8 lg:grid-cols-12 lg:items-start">
                     <div className="lg:col-span-5">
                         <h3
                             id="faq-ask-heading"
                             className="font-display text-xl sm:text-2xl font-bold tracking-tight text-ink"
                         >
-                            Ask your question directly
+                            What would you like to know?
                         </h3>
                         <p className="mt-2 text-sm leading-relaxed text-ink-muted max-w-md">
-                            Submitting shares your question with me and opens a
-                            WhatsApp draft for you to send.{" "}
-                            <Link href="/privacy" className="underline">Privacy policy</Link>
+                            Submitting shares your question with me and opens a WhatsApp draft for you to send.{" "}
+                            <Link href="/privacy" className="underline">
+                                Privacy policy
+                            </Link>
                         </p>
                     </div>
 
@@ -338,14 +266,10 @@ export function FAQSection() {
                                     autoComplete="name"
                                     required
                                     value={ask.name}
-                                    onChange={(e) =>
-                                        setAsk((s) => ({ ...s, name: e.target.value }))
-                                    }
+                                    onChange={(e) => setAsk((s) => ({ ...s, name: e.target.value }))}
                                     placeholder="Jane Doe"
                                     className={inputClasses}
-                                    {...paramAttr(
-                                        "Full name of the person asking the question.",
-                                    )}
+                                    {...paramAttr("Full name of the person asking the question.")}
                                 />
                             </div>
                             <div>
@@ -359,14 +283,10 @@ export function FAQSection() {
                                     autoComplete="email"
                                     required
                                     value={ask.email}
-                                    onChange={(e) =>
-                                        setAsk((s) => ({ ...s, email: e.target.value }))
-                                    }
+                                    onChange={(e) => setAsk((s) => ({ ...s, email: e.target.value }))}
                                     placeholder="jane@company.com"
                                     className={inputClasses}
-                                    {...paramAttr(
-                                        "Email address where Abhijith should send the answer.",
-                                    )}
+                                    {...paramAttr("Email address where Abhijith should send the answer.")}
                                 />
                             </div>
                         </div>
@@ -381,10 +301,8 @@ export function FAQSection() {
                                 rows={3}
                                 required
                                 value={ask.question}
-                                onChange={(e) =>
-                                    setAsk((s) => ({ ...s, question: e.target.value }))
-                                }
-                                placeholder="What would you like to know regarding architecture, scope or pricing?"
+                                onChange={(e) => setAsk((s) => ({ ...s, question: e.target.value }))}
+                                placeholder="Tell me a little about your project…"
                                 className={inputClasses}
                                 {...paramAttr(
                                     "The question to ask Abhijith about his work, services, pricing or availability.",
@@ -418,6 +336,64 @@ export function FAQSection() {
                     </form>
                 </div>
             </div>
+            {results.length === 0 ? (
+                <p className="rounded-xl border border-line py-8 text-center text-sm text-ink-muted">
+                    No matching questions. Try another keyword or ask me directly.
+                </p>
+            ) : (
+                <div className="grid items-start gap-x-[5%] lg:grid-cols-2">
+                    {[results.slice(0, middle), results.slice(middle)].map((column, i) => (
+                        <div
+                            key={i}
+                            className="divide-y divide-line border-line border-t last:border-b lg:border-y lg:empty:hidden"
+                        >
+                            {column.map((item, row) => {
+                                const Icon = icons[item.topic];
+                                return (
+                                    <details
+                                        key={item.id}
+                                        id={item.id}
+                                        className="group scroll-mt-24"
+                                        open={Boolean(query.trim()) && i === 0 && row === 0}
+                                    >
+                                        <summary className="flex min-h-16 cursor-pointer list-none items-center gap-3 py-3 text-[15px] font-semibold leading-snug tracking-[-.015em] sm:gap-4 sm:text-base [&::-webkit-details-marker]:hidden">
+                                            <span className="grid size-8 shrink-0 place-items-center rounded-full bg-accent/10 text-accent sm:size-9">
+                                                <Icon aria-hidden size={18} strokeWidth={1.8} />
+                                            </span>
+                                            <span className="flex-1">{item.question}</span>
+                                            <Plus
+                                                aria-hidden
+                                                size={19}
+                                                className="shrink-0 text-ink-muted group-open:rotate-45 group-open:text-accent group-hover:text-accent motion-safe:transition-transform"
+                                            />
+                                        </summary>
+                                        <div
+                                            id={`${item.id}-answer`}
+                                            className="pb-5 pl-11 text-sm leading-relaxed text-ink-muted motion-safe:animate-[spotlight_260ms_ease-out] sm:pl-[52px] sm:pr-8 sm:text-[15px]"
+                                        >
+                                            <p className="faq-answer">{item.answer}</p>
+                                            {item.steps && (
+                                                <ol className="mt-2 list-decimal space-y-1 pl-5">
+                                                    {item.steps.map((step) => (
+                                                        <li key={step}>{step}</li>
+                                                    ))}
+                                                </ol>
+                                            )}
+                                            <Link
+                                                href={item.link.href}
+                                                className="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-ink hover:underline"
+                                            >
+                                                {item.link.label}
+                                                <ArrowUpRight size={15} aria-hidden />
+                                            </Link>
+                                        </div>
+                                    </details>
+                                );
+                            })}
+                        </div>
+                    ))}
+                </div>
+            )}
         </SectionWrapper>
     );
 }

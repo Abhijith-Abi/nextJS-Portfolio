@@ -1,53 +1,45 @@
-import { portfolioPhotos } from "@/lib/photos";
+import { scenes } from "../../components/seasons/themes";
+import { portfolioPhotos } from "../../lib/photos";
+import { projects } from "../../lib/projects-data";
+import { SITE_URL } from "../../lib/site";
 
-export async function GET() {
-    const baseUrl = "https://abisolutions.in";
+export const dynamic = "force-static";
+
+const profile = "/photos/abhijith-pa-hero-hoodie.webp";
+const screenshots = projects.map(({ image }) => image);
+const portraits = Object.values(scenes).map(({ art }) => `/seasons/${art}.webp`);
+
+// Associate images with the pages that display them, including all portraits
+// visitors can choose from the festival picker on the homepage.
+const images: Record<string, string[]> = {
+    "": [profile, "/seasons/studio.webp", ...portraits, ...screenshots],
+    "/about": [profile],
+    "/abhijith-pa": portfolioPhotos.map(({ src }) => src),
+    "/projects": screenshots,
+    "/projects/clear": ["/projects/clear.webp"],
+    "/projects/drift": ["/projects/drift.webp"],
+    "/services": ["/avatar.jpg"],
+};
+
+function xmlUrl(path: string) {
+    return (SITE_URL + path).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
+}
+
+export function GET() {
+    const entries = Object.entries(images).map(([path, sources]) => {
+        const tags = [...new Set(sources)].map((src) =>
+            `    <image:image><image:loc>${xmlUrl(src)}</image:loc></image:image>`
+        );
+        return `  <url>
+    <loc>${xmlUrl(path)}</loc>
+${tags.join("\n")}
+  </url>`;
+    });
 
     const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
         xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
-    <url>
-        <loc>${baseUrl}/</loc>
-        ${portfolioPhotos
-            .map(
-                (photo) => `
-        <image:image>
-            <image:loc>${baseUrl}${photo.src}</image:loc>
-            <image:title>${photo.title.replace(/&/g, "&amp;")}</image:title>
-            <image:caption>${photo.alt.replace(/&/g, "&amp;")}</image:caption>
-            <image:geo_location>Kerala, India</image:geo_location>
-        </image:image>`,
-            )
-            .join("")}
-    </url>
-    <url>
-        <loc>${baseUrl}/about</loc>
-        ${portfolioPhotos
-            .map(
-                (photo) => `
-        <image:image>
-            <image:loc>${baseUrl}${photo.src}</image:loc>
-            <image:title>${photo.title.replace(/&/g, "&amp;")}</image:title>
-            <image:caption>${photo.caption.replace(/&/g, "&amp;")}</image:caption>
-            <image:geo_location>Kerala, India</image:geo_location>
-        </image:image>`,
-            )
-            .join("")}
-    </url>
-    <url>
-        <loc>${baseUrl}/abhijith-pa</loc>
-        ${portfolioPhotos
-            .map(
-                (photo) => `
-        <image:image>
-            <image:loc>${baseUrl}${photo.src}</image:loc>
-            <image:title>${photo.title.replace(/&/g, "&amp;")}</image:title>
-            <image:caption>${photo.alt.replace(/&/g, "&amp;")}</image:caption>
-            <image:geo_location>Kerala, India</image:geo_location>
-        </image:image>`,
-            )
-            .join("")}
-    </url>
+${entries.join("\n")}
 </urlset>`;
 
     return new Response(xml, {

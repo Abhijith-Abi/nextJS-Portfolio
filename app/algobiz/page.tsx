@@ -1,4 +1,6 @@
-import type { Metadata } from "next";
+import { JsonLd } from "../../components/JsonLd";
+import { pageMetadata } from "../../lib/page-metadata";
+import { SCHEMA_IDS } from "../../lib/site";
 import Link from "next/link";
 import { Navbar } from "../../components/Navbar";
 import { Footer } from "../../components/Footer";
@@ -22,85 +24,22 @@ import {
     Phone,
 } from "lucide-react";
 
-export const metadata: Metadata = {
-    title: "Abi Solutions — Enterprise Software Development & AI Engineering",
+const page = pageMetadata({
+    path: "/algobiz",
+    title: "Abi Solutions Software Studio",
     description:
-        "Abi Solutions is a premier custom software development and AI engineering company from Kerala, India. Founded by Abhijith P A. Custom ERP systems, SaaS platforms, AI automation, and Full Stack React & Next.js applications.",
-    keywords: [
-        "Abi Solutions",
-        "Abhijith P A",
-        "Software Development Company Kerala",
-        "AI Engineering Kerala",
-        "Custom ERP Solutions",
-        "Full Stack Development Company",
-        "Next.js Development Agency",
-        "Django Development Kerala",
-        "WhatsApp Automation Kerala",
-    ],
-    alternates: { canonical: "https://abisolutions.in/algobiz" },
-    openGraph: {
-        type: "website",
-        locale: "en_US",
-        url: "https://abisolutions.in/algobiz",
-        siteName: "Abi Solutions",
-        title: "Abi Solutions — Software Development, AI Engineering & ERP Company",
-        description:
-            "Full Stack Development, AI automation, ERP, SaaS & HRMS. Founded by Abhijith P A from Kerala, India.",
-        images: [{ url: "/og-image.jpg", width: 1200, height: 630 }],
-    },
-    twitter: {
-        card: "summary_large_image",
-        title: "Abi Solutions — Software Development & AI Engineering",
-        description:
-            "ERP, SaaS, HRMS, AI automation. React, Django, AWS. Founder: Abhijith P A. Kerala, India.",
-        images: ["/og-image.jpg"],
-    },
-};
+        "Abi Solutions is a software studio in Wayanad, Kerala, founded by Abhijith P A. It builds web applications, custom ERP systems and AI workflows.",
+    schema: { "@type": "AboutPage", mainEntity: { "@id": SCHEMA_IDS.organization } },
+});
 
-const jsonLd = {
-    "@context": "https://schema.org",
-    "@type": "Organization",
-    "@id": "https://abisolutions.in/#organization",
-    name: "Abi Solutions",
-    alternateName: [
-        "AbiSolutions",
-        "AlgoBiz",
-        "AlgoBiz LLP",
-        "AlgoBiz Technologies",
-        "AlgoBiz Solutions",
-    ],
-    url: "https://abisolutions.in",
-    logo: "https://abisolutions.in/icon-512.png",
-    image: "https://abisolutions.in/og-image.jpg",
-    description:
-        "Abi Solutions is a software development and AI engineering agency founded by Abhijith P A. We build custom ERP systems, SaaS platforms, HRMS solutions, AI automation, and high-performance React & Next.js web applications.",
-    founder: {
-        "@type": "Person",
-        "@id": "https://abisolutions.in/#person",
-        name: "Abhijith P A",
-        jobTitle: "Founder & Full Stack Engineer",
-    },
-    address: {
-        "@type": "PostalAddress",
-        addressLocality: "Wayanad",
-        addressRegion: "Kerala",
-        addressCountry: "IN",
-    },
-    contactPoint: {
-        "@type": "ContactPoint",
-        telephone: "+919961316468",
-        email: "abi@abisolutions.in",
-        contactType: "customer service",
-        availableLanguage: ["English", "Malayalam"],
-    },
-};
+export const metadata = page.metadata;
 
 const serviceCards = [
     {
         icon: Code2,
         title: "Full Stack Web Engineering",
-        desc: "High-performance web apps built with Next.js 14 App Router, React, TypeScript, and Django backends. 100/100 Core Web Vitals guaranteed.",
-        features: ["Micro-frontends", "SSR & Edge Rendering", "Design System Tokens", "Zero Latency State"],
+        desc: "Web applications built with React, Next.js and TypeScript, backed by Django APIs and optimized for fast page loads.",
+        features: ["Micro-frontends", "SSR & Edge Rendering", "Design System Tokens", "State Management"],
     },
     {
         icon: Database,
@@ -125,10 +64,7 @@ const serviceCards = [
 export default function AlgoBizPage() {
     return (
         <main className="relative min-h-screen bg-background overflow-hidden">
-            <script
-                type="application/ld+json"
-                dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-            />
+            <JsonLd data={page.jsonLd} />
             <Navbar />
 
             {/* HERO */}

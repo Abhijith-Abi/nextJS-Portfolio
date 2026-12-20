@@ -1,4 +1,5 @@
-import type { Metadata } from "next";
+import { JsonLd } from "@/components/JsonLd";
+import { projectSeo } from "../projectSeo";
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowUpRight } from "lucide-react";
@@ -6,131 +7,13 @@ import { Navbar } from "../../../components/Navbar";
 import { SectionWrapper } from "../../../components/SectionWrapper";
 import { Footer } from "../../../components/Footer";
 
-export const metadata: Metadata = {
-    title: "Drift — Live Wallpapers for Mac | Abi Solutions",
-    description:
-        "Drift (drift.abisolutions.in) is a free universal macOS 14+ live wallpaper app by Abhijith P A (Abi Solutions). Preview animated scenes, import your own MP4/MOV/M4V videos, and control multi-display playback from your Mac menu bar.",
-    keywords: [
-        "Drift Mac app",
-        "Drift live wallpapers Mac",
-        "Drift by Abi Solutions",
-        "drift.abisolutions.in",
-        "live wallpaper app macOS",
-        "video wallpaper Mac",
-        "macOS Sonoma live wallpaper",
-        "free Mac live wallpaper app",
-        "menu bar wallpaper app Mac",
-        "Abhijith P A Mac app",
-        "Abi Solutions software",
-    ],
-    authors: [{ name: "Abhijith P A", url: "https://abisolutions.in" }],
-    creator: "Abhijith P A",
-    publisher: "Abi Solutions",
-    alternates: {
-        canonical: "https://abisolutions.in/projects/drift",
-    },
-    openGraph: {
-        type: "article",
-        locale: "en_US",
-        url: "https://abisolutions.in/projects/drift",
-        siteName: "Abi Solutions",
-        title: "Drift — Live Wallpapers for Mac | Abi Solutions",
-        description:
-            "Free universal macOS app by Abi Solutions. Bring your Mac desktop to life with looping animated scenes or your own videos, right from the menu bar.",
-        images: [
-            {
-                url: "/projects/drift.jpg",
-                width: 1440,
-                height: 900,
-                alt: "Drift — Live wallpapers for Mac by Abi Solutions",
-                type: "image/jpeg",
-            },
-        ],
-    },
-    twitter: {
-        card: "summary_large_image",
-        title: "Drift — Live Wallpapers for Mac by Abi Solutions",
-        description:
-            "Loop animated scenes or import MP4/MOV/M4V videos as live wallpapers on macOS 14+. Free menu bar app by Abi Solutions.",
-        images: ["/projects/drift.jpg"],
-        creator: "@abhijith",
-    },
-    robots: {
-        index: true,
-        follow: true,
-        googleBot: {
-            index: true,
-            follow: true,
-            "max-video-preview": -1,
-            "max-image-preview": "large",
-            "max-snippet": -1,
-        },
-    },
-};
-
-const jsonLd = [
-    {
-        "@context": "https://schema.org",
-        "@type": "SoftwareApplication",
-        name: "Drift",
-        alternateName: ["Drift for Mac", "Drift Live Wallpapers", "Drift by Abi Solutions"],
-        description:
-            "Free universal macOS 14+ menu bar app by Abi Solutions for live wallpapers. Preview six built-in animated scenes or import your own MP4, MOV, and M4V videos to loop silently behind desktop icons, with multi-screen control, Low Power Mode pause, and SHA-256 verified updates.",
-        url: "https://drift.abisolutions.in/",
-        sameAs: ["https://drift.abisolutions.in/"],
-        applicationCategory: "UtilitiesApplication",
-        operatingSystem: "macOS 14.0+ (Apple Silicon & Intel)",
-        screenshot: "https://abisolutions.in/projects/drift.jpg",
-        offers: {
-            "@type": "Offer",
-            price: "0",
-            priceCurrency: "USD",
-            availability: "https://schema.org/InStock",
-        },
-        author: {
-            "@type": "Person",
-            "@id": "https://abisolutions.in/#person",
-            name: "Abhijith P A",
-        },
-        publisher: {
-            "@type": "Organization",
-            "@id": "https://abisolutions.in/#organization",
-            name: "Abi Solutions",
-        },
-    },
-    {
-        "@context": "https://schema.org",
-        "@type": "BreadcrumbList",
-        itemListElement: [
-            {
-                "@type": "ListItem",
-                position: 1,
-                name: "Home",
-                item: "https://abisolutions.in",
-            },
-            {
-                "@type": "ListItem",
-                position: 2,
-                name: "Projects",
-                item: "https://abisolutions.in/projects",
-            },
-            {
-                "@type": "ListItem",
-                position: 3,
-                name: "Drift",
-                item: "https://abisolutions.in/projects/drift",
-            },
-        ],
-    },
-];
+const project = projectSeo("drift");
+export const metadata = project.metadata;
 
 export default function DriftProjectPage() {
     return (
         <main className="relative min-h-screen">
-            <script
-                type="application/ld+json"
-                dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-            />
+            <JsonLd data={project.schema} />
             <Navbar />
             <div className="pt-14">
                 <SectionWrapper id="drift-project" index="01" label="Project">

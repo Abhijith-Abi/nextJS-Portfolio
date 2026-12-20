@@ -1,14 +1,10 @@
-/**
- * Homepage FAQ — single source for the visible FAQ section, the FAQPage
- * JSON-LD and the WebMCP `searchFAQ` form tool. Keep answers 40–50 words,
- * short sentences and plain words so they work as snippets and voice answers.
- * Questions that carry `steps` start with "How to" / mention "steps" so the
- * ordered list after them is read as a step snippet.
- */
+/** Shared by the homepage, its structured answers and the searchFAQ tool. */
 export type FaqItem = {
     id: string;
+    topic: "profile" | "studio" | "services" | "stack" | "work" | "remote" | "process" | "start";
     question: string;
     answer: string;
+    link: { href: string; label: string };
     /** Optional ordered steps rendered as a list after the answer. */
     steps?: string[];
 };
@@ -16,55 +12,65 @@ export type FaqItem = {
 export const homeFaqs: FaqItem[] = [
     {
         id: "who-is-abhijith-pa",
+        topic: "profile",
         question: "Who is Abhijith P A?",
-        answer: "Abhijith P A is a full stack web developer and AI engineer from Wayanad, Kerala. He is the founder of Abi Solutions. For more than four years he has built websites, web apps, ERP tools and AI bots for real firms. He works with React, Next.js, Django, Python and AWS.",
+        answer: "Abhijith P A is a full stack developer and AI engineer from Wayanad, Kerala. He founded Abi Solutions and works as a senior front-end developer at AlgoBiz Innovations LLP in Kozhikode.",
+        link: { href: "/about", label: "About Abhijith" },
     },
     {
         id: "what-is-abi-solutions",
+        topic: "studio",
         question: "What is Abi Solutions?",
-        answer: "Abi Solutions is a web development and software studio in Wayanad, Kerala, run by Abhijith P A. It builds websites, web apps, ERP systems, SaaS tools and AI chat bots. It works with shops and firms in Kalpetta, Sulthan Bathery and Mananthavady, and with clients across India and abroad.",
+        answer: "Abi Solutions is a software studio in Wayanad, Kerala, founded by Abhijith P A. It builds websites, business software and AI tools for clients in India and abroad.",
+        link: { href: "/algobiz", label: "Explore the studio" },
     },
     {
         id: "what-services-does-abi-solutions-offer",
-        question: "What services does Abi Solutions offer?",
-        answer: "Abi Solutions designs and builds websites, custom web apps, ERP and HR software, SaaS products and AI tools. The AI work covers WhatsApp and Telegram bots and smart features inside your own apps. One person can take your project from the first plan to design, build and launch.",
+        topic: "services",
+        question: "Which services do you offer?",
+        answer: "Abi Solutions designs and builds websites, online stores, custom web apps, ERP and HR systems, and SaaS products. Its AI work includes WhatsApp and Telegram bots and integrations with existing business software.",
+        link: { href: "/services", label: "Browse services" },
     },
     {
         id: "which-technologies-does-abhijith-use",
-        question: "Which technologies does Abhijith use?",
-        answer: "Abhijith uses React, Next.js and TypeScript for the front end. On the back end he uses Python with Django, Node.js and PostgreSQL. He ships code on AWS, Vercel and Docker. For AI he works with the OpenAI and Claude APIs, LangChain and vector search to build smart chat bots.",
+        topic: "stack",
+        question: "Which technologies do you use?",
+        answer: "Abhijith builds interfaces with React, Next.js and TypeScript, and backends with Django, Python, Node.js and PostgreSQL. He uses AWS, Vercel and Docker for deployment, Swift for Mac apps, and OpenAI and Claude APIs for AI tools.",
+        link: { href: "/resume", label: "View résumé" },
     },
     {
         id: "what-projects-has-abhijith-built",
-        question: "What projects has Abhijith built?",
-        answer: "Recent work includes Drift (drift.abisolutions.in), a free macOS live wallpaper app, Clear (clear.abisolutions.in), a free native macOS storage cleaner app by Abi Solutions, Start Visa (visa and immigration platform), House of Vaz (luxury online store), and Golden Acres Real Estates (real estate and property platform in Trivandrum). He also built Yuva Paripalan, a youth community site, and Palana Neuro Sync, a portal for a neuro rehab clinic. At Steyp he worked on Hosface, Tegain and an ERP system.",
+        topic: "work",
+        question: "What projects have you built?",
+        answer: "Abhijith built Drift, a live wallpaper app for Mac, and Clear, a macOS storage cleaner. His web projects include Start Visa, the House of Vaz online store and Golden Acres Real Estates. At Steyp he worked on Hosface, Tegain and an education ERP.",
+        link: { href: "/projects", label: "See project details" },
     },
     {
         id: "does-abhijith-work-with-clients-outside-wayanad",
-        question: "Does Abhijith work with clients outside Wayanad?",
-        answer: "Yes. Abhijith lives in Wayanad, Kerala, but he works with clients anywhere. He can meet local clients in Kalpetta, Sulthan Bathery, Mananthavady, Kozhikode and Kochi in person when needed. Clients in other parts of India and abroad work with him over video calls, email and WhatsApp.",
+        topic: "remote",
+        question: "Do you work outside Wayanad?",
+        answer: "Yes. Abhijith works remotely with clients across India and abroad via video calls, email and WhatsApp. In-person meetings are possible in Kalpetta, Sulthan Bathery, Mananthavady, Kozhikode and Kochi.",
+        link: { href: "/contact", label: "Arrange a call" },
     },
     {
         id: "what-steps-does-a-website-project-follow",
-        question: "What steps does a website project follow?",
-        answer: "Each website project at Abi Solutions follows the same clear path. First we agree on goals and pages. Then comes the design, the build and a round of tests on phones and laptops. After launch, you get help with fixes, updates and search setup, so the site keeps working well.",
+        topic: "process",
+        question: "How does a website project work?",
+        answer: "Abi Solutions takes a website from planning to post-launch support in four steps.",
+        link: { href: "/services", label: "Explore web development" },
         steps: [
-            "Plan: agree on goals, pages, features and a timeline.",
-            "Design: see the look and layout before any code is written.",
-            "Build: the site is coded, tested on phones and laptops, and tuned for speed.",
-            "Launch: the site goes live with SEO basics, analytics and support after release.",
+            "Agree on goals, features and a timeline.",
+            "Review the page designs before development.",
+            "Build and test on phones and computers.",
+            "Launch with SEO, analytics and ongoing support.",
         ],
     },
     {
         id: "how-to-start-a-project-with-abi-solutions",
-        question: "How to start a project with Abi Solutions?",
-        answer: "Starting a project takes four simple steps. Share your idea, get a reply within a day, agree on the plan, and then the build begins. You can reach Abhijith through the form on this page, by email, or on WhatsApp at +91 99613 16468.",
-        steps: [
-            "Send a short note about your project through the form, email or WhatsApp.",
-            "Get a reply within 24 hours, with any questions about your goals.",
-            "Agree on scope, timeline and budget on a quick call.",
-            "Follow the build through regular updates until launch.",
-        ],
+        topic: "start",
+        question: "How do I start a project?",
+        answer: "To start a project with Abi Solutions, send Abhijith a short brief at abi@abisolutions.in or on WhatsApp at +91 99613 16468. Include your goals, deadline and budget. He usually replies within 24 hours to clarify the scope and agree on next steps.",
+        link: { href: "/contact", label: "Start a project" },
     },
 ];
 
@@ -75,20 +81,30 @@ export function faqAnswerText(item: FaqItem): string {
     return `${item.answer} ${steps}`;
 }
 
-/** Simple keyword match used by the FAQ search box and its WebMCP tool. */
+/** Match the same text for interactive searches and the WebMCP tool. */
 export function searchFaqs(query: string): FaqItem[] {
-    const terms = query
-        .toLowerCase()
-        .split(/\s+/)
-        .map((t) => t.replace(/[^a-z0-9.+#-]/g, ""))
-        .filter((t) => t.length > 1);
-    if (terms.length === 0) return homeFaqs;
+    const words = (text: string) =>
+        text
+            .toLowerCase()
+            .replaceAll(".", "")
+            .match(/[\p{L}\p{N}]+/gu) ?? [];
+    const terms = [...new Set(words(query))];
+    if (!terms.length) return homeFaqs;
+
+    // Prefer a match in the question, then rank by coverage of the query.
+    // Prefixes let a visitor type "nextjs" without matching "ai" in "email".
     return homeFaqs
-        .map((f) => {
-            const text = `${f.question} ${faqAnswerText(f)}`.toLowerCase();
-            return { f, score: terms.filter((t) => text.includes(t)).length };
+        .map((item) => {
+            const question = words(item.question);
+            const answer = words(faqAnswerText(item) + " " + item.link.label);
+            const score = terms.reduce((sum, term) => {
+                if (question.some((word) => word.startsWith(term))) return sum + 2;
+                if (answer.some((word) => word.startsWith(term))) return sum + 1;
+                return sum;
+            }, 0);
+            return { item, score };
         })
         .filter(({ score }) => score > 0)
         .sort((a, b) => b.score - a.score)
-        .map(({ f }) => f);
+        .map(({ item }) => item);
 }

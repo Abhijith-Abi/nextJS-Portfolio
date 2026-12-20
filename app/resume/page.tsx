@@ -1,126 +1,25 @@
+import { JsonLd } from "../../components/JsonLd";
 import Link from "next/link";
-import type { Metadata } from "next";
+import { pageMetadata } from "../../lib/page-metadata";
+import { SCHEMA_IDS } from "../../lib/site";
 import { Navbar } from "../../components/Navbar";
 import { SectionWrapper } from "../../components/SectionWrapper";
 import { Footer } from "../../components/Footer";
 
-export const metadata: Metadata = {
-    title: "Resume — Abhijith P A | Full Stack Developer Kerala",
+const page = pageMetadata({
+    path: "/resume",
+    title: "Full Stack Developer Résumé",
     description:
-        "Resume of Abhijith P A (Abi Solutions). Full Stack Developer with 4+ years of experience. React, Next.js, Django, AWS, TypeScript. Available for hire from Kerala, India.",
-    keywords: [
-        "Abhijith P A resume",
-        "Abhijith PA CV",
-        "Abi Solutions resume",
-        "Full Stack Developer resume",
-        "React Developer resume Kerala",
-        "Next.js Developer CV India",
-        "Django Developer resume",
-        "AWS Developer CV",
-        "Algobiz developer resume",
-        "senior developer CV",
-        "Steyp developer resume",
-        "Frontend Engineer resume India",
-        "Hire Abhijith P A",
-        "Software Engineer Kerala CV",
-    ],
-    authors: [{ name: "Abhijith P A", url: "https://abisolutions.in" }],
-    creator: "Abhijith P A",
-    publisher: "Abi Solutions",
-    alternates: { canonical: "https://abisolutions.in/resume" },
-    openGraph: {
-        type: "profile",
-        locale: "en_US",
-        url: "https://abisolutions.in/resume",
-        siteName: "Abi Solutions",
-        title: "Resume — Abhijith P A | Full Stack Developer",
-        description:
-            "4+ years of experience. React, Next.js, Django, AWS specialist from Kerala.",
-        images: [
-            {
-                url: "/og-image.jpg",
-                width: 1200,
-                height: 630,
-                alt: "Abhijith P A Resume — Full Stack Developer",
-                type: "image/jpeg",
-            },
-        ],
-        firstName: "Abhijith",
-        lastName: "P A",
-    },
-    twitter: {
-        card: "summary_large_image",
-        title: "Resume — Abhijith P A | Full Stack Developer",
-        description:
-            "React, Next.js, Django, AWS. 4+ years of experience. Kerala, India.",
-        images: ["/og-image.jpg"],
-        creator: "@abhijith",
-    },
-    robots: {
-        index: true,
-        follow: true,
-        googleBot: {
-            index: true,
-            follow: true,
-            "max-video-preview": -1,
-            "max-image-preview": "large",
-            "max-snippet": -1,
-        },
-    },
-};
+        "Review Abhijith P A’s work at AlgoBiz Innovations LLP, Abi Solutions, Talrop and Steyp, along with his technical skills, projects and education.",
+    schema: { "@type": "WebPage", mainEntity: { "@id": SCHEMA_IDS.person } },
+});
 
-const jsonLd = {
-    "@context": "https://schema.org",
-    "@type": "Person",
-    name: "Abhijith P A",
-    alternateName: ["Abi", "Abhijith PA", "AP Abhijith", "Abi Solutions"],
-    url: "https://abisolutions.in",
-    jobTitle: "Full Stack Developer",
-    worksFor: [
-        { "@type": "Organization", name: "AlgoBiz Innovations LLP" },
-        { "@type": "Organization", name: "Abi Solutions" },
-    ],
-    alumniOf: [
-        { "@type": "CollegeOrUniversity", name: "Kannur University" },
-        { "@type": "Organization", name: "Talrop" },
-        { "@type": "Organization", name: "Steyp" },
-    ],
-    knowsAbout: [
-        "React.js",
-        "Next.js",
-        "TypeScript",
-        "Django",
-        "Python",
-        "AWS",
-        "Node.js",
-        "Tailwind CSS",
-        "GSAP",
-        "Framer Motion",
-        "Three.js",
-        "PostgreSQL",
-        "Firebase",
-        "Docker",
-    ],
-    address: {
-        "@type": "PostalAddress",
-        addressLocality: "Kerala",
-        addressCountry: "IN",
-    },
-    email: "abi@abisolutions.in",
-    telephone: "+919961316468",
-    sameAs: [
-        "https://github.com/Abhijith-Abi",
-        "https://www.linkedin.com/in/abhijith-pa/",
-    ],
-};
+export const metadata = page.metadata;
 
 export default function ResumePage() {
     return (
         <main className="relative min-h-screen">
-            <script
-                type="application/ld+json"
-                dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-            />
+            <JsonLd data={page.jsonLd} />
             <Navbar />
             <div className="pt-14">
                 <SectionWrapper id="resume" label="Resume">

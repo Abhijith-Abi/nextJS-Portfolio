@@ -1,6 +1,11 @@
 import { Navbar } from "@/components/Navbar";
 import { AnimatedBeamDemo } from "@/components/animated-beam-demo";
 
+export const metadata = {
+    title: "Animated Beam demo",
+    robots: { index: false, follow: true },
+};
+
 export default function AnimatedBeamPage() {
     return (
         <main className="min-h-screen bg-background px-4 pb-12 pt-28 sm:px-12 flex flex-col items-center justify-center">

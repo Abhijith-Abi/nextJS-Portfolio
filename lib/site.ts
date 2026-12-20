@@ -4,6 +4,10 @@
  */
 export const SITE_URL = "https://abisolutions.in";
 
+export const HOME_TITLE = "Abhijith P A | Full Stack Developer & AI Engineer in Kerala";
+export const HOME_DESCRIPTION =
+    "Abhijith P A is a full stack developer and AI engineer in Wayanad, Kerala. Explore his work on web platforms, Mac apps and AI tools at Abi Solutions.";
+
 /** First public release of the site (first commit). */
 export const SITE_PUBLISHED = "2025-12-01T00:00:00+05:30";
 /** Last meaningful homepage content update. */
@@ -30,9 +34,7 @@ export const SCHEMA_IDS = {
     website: `${SITE_URL}/#website`,
     person: `${SITE_URL}/#person`,
     organization: `${SITE_URL}/#organization`,
-    localBusiness: `${SITE_URL}/#localbusiness`,
     homePage: `${SITE_URL}/#webpage`,
-    homeBreadcrumb: `${SITE_URL}/#breadcrumb`,
     homeFaq: `${SITE_URL}/#faq`,
 } as const;
 

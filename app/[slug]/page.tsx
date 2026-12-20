@@ -1,3 +1,4 @@
+import { locationLanding, serviceLanding } from "./landing";
 import type { Metadata } from "next";
 import { whatsappUrl } from "@/lib/site";
 import { notFound } from "next/navigation";
@@ -80,73 +81,13 @@ function getCustomHeading(slug?: string, locName?: string): string {
     return `Best Web Developer & Software Engineer in ${locName}`;
 }
 
-// Dynamic metadata generation for Senior Technical SEO
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
-    const resolvedParams = await params;
-    const slug = resolvedParams?.slug;
-
-    // 1. Check if Service Page
+    const { slug } = await params;
     const service = getServiceSEOData(slug);
-    if (service) {
-        const canonicalUrl = `https://abisolutions.in/${slug}`;
-        return {
-            title: service.title,
-            description: service.metaDescription,
-            keywords: [...service.semanticKeywords, ...service.longTailKeywords, ...service.nlpKeywords],
-            alternates: { canonical: canonicalUrl },
-            openGraph: {
-                type: "website",
-                locale: "en_US",
-                url: canonicalUrl,
-                siteName: "Algobiz Innovations LLP — Kerala",
-                title: service.title,
-                description: service.metaDescription,
-                images: [{ url: "/og-image.jpg", width: 1200, height: 630 }],
-            },
-            twitter: {
-                card: "summary_large_image",
-                title: service.title,
-                description: service.metaDescription,
-                images: ["/og-image.jpg"],
-            },
-        };
-    }
-
-    // 2. Check if Location / Exact Keyword Page
+    if (service) return serviceLanding(service).metadata;
     const loc = getLocationData(slug);
-    if (loc) {
-        const canonicalUrl = `https://abisolutions.in/${slug}`;
-        const isStandardRoute = slug === loc.routeSlug || slug === loc.slug;
-        const formattedTitle = isStandardRoute
-            ? loc.metaTitle
-            : `${getCustomHeading(slug, loc.shortName)} | Algobiz Innovations LLP`;
-
-        return {
-            title: formattedTitle,
-            description: loc.metaDescription,
-            keywords: [...loc.primaryKeywords, ...loc.techKeywords, ...loc.highIntentKeywords],
-            alternates: { canonical: canonicalUrl },
-            openGraph: {
-                type: "website",
-                locale: "en_US",
-                url: canonicalUrl,
-                siteName: `AlgoBiz — ${loc.shortName}`,
-                title: formattedTitle,
-                description: loc.metaDescription,
-                images: [{ url: "/og-image.jpg", width: 1200, height: 630 }],
-            },
-            twitter: {
-                card: "summary_large_image",
-                title: formattedTitle,
-                description: loc.metaDescription,
-                images: ["/og-image.jpg"],
-            },
-        };
-    }
-
-    return {
-        title: "Page Not Found | Algobiz Innovations LLP",
-    };
+    if (!loc) notFound();
+    return locationLanding(loc).metadata;
 }
 
 export default async function SlugPage({ params }: PageProps) {
@@ -160,61 +101,13 @@ export default async function SlugPage({ params }: PageProps) {
         notFound();
     }
 
-    const canonicalUrl = `https://abisolutions.in/${slug}`;
-
     // ─── RENDER SERVICE PAGE ───
     if (service) {
-        const jsonLdData = [
-            {
-                "@context": "https://schema.org",
-                "@type": "Organization",
-                "@id": "https://algobiz.in/#organization",
-                name: "Algobiz Innovations LLP",
-                legalName: "Algobiz Innovations LLP",
-                url: "https://algobiz.in",
-                logo: "https://algobiz.in/logo.png",
-                sameAs: [
-                    "https://abisolutions.in",
-                    "https://github.com/Abhijith-Abi",
-                    "https://www.linkedin.com/in/abhijith-pa/",
-                ],
-            },
-            {
-                "@context": "https://schema.org",
-                "@type": "Service",
-                name: service.serviceName,
-                serviceType: service.schemaServiceType,
-                provider: {
-                    "@type": "Organization",
-                    name: "Algobiz Innovations LLP",
-                    url: "https://algobiz.in",
-                },
-                areaServed: { "@type": "State", name: "Kerala" },
-                description: service.metaDescription,
-            },
-            {
-                "@context": "https://schema.org",
-                "@type": "BreadcrumbList",
-                itemListElement: [
-                    { "@type": "ListItem", position: 1, name: "Home", item: "https://abisolutions.in" },
-                    { "@type": "ListItem", position: 2, name: "Services", item: "https://abisolutions.in/services" },
-                    { "@type": "ListItem", position: 3, name: service.serviceName, item: canonicalUrl },
-                ],
-            },
-            {
-                "@context": "https://schema.org",
-                "@type": "FAQPage",
-                mainEntity: service.faqs.map((faq) => ({
-                    "@type": "Question",
-                    name: faq.question,
-                    acceptedAnswer: { "@type": "Answer", text: faq.answer },
-                })),
-            },
-        ];
+        const { schema } = serviceLanding(service);
 
         return (
             <main className="min-h-screen bg-background text-ink selection:bg-accent selection:text-background font-sans">
-                <JsonLd data={jsonLdData} />
+                <JsonLd data={schema} />
                 <Navbar />
 
                 {/* Hero Header */}
@@ -222,7 +115,7 @@ export default async function SlugPage({ params }: PageProps) {
                     <div className="container-width relative z-10">
                         <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-line bg-surface-card text-accent font-mono text-[10px] uppercase tracking-[0.3em] mb-6">
                             <span className="h-1.5 w-1.5 rounded-full bg-accent animate-pulse" />
-                            Algobiz Innovations LLP — Service Landing Page
+                            Services / {service.serviceName}
                         </div>
 
                         <h1 className="font-display text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-ink max-w-4xl leading-[1.05] mb-6">
@@ -258,7 +151,7 @@ export default async function SlugPage({ params }: PageProps) {
                 <SectionWrapper id="ai-overview" index="01" label="Featured Answer & Overview">
                     <div className="p-6 sm:p-8 rounded-3xl border border-line-2 bg-surface-card shadow-card mb-12">
                         <div className="font-mono text-[10px] uppercase tracking-[0.3em] text-accent mb-2">
-                            Google Direct Answer
+                            Service overview
                         </div>
                         <h2 className="text-xl font-bold text-ink mb-3">{service.h2List[0]}</h2>
                         <p className="text-sm sm:text-base leading-relaxed text-ink/80">
@@ -278,7 +171,7 @@ export default async function SlugPage({ params }: PageProps) {
 
                 {/* Technical FAQs */}
                 <SectionWrapper id="faq" index="02" label="Technical FAQs">
-                    <h2 className="font-display text-2xl font-bold text-ink mb-6">{service.h2List[6]}</h2>
+                    <h2 className="font-display text-2xl font-bold text-ink mb-6">{service.h2List.at(-1)}</h2>
                     <div className="space-y-4 max-w-4xl">
                         {service.faqs.map((faq, idx) => (
                             <div key={idx} className="p-6 rounded-2xl border border-line bg-surface-card shadow-card">
@@ -300,55 +193,11 @@ export default async function SlugPage({ params }: PageProps) {
             ? loc.tagline
             : getCustomHeading(slug, loc.shortName);
 
-        const jsonLdData = [
-            {
-                "@context": "https://schema.org",
-                "@type": "LocalBusiness",
-                name: `AlgoBiz — ${customHeading}`,
-                image: "https://abisolutions.in/og-image.jpg",
-                url: canonicalUrl,
-                telephone: "+919961316468",
-                address: {
-                    "@type": "PostalAddress",
-                    addressLocality: loc.shortName,
-                    addressRegion: "Kerala",
-                    postalCode: loc.postalCode,
-                    addressCountry: "IN",
-                },
-                geo: {
-                    "@type": "GeoCoordinates",
-                    latitude: loc.geoCoordinates.latitude,
-                    longitude: loc.geoCoordinates.longitude,
-                },
-                areaServed: [
-                    ...loc.nearbyCities.map((city) => ({ "@type": "City", name: city })),
-                    { "@type": "AdministrativeArea", name: loc.district },
-                    { "@type": "State", name: "Kerala" },
-                ],
-                priceRange: "$$",
-            },
-            {
-                "@context": "https://schema.org",
-                "@type": "BreadcrumbList",
-                itemListElement: [
-                    { "@type": "ListItem", position: 1, name: "Home", item: "https://abisolutions.in" },
-                    { "@type": "ListItem", position: 2, name: customHeading, item: canonicalUrl },
-                ],
-            },
-            {
-                "@context": "https://schema.org",
-                "@type": "FAQPage",
-                mainEntity: loc.faqs.map((faq) => ({
-                    "@type": "Question",
-                    name: faq.question,
-                    acceptedAnswer: { "@type": "Answer", text: faq.answer },
-                })),
-            },
-        ];
+        const { schema } = locationLanding(loc);
 
         return (
             <main className="min-h-screen bg-background text-ink selection:bg-accent selection:text-background font-sans">
-                <JsonLd data={jsonLdData} />
+                <JsonLd data={schema} />
                 <Navbar />
 
                 {/* Hero Section */}
@@ -356,7 +205,7 @@ export default async function SlugPage({ params }: PageProps) {
                     <div className="container-width relative z-10">
                         <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-line bg-surface-card text-accent font-mono text-[10px] uppercase tracking-[0.3em] mb-6">
                             <span className="h-1.5 w-1.5 rounded-full bg-accent animate-pulse" />
-                            Target Search: {slug}
+                            Locations / {loc.shortName}
                         </div>
 
                         <h1 className="font-display text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-ink max-w-4xl leading-[1.05] mb-6">

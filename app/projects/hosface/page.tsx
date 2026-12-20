@@ -1,94 +1,16 @@
-import type { Metadata } from "next";
+import { JsonLd } from "@/components/JsonLd";
+import { projectSeo } from "../projectSeo";
 import { Navbar } from "../../../components/Navbar";
 import { SectionWrapper } from "../../../components/SectionWrapper";
 import { Footer } from "../../../components/Footer";
 
-export const metadata: Metadata = {
-    title: "Hosface — Healthcare Platform | Abhijith P A",
-    description:
-        "Hosface: Healthcare infrastructure platform built by Abhijith P A. Pairing doctors and investors through a structured clinic-setup model. Built with Next.js, TypeScript & Tailwind CSS.",
-    keywords: [
-        "Hosface",
-        "Hosface developer",
-        "Hosface website",
-        "Abhijith P A Hosface",
-        "Healthcare platform developer",
-        "Doctor investor platform",
-        "Healthcare web application",
-        "Next.js healthcare",
-        "Medical platform React",
-        "Clinic setup platform",
-        "Abi Solutions healthcare",
-    ],
-    authors: [{ name: "Abhijith P A", url: "https://abisolutions.in" }],
-    creator: "Abhijith P A",
-    publisher: "Abi Solutions",
-    alternates: {
-        canonical: "https://abisolutions.in/projects/hosface",
-    },
-    openGraph: {
-        type: "article",
-        locale: "en_US",
-        url: "https://abisolutions.in/projects/hosface",
-        siteName: "Abi Solutions",
-        title: "Hosface — Healthcare Platform by Abhijith P A",
-        description:
-            "Healthcare infrastructure pairing doctors and investors. Built with Next.js, TypeScript & Tailwind.",
-        images: [
-            {
-                url: "/og-image.jpg",
-                width: 1200,
-                height: 630,
-                alt: "Hosface — Healthcare Platform by Abhijith P A",
-                type: "image/jpeg",
-            },
-        ],
-    },
-    twitter: {
-        card: "summary_large_image",
-        title: "Hosface — Healthcare Platform | Abhijith P A",
-        description:
-            "Pairing doctors and investors through a clinic-setup model. Next.js & TypeScript.",
-        images: ["/og-image.jpg"],
-        creator: "@abhijith",
-    },
-    robots: {
-        index: true,
-        follow: true,
-        googleBot: {
-            index: true,
-            follow: true,
-            "max-video-preview": -1,
-            "max-image-preview": "large",
-            "max-snippet": -1,
-        },
-    },
-};
-
-const jsonLd = {
-    "@context": "https://schema.org",
-    "@type": "WebApplication",
-    name: "Hosface",
-    description:
-        "Healthcare infrastructure platform pairing doctors and investors through a structured four-step clinic-setup model.",
-    url: "https://www.hosface.com/",
-    applicationCategory: "HealthApplication",
-    operatingSystem: "Web",
-    creator: {
-        "@type": "Person",
-        name: "Abhijith P A",
-        alternateName: ["Abi", "Abi Solutions"],
-        url: "https://abisolutions.in",
-    },
-};
+const project = projectSeo("hosface");
+export const metadata = project.metadata;
 
 export default function HosfacePage() {
     return (
         <main className="relative min-h-screen">
-            <script
-                type="application/ld+json"
-                dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-            />
+            <JsonLd data={project.schema} />
             <Navbar />
             <div className="pt-14">
                 <SectionWrapper id="hosface" index="02" label="Project">

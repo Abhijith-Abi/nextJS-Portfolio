@@ -1,12 +1,15 @@
 # Abhijith P A — Abi Solutions
 
-> Abhijith P A is a full stack developer and AI engineer in Wayanad, Kerala, India, and the founder of Abi Solutions. He builds websites, web apps, ERP systems, SaaS platforms and AI automation (WhatsApp and Telegram bots, LLM integrations) with React, Next.js, TypeScript, Django, Python, Node.js, PostgreSQL and AWS. He works with businesses in Wayanad (Kalpetta, Sulthan Bathery, Mananthavady), Kozhikode, Kochi and with remote clients worldwide.
+> Abhijith P A is a full stack developer and AI engineer based in Wayanad, Kerala, India. He founded Abi Solutions, a software studio that builds websites, ERP systems, SaaS platforms, native Mac apps and AI tools. He also works as a Senior Front-End Developer at AlgoBiz Innovations LLP in Kozhikode. He works with clients in Kerala and remotely worldwide.
 
 Contact: abi@abisolutions.in · +91 99613 16468 · WhatsApp https://wa.me/919961316468 · usual reply time under 24 hours.
 
 ## Core pages
 
 - [Home](https://abisolutions.in/): Overview, skills, selected projects, experience, testimonials, FAQ and contact form
+- [Experience](https://abisolutions.in/#experience): Roles at AlgoBiz Innovations LLP, Abi Solutions, Talrop and Steyp
+- [FAQ](https://abisolutions.in/#faq): Questions about the developer, studio, services and hiring
+- [Studio](https://abisolutions.in/algobiz): Abi Solutions, founded by Abhijith P A
 - [About](https://abisolutions.in/about): Background and career history
 - [Services](https://abisolutions.in/services): Web, full stack, Next.js, ERP, SaaS and AI development services
 - [Projects](https://abisolutions.in/projects): Case studies and client work

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useLayoutEffect } from "react";
+import { useEffect, useLayoutEffect, useSyncExternalStore } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
@@ -21,42 +21,12 @@ export function reducedMotion(): boolean {
     );
 }
 
-const SEEN_KEY = "intro-seen";
-
-/** True once the intro loader has finished (or is skipped for this session). */
-export function introDone(): boolean {
-    if (typeof window === "undefined") return false;
-    if (window.__introPlayed) return true;
-    try {
-        return sessionStorage.getItem(SEEN_KEY) === "1";
-    } catch {
-        return false;
-    }
+function subscribeMotion(update: () => void) {
+    const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
+    preference.addEventListener("change", update);
+    return () => preference.removeEventListener("change", update);
 }
 
-export function markIntroDone() {
-    window.__introPlayed = true;
-    try {
-        sessionStorage.setItem(SEEN_KEY, "1");
-    } catch {}
-    window.dispatchEvent(new Event("intro:done"));
+export function useMotionPreference() {
+    return useSyncExternalStore(subscribeMotion, reducedMotion, () => true);
 }
-
-/** Run cb as soon as the intro is over (immediately if it already is). Returns an unsubscribe. */
-export function whenIntroDone(cb: () => void): () => void {
-    if (introDone()) {
-        cb();
-        return () => {};
-    }
-    const on = () => cb();
-    window.addEventListener("intro:done", on, { once: true });
-    return () => window.removeEventListener("intro:done", on);
-}
-
-declare global {
-    interface Window {
-        __introPlayed?: boolean;
-    }
-}
-
-export const INTRO_SEEN_KEY = SEEN_KEY;

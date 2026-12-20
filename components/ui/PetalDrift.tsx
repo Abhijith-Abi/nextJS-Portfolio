@@ -1,11 +1,11 @@
 "use client";
 
-import { useEffect, useState, type CSSProperties } from "react";
+import { useMemo, type CSSProperties } from "react";
 
 /**
  * Ambient drift of paper petals across the hero.
  * Leaf-shaped petals in three depth layers (sharp / soft / blurred).
- * Pure CSS animation; randomized once via useMemo.
+ * Stable positions keep server and browser markup in sync.
  * Respects prefers-reduced-motion through globals.css.
  */
 const COLORS = ["#E7A59C", "#D9573D", "#F1CBC3", "#B3321B"];
@@ -24,6 +24,31 @@ type PetalSpec = {
     color: string;
 };
 
+function createPetals(count: number): PetalSpec[] {
+    // A deterministic sequence prevents hydration mismatches and layout jumps.
+    let seed = 42;
+    const sample = () => {
+        seed = (seed * 16807) % 2147483647;
+        return seed / 2147483647;
+    };
+    return Array.from({ length: count }, (_, i) => {
+        const layer = i % 3;
+        return {
+            id: i,
+            left: sample() * 92 + 4,
+            size: [22, 16, 10][layer] + sample() * [14, 10, 8][layer],
+            fall: 17 + sample() * 18 + layer * 4,
+            sway: 3 + sample() * 3,
+            delay: -sample() * 34,
+            drift: -sample() * 34,
+            opacity: [0.34, 0.24, 0.15][layer] + sample() * 0.08,
+            rotate: sample() * 360,
+            blur: [0.6, 1.2, 2.4][layer],
+            color: COLORS[i % COLORS.length],
+        };
+    });
+}
+
 export function PetalDrift({
     count = 9,
     className = "",
@@ -31,30 +56,7 @@ export function PetalDrift({
     count?: number;
     className?: string;
 }) {
-    // Randomised after mount so server and client markup match.
-    const [petals, setPetals] = useState<PetalSpec[]>([]);
-    useEffect(() => {
-        setPetals(
-            Array.from({ length: count }, (_, i) => {
-                const layer = i % 3; // 0 = front sharp, 1 = mid, 2 = far blurred
-                return {
-                    id: i,
-                    left: Math.random() * 92 + 4,
-                    size: [22 + Math.random() * 14, 16 + Math.random() * 10, 10 + Math.random() * 8][
-                        layer
-                    ],
-                    fall: 17 + Math.random() * 18 + layer * 4,
-                    sway: 3 + Math.random() * 3,
-                    delay: -Math.random() * 34,
-                    drift: -Math.random() * 34,
-                    opacity: [0.34, 0.24, 0.15][layer] + Math.random() * 0.08,
-                    rotate: Math.random() * 360,
-                    blur: [0.6, 1.2, 2.4][layer],
-                    color: COLORS[i % COLORS.length],
-                };
-            }),
-        );
-    }, [count]);
+    const petals = useMemo(() => createPetals(count), [count]);
 
     return (
         <div

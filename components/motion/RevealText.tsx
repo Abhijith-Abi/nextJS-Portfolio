@@ -2,6 +2,7 @@
 
 import { motion, Variants } from "framer-motion";
 import { ReactNode } from "react";
+import { Reveal } from "../fx/Reveal";
 
 const lineVariants: Variants = {
     hidden: { y: "115%", opacity: 0 },
@@ -103,30 +104,21 @@ export function RevealWords({
     );
 }
 
-type FadeInProps = {
+// Keep form content visible during SSR and when reduced motion is enabled.
+export function FadeIn({
+    children,
+    className,
+    delay,
+    y = 24,
+}: {
     children: ReactNode;
     className?: string;
     delay?: number;
     y?: number;
-    once?: boolean;
-};
-
-export function FadeIn({
-    children,
-    className = "",
-    delay = 0,
-    y = 24,
-    once = true,
-}: FadeInProps) {
+}) {
     return (
-        <motion.div
-            className={className}
-            initial={{ opacity: 0, y, filter: "blur(6px)" }}
-            whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-            transition={{ duration: 0.8, delay, ease: [0.22, 1, 0.36, 1] }}
-            viewport={{ once, amount: 0.3 }}
-        >
+        <Reveal className={className} delay={delay} y={y}>
             {children}
-        </motion.div>
+        </Reveal>
     );
 }

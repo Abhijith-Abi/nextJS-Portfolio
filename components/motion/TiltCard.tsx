@@ -1,7 +1,7 @@
 "use client";
 
 import { motion, useMotionValue, useSpring, useTransform } from "framer-motion";
-import { MouseEvent, ReactNode, useEffect, useRef, useState } from "react";
+import { MouseEvent, ReactNode, useEffect, useRef } from "react";
 
 type Props = {
     children: ReactNode;
@@ -11,7 +11,7 @@ type Props = {
 
 export function TiltCard({ children, className = "", max = 7 }: Props) {
     const ref = useRef<HTMLDivElement>(null);
-    const [enabled, setEnabled] = useState(false);
+    const pointer = useRef<MediaQueryList | null>(null);
     const mx = useMotionValue(0);
     const my = useMotionValue(0);
     const smx = useSpring(mx, { stiffness: 220, damping: 20, mass: 0.5 });
@@ -23,13 +23,11 @@ export function TiltCard({ children, className = "", max = 7 }: Props) {
     const glareY = useTransform(smy, [-0.5, 0.5], ["0%", "100%"]);
 
     useEffect(() => {
-        setEnabled(
-            window.matchMedia("(hover: hover) and (pointer: fine)").matches,
-        );
+        pointer.current = window.matchMedia("(hover: hover) and (pointer: fine)");
     }, []);
 
     const handleMove = (e: MouseEvent<HTMLDivElement>) => {
-        if (!enabled) return;
+        if (!pointer.current?.matches) return;
         const el = ref.current;
         if (!el) return;
         const rect = el.getBoundingClientRect();

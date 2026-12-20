@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { whatsappUrl } from "@/lib/site";
 import { notFound } from "next/navigation";
 import { Navbar } from "../../../components/Navbar";
 import { SectionWrapper } from "../../../components/SectionWrapper";
@@ -8,7 +9,7 @@ import { getServiceSEOData, servicesSEOData, serviceAliases } from "../../../lib
 import { JsonLd } from "../../../components/JsonLd";
 
 type PageProps = {
-    params: { service: string } | Promise<{ service: string }>;
+    params: Promise<{ service: string }>;
 };
 
 // Generate static routes for pre-rendering at build time under /services/[service]
@@ -164,7 +165,7 @@ export default async function ServicePage({ params }: PageProps) {
 
                     <div className="flex flex-wrap gap-4 items-center">
                         <Link
-                            href="https://wa.me/919961316468?text=Hi%20Algobiz,%20I'm%20interested%20in%20"
+                            href={whatsappUrl(`Hi Abhijith, I'd like to discuss ${item.serviceName}.`)}
                             target="_blank"
                             className="btn-primary px-6 py-3.5 text-sm flex items-center gap-2"
                         >
@@ -248,7 +249,7 @@ export default async function ServicePage({ params }: PageProps) {
                     </p>
                     <div className="flex flex-wrap justify-center gap-4">
                         <Link
-                            href="https://wa.me/919961316468?text=Hi%20Algobiz,%20I'd%20like%20to%20discuss%20"
+                            href={whatsappUrl(`Hi Abhijith, I'd like to discuss ${item.serviceName}.`)}
                             target="_blank"
                             className="btn-primary w-full sm:w-auto px-6 sm:px-8 py-3.5 sm:py-4 text-sm sm:text-base flex items-center justify-center gap-2"
                         >

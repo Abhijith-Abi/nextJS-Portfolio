@@ -6,15 +6,15 @@ import { Footer } from "../../../components/Footer";
 import { blogPosts, getBlogPost, getAllBlogSlugs } from "../../../lib/blog";
 
 type Props = {
-    params: { slug: string };
+    params: Promise<{ slug: string }>;
 };
 
 export function generateStaticParams() {
     return getAllBlogSlugs().map((slug) => ({ slug }));
 }
 
-export function generateMetadata({ params }: Props): Metadata {
-    const post = getBlogPost(params.slug);
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+    const post = getBlogPost((await params).slug);
     if (!post) return {};
 
     return {
@@ -70,8 +70,8 @@ export function generateMetadata({ params }: Props): Metadata {
     };
 }
 
-export default function BlogPostPage({ params }: Props) {
-    const post = getBlogPost(params.slug);
+export default async function BlogPostPage({ params }: Props) {
+    const post = getBlogPost((await params).slug);
     if (!post) notFound();
 
     const jsonLd = {

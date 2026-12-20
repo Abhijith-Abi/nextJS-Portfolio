@@ -50,8 +50,8 @@ export function Footer() {
                                 className="h-full w-full object-contain"
                             />
                         </span>
-                        <h3 className="font-mono text-sm font-bold tracking-wider text-ink">
-                            ABI SOLUTIONS
+                        <h3 className="text-lg font-bold tracking-tight text-ink">
+                            Abi Solutions
                         </h3>
                     </div>
                     <p className="mb-4 text-xs leading-relaxed text-ink-muted">
@@ -61,7 +61,7 @@ export function Footer() {
                         Mananthavady, Kozhikode, Kochi and remote clients
                         worldwide. Founded by Abhijith P A.
                     </p>
-                    <div className="space-y-2 font-mono text-xs text-ink-muted">
+                    <div className="space-y-2 font-mono text-sm text-ink-muted">
                         <p className="flex items-center gap-2">
                             <MapPin className="h-3.5 w-3.5 shrink-0 text-accent" />
                             <span>Wayanad · Kozhikode · Kochi, Kerala</span>
@@ -86,10 +86,10 @@ export function Footer() {
 
                 {/* Column 2: Core Engineering Services */}
                 <div>
-                    <h4 className="mb-4 font-mono text-xs font-bold uppercase tracking-[0.2em] text-accent">
+                    <h4 className="mb-4 text-base font-bold tracking-tight text-ink">
                         Engineering Services
                     </h4>
-                    <ul className="space-y-2 text-xs text-ink-muted">
+                    <ul className="space-y-2 text-sm text-ink-muted">
                         <li>
                             <Link
                                 href="/services/web-development"
@@ -119,7 +119,7 @@ export function Footer() {
                                 href="/services/nextjs-development"
                                 className="link-underline hover:text-ink"
                             >
-                                Next.js 14 Development
+                                Next.js Development
                             </Link>
                         </li>
                         <li>
@@ -151,10 +151,10 @@ export function Footer() {
 
                 {/* Column 3: Regional Hubs */}
                 <div>
-                    <h4 className="mb-4 font-mono text-xs font-bold uppercase tracking-[0.2em] text-accent">
+                    <h4 className="mb-4 text-base font-bold tracking-tight text-ink">
                         Kerala Regional Hubs
                     </h4>
-                    <ul className="space-y-2 text-xs text-ink-muted">
+                    <ul className="space-y-2 text-sm text-ink-muted">
                         <li>
                             <Link
                                 href="/web-developer-wayanad"
@@ -224,10 +224,10 @@ export function Footer() {
 
                 {/* Column 4: Quick Connect & Resources */}
                 <div>
-                    <h4 className="mb-4 font-mono text-xs font-bold uppercase tracking-[0.2em] text-accent">
+                    <h4 className="mb-4 text-base font-bold tracking-tight text-ink">
                         Resources &amp; Connect
                     </h4>
-                    <ul className="mb-6 space-y-2 text-xs text-ink-muted">
+                    <ul className="mb-6 space-y-2 text-sm text-ink-muted">
                         <li>
                             <Link
                                 href="/about"
@@ -278,7 +278,7 @@ export function Footer() {
                 </div>
             </div>
 
-            <div className="container-width flex flex-col items-center justify-between gap-3 border-t border-line py-6 text-center font-mono text-[10.5px] text-ink-muted sm:flex-row sm:text-left">
+            <div className="container-width flex flex-col flex-wrap items-center justify-between gap-3 border-t border-line py-6 text-center font-mono text-[10.5px] text-ink-muted lg:flex-row lg:text-left">
                 <p>
                     © {new Date().getFullYear()} Abi Solutions · All rights
                     reserved.
@@ -312,7 +312,7 @@ export function Footer() {
                 <p className="flex items-center gap-2">
                     <span className="h-1.5 w-1.5 rounded-full bg-accent-emerald" />
                     <span>
-                        Engineered with Next.js 14 · TypeScript · Tailwind CSS
+                        Built with Next.js · TypeScript · Tailwind CSS
                     </span>
                 </p>
             </div>

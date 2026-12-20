@@ -1,10 +1,11 @@
 "use client";
 
-import { FormEvent, useEffect, useMemo, useState } from "react";
-import { Search, ChevronDown, Send, HelpCircle } from "lucide-react";
+import Link from "next/link";
+import { FormEvent, useCallback, useMemo, useState, useSyncExternalStore } from "react";
+import { Search, ChevronDown, Send } from "lucide-react";
 import { SectionWrapper } from "./SectionWrapper";
 import { faqAnswerText, homeFaqs, searchFaqs } from "../lib/faq";
-import { sendVisitorMessage } from "../lib/send-message";
+import { prepareWhatsAppMessage } from "../lib/send-message";
 import { SITE_URL } from "../lib/site";
 
 /** Extra SubmitEvent members added by WebMCP (Chrome early preview). */
@@ -19,56 +20,59 @@ const paramAttr = (description: string) =>
     ({ toolparamdescription: description }) as Record<string, string>;
 
 const inputClasses =
-    "mt-1.5 w-full rounded-md border border-line bg-surface px-3 py-2 text-sm text-ink outline-none transition placeholder:text-ink-muted/70 focus:border-accent";
+    "mt-1.5 w-full rounded-md border border-line bg-surface px-3 py-2 text-base sm:text-sm text-ink outline-none transition placeholder:text-ink-muted/70 focus:border-accent";
 const labelClasses =
-    "font-mono text-[10px] uppercase tracking-[0.1em] text-ink-muted";
+    "text-sm font-medium text-ink";
 
 type AskState = { name: string; email: string; question: string };
 const emptyAsk: AskState = { name: "", email: "", question: "" };
+
+function linkedQuestion() {
+    const id = window.location.hash.slice(1);
+    return homeFaqs.find((faq) => faq.id === id)?.id;
+}
 
 export function FAQSection() {
     const [query, setQuery] = useState("");
     const results = useMemo(() => searchFaqs(query), [query]);
     const visibleIds = useMemo(() => new Set(results.map((f) => f.id)), [results]);
 
-    // Accordion state: by default, the first item is open
-    const [openIds, setOpenIds] = useState<Set<string>>(
-        new Set([homeFaqs[0].id]),
-    );
-
+    const [manualOpenIds, setManualOpenIds] = useState<Set<string> | null>(null);
     const [ask, setAsk] = useState<AskState>(emptyAsk);
-    const [askStatus, setAskStatus] = useState<
-        "idle" | "sending" | "sent" | "error"
-    >("idle");
+    const [whatsappLink, setWhatsappLink] = useState<string | null>(null);
     const [askError, setAskError] = useState<string | null>(null);
 
-    // Auto-open all matching items when a search query is active
-    useEffect(() => {
-        if (query.trim()) {
-            setOpenIds(new Set(results.map((r) => r.id)));
-        }
-    }, [query, results]);
-
-    // Check for hash on mount to open target question
-    useEffect(() => {
-        const hash = window.location.hash.replace("#", "");
-        if (hash && homeFaqs.some((f) => f.id === hash)) {
-            setOpenIds(new Set([hash]));
-        }
-    }, []);
-
-    // One answer open at a time; opening another closes the current one.
-    // While a search is active, matching answers may stay open together.
-    const toggleItem = (id: string) => {
-        setOpenIds((prev) => {
-            if (prev.has(id)) {
-                const next = new Set(prev);
-                next.delete(id);
-                return next;
+    // Follow direct links on hydration and when navigating browser history.
+    const subscribeHash = useCallback((notify: () => void) => {
+        const followHash = () => {
+            if (linkedQuestion()) {
+                setQuery("");
+                setManualOpenIds(null);
             }
-            if (query.trim()) return new Set([...Array.from(prev), id]);
-            return new Set([id]);
-        });
+            notify();
+        };
+        window.addEventListener("hashchange", followHash);
+        return () => window.removeEventListener("hashchange", followHash);
+    }, []);
+    const linkedId = useSyncExternalStore(subscribeHash, linkedQuestion, () => undefined);
+    const openIds = manualOpenIds ?? (
+        query.trim() ? visibleIds : new Set([linkedId ?? homeFaqs[0].id])
+    );
+
+    const updateQuery = (value: string) => {
+        if (value === query) return;
+        setQuery(value);
+        setManualOpenIds(null);
+    };
+
+    // Keep all search matches open until the visitor toggles one.
+    const toggleItem = (id: string) => {
+        const next = new Set(openIds);
+        if (!next.delete(id)) {
+            if (!query.trim()) next.clear();
+            next.add(id);
+        }
+        setManualOpenIds(next);
     };
 
     const handleSearch = (event: FormEvent<HTMLFormElement>) => {
@@ -77,7 +81,7 @@ export function FAQSection() {
         const value = String(
             new FormData(event.currentTarget).get("q") ?? "",
         );
-        setQuery(value);
+        updateQuery(value);
         if (native.agentInvoked) {
             const matches = searchFaqs(value).map((f) => ({
                 question: f.question,
@@ -91,74 +95,58 @@ export function FAQSection() {
     const handleAsk = (event: FormEvent<HTMLFormElement>) => {
         event.preventDefault();
         const native = event.nativeEvent as SubmitEvent & AgentSubmitEvent;
+        setWhatsappLink(null);
         const problems: string[] = [];
         if (!ask.name.trim()) problems.push("name is required");
         if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(ask.email))
             problems.push("a valid email is required");
         if (!ask.question.trim()) problems.push("question is required");
         if (problems.length) {
-            setAskStatus("error");
             setAskError(`Please check: ${problems.join(", ")}.`);
             native.respondWith?.(
                 Promise.resolve(`Not sent. Please check: ${problems.join(", ")}.`),
             );
             return;
         }
-        setAskStatus("sending");
         setAskError(null);
 
         try {
             const formattedQuestion = `Hi Abhijith, I have a question from your website FAQ.\n\n*Name:* ${ask.name.trim()}\n*Email:* ${ask.email.trim()}\n\n*Question:* \n${ask.question.trim()}`;
-            const url = `https://wa.me/919961316468?text=${encodeURIComponent(formattedQuestion)}`;
-
-            sendVisitorMessage({
-                name: ask.name,
-                email: ask.email,
-                message: `[FAQ question] ${ask.question}`,
+            const url = prepareWhatsAppMessage(formattedQuestion, {
+                name: ask.name.trim(),
+                email: ask.email.trim(),
+                message: `[FAQ question] ${ask.question.trim()}`,
                 subject: "New FAQ Question",
-            }).catch((err) => console.warn("Background notification note:", err));
-
-            if (typeof window !== "undefined") {
-                const opened = window.open(url, "_blank", "noopener,noreferrer");
-                if (!opened || opened.closed || typeof opened.closed === "undefined") {
-                    window.location.href = url;
-                }
-            }
-
-            setAskStatus("sent");
+            });
+            setWhatsappLink(url);
             setAsk(emptyAsk);
             if (native.agentInvoked) {
                 native.respondWith?.(
-                    Promise.resolve("Question prepared on WhatsApp."),
+                    Promise.resolve("Question prepared. Confirm sending in WhatsApp."),
                 );
             }
         } catch {
-            setAskStatus("error");
             setAskError("Could not launch WhatsApp. Please reach out via WhatsApp at +91 99613 16468.");
+            if (native.agentInvoked) native.respondWith?.(Promise.resolve("Could not launch WhatsApp."));
         }
     };
 
     return (
         <SectionWrapper
             id="faq"
-            index="07"
-            label="FAQ"
             labelledBy="faq-heading"
         >
-            {/* Header & Search Bar Bar */}
+            {/* Header and search */}
             <div className="mb-10 sm:mb-14 grid gap-6 md:grid-cols-[1.2fr_0.8fr] md:items-end">
                 <div>
-                    <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-accent mb-3 block">
-                        Direct Answers
-                    </span>
                     <h2
                         id="faq-heading"
-                        className="font-display text-[clamp(1.6rem,4.2vw,3.2rem)] font-extrabold uppercase leading-[0.98] tracking-tight text-ink"
+                        className="font-display text-[clamp(1.6rem,4.2vw,3.2rem)] font-bold leading-[1.08] tracking-tight text-ink"
                     >
-                        Frequently Asked Questions
+                        Frequently asked questions
                     </h2>
                     <p className="mt-3 max-w-xl text-sm leading-relaxed text-ink-muted">
-                        Practical information regarding architecture, project timelines, working arrangements, and full-stack technical capabilities.
+                        Find out how I work, what I build and how long a project might take.
                     </p>
                 </div>
 
@@ -186,8 +174,8 @@ export function FAQSection() {
                             type="search"
                             autoComplete="off"
                             value={query}
-                            onChange={(e) => setQuery(e.target.value)}
-                            placeholder="Search questions (e.g. ERP, Next.js, pricing)..."
+                            onChange={(e) => updateQuery(e.target.value)}
+                            placeholder="Search questions…"
                             className="w-full rounded-md border border-line bg-surface py-2.5 pl-3.5 pr-20 text-sm text-ink outline-none transition placeholder:text-ink-muted/70 focus:border-accent"
                             {...paramAttr(
                                 "Words to look for in the FAQ questions and answers, for example 'ERP' or 'WhatsApp bot'. Leave empty to list every question.",
@@ -197,7 +185,7 @@ export function FAQSection() {
                             {query ? (
                                 <button
                                     type="button"
-                                    onClick={() => setQuery("")}
+                                    onClick={() => updateQuery("")}
                                     className="text-xs hover:text-ink text-ink-muted px-1"
                                     aria-label="Clear search"
                                 >
@@ -265,6 +253,7 @@ export function FAQSection() {
                                 <div
                                     id={`faq-answer-${f.id}`}
                                     role="region"
+                                    aria-labelledby={f.id}
                                     aria-hidden={!isOpen}
                                     className={`pb-6 sm:pb-7 pl-8 sm:pl-12 pr-4 sm:pr-8 transition-opacity duration-500 ${
                                         isOpen ? "opacity-100" : "pointer-events-none opacity-0"
@@ -308,10 +297,6 @@ export function FAQSection() {
             <div className="mt-12 sm:mt-16 rounded-xl border border-line bg-surface p-6 sm:p-8">
                 <div className="grid gap-8 lg:grid-cols-12 lg:items-start">
                     <div className="lg:col-span-5">
-                        <div className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.12em] text-accent mb-2">
-                            <HelpCircle className="h-3.5 w-3.5" />
-                            <span>Unanswered Question?</span>
-                        </div>
                         <h3
                             id="faq-ask-heading"
                             className="font-display text-xl sm:text-2xl font-bold tracking-tight text-ink"
@@ -319,7 +304,9 @@ export function FAQSection() {
                             Ask your question directly
                         </h3>
                         <p className="mt-2 text-sm leading-relaxed text-ink-muted max-w-md">
-                            If your inquiry isn&apos;t covered here, submit it below. I review every submission and reply within 24 hours.
+                            Submitting shares your question with me and opens a
+                            WhatsApp draft for you to send.{" "}
+                            <Link href="/privacy" className="underline">Privacy policy</Link>
                         </p>
                     </div>
 
@@ -327,12 +314,16 @@ export function FAQSection() {
                         id="faq-ask"
                         aria-labelledby="faq-ask-heading"
                         onSubmit={handleAsk}
+                        onChange={() => {
+                            setAskError(null);
+                            setWhatsappLink(null);
+                        }}
                         noValidate
                         className="lg:col-span-7 space-y-4"
                         {...toolAttrs({
                             toolname: "submitQuestion",
                             tooldescription:
-                                "Send a new question to Abhijith P A when the FAQ does not answer it. He replies by email, usually within 24 hours.",
+                                "Submit a question to Abhijith P A and prepare a WhatsApp draft. The visitor must send it in WhatsApp.",
                         })}
                     >
                         <div className="grid gap-4 sm:grid-cols-2">
@@ -404,28 +395,24 @@ export function FAQSection() {
                         <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
                             <button
                                 type="submit"
-                                disabled={askStatus === "sending"}
-                                className="btn-primary inline-flex items-center gap-2 px-5 py-2.5 text-sm font-medium disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer"
+                                className="btn-primary inline-flex items-center gap-2 px-5 py-2.5 text-sm font-medium cursor-pointer"
                             >
-                                <span>
-                                    {askStatus === "sending"
-                                        ? "Opening WhatsApp..."
-                                        : "Ask on WhatsApp"}
-                                </span>
+                                <span>Ask on WhatsApp</span>
                                 <Send className="h-3.5 w-3.5" />
                             </button>
 
-                            <span
-                                role="status"
-                                className={`font-mono text-xs ${
-                                    askStatus === "error"
-                                        ? "text-rose-500"
-                                        : "text-accent-emerald"
-                                }`}
-                            >
-                                {askStatus === "sent" &&
-                                    "WhatsApp opened! Your question is ready to send."}
-                                {askStatus === "error" && askError}
+                            <span role="status" className="text-sm text-ink">
+                                {whatsappLink && (
+                                    <a
+                                        href={whatsappLink}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="underline font-semibold"
+                                    >
+                                        Open WhatsApp to send your question
+                                    </a>
+                                )}
+                                {askError && <span className="text-rose-600">{askError}</span>}
                             </span>
                         </div>
                     </form>

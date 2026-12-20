@@ -2,15 +2,13 @@
 
 import { ReactNode, useEffect, useRef } from "react";
 import Lenis from "lenis";
-import { gsap, ScrollTrigger } from "./fx/gsap";
+import { gsap, ScrollTrigger, useMotionPreference } from "./fx/gsap";
 
 export function SmoothScroll({ children }: { children: ReactNode }) {
     const bar = useRef<HTMLDivElement>(null);
+    const prefersReduced = useMotionPreference();
 
     useEffect(() => {
-        const prefersReduced = window.matchMedia(
-            "(prefers-reduced-motion: reduce)",
-        ).matches;
         if (prefersReduced) return;
 
         const lenis = new Lenis({
@@ -34,23 +32,33 @@ export function SmoothScroll({ children }: { children: ReactNode }) {
         gsap.ticker.add(tickerCb);
         gsap.ticker.lagSmoothing(0);
 
-        // Late-loading fonts/images shift pinned sections: re-measure.
-        const refresh = () => ScrollTrigger.refresh();
-        window.addEventListener("load", refresh);
-        document.fonts?.ready.then(refresh);
+        // The gallery, expandable experience, and FAQ can all change the page
+        // height after hydration. Batch remeasurement until the resize settles.
+        let timer: number;
+        const observer = new ResizeObserver(() => {
+            window.clearTimeout(timer);
+            timer = window.setTimeout(() => {
+                lenis.resize();
+                ScrollTrigger.refresh();
+                onScroll();
+            }, 120);
+        });
+        observer.observe(document.body);
 
         return () => {
-            window.removeEventListener("load", refresh);
+            observer.disconnect();
+            window.clearTimeout(timer);
             gsap.ticker.remove(tickerCb);
             lenis.destroy();
             delete window.__lenis;
         };
-    }, []);
+    }, [prefersReduced]);
 
     return (
         <>
             <div
                 aria-hidden
+                hidden={prefersReduced}
                 className="pointer-events-none fixed inset-x-0 top-0 z-[90] h-[2px]"
             >
                 <div

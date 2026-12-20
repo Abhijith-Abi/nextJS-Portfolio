@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { Metadata } from "next";
 import { Navbar } from "../../components/Navbar";
 import { SectionWrapper } from "../../components/SectionWrapper";
@@ -6,7 +7,7 @@ import { Footer } from "../../components/Footer";
 export const metadata: Metadata = {
     title: "Resume — Abhijith P A | Full Stack Developer Kerala",
     description:
-        "Resume of Abhijith P A (Abi Solutions). Full Stack Developer with 4+ years at Algobiz & Steyp. React, Next.js, Django, AWS, TypeScript. Available for hire from Kerala, India.",
+        "Resume of Abhijith P A (Abi Solutions). Full Stack Developer with 4+ years of experience. React, Next.js, Django, AWS, TypeScript. Available for hire from Kerala, India.",
     keywords: [
         "Abhijith P A resume",
         "Abhijith PA CV",
@@ -34,7 +35,7 @@ export const metadata: Metadata = {
         siteName: "Abi Solutions",
         title: "Resume — Abhijith P A | Full Stack Developer",
         description:
-            "4+ years at Algobiz & Steyp. React, Next.js, Django, AWS specialist from Kerala.",
+            "4+ years of experience. React, Next.js, Django, AWS specialist from Kerala.",
         images: [
             {
                 url: "/og-image.jpg",
@@ -51,7 +52,7 @@ export const metadata: Metadata = {
         card: "summary_large_image",
         title: "Resume — Abhijith P A | Full Stack Developer",
         description:
-            "React, Next.js, Django, AWS. 4+ years at Algobiz & Steyp. Kerala, India.",
+            "React, Next.js, Django, AWS. 4+ years of experience. Kerala, India.",
         images: ["/og-image.jpg"],
         creator: "@abhijith",
     },
@@ -75,8 +76,12 @@ const jsonLd = {
     alternateName: ["Abi", "Abhijith PA", "AP Abhijith", "Abi Solutions"],
     url: "https://abisolutions.in",
     jobTitle: "Full Stack Developer",
-    worksFor: { "@type": "Organization", name: "Algobiz" },
+    worksFor: [
+        { "@type": "Organization", name: "AlgoBiz Innovations LLP" },
+        { "@type": "Organization", name: "Abi Solutions" },
+    ],
     alumniOf: [
+        { "@type": "CollegeOrUniversity", name: "Kannur University" },
         { "@type": "Organization", name: "Talrop" },
         { "@type": "Organization", name: "Steyp" },
     ],
@@ -118,7 +123,7 @@ export default function ResumePage() {
             />
             <Navbar />
             <div className="pt-14">
-                <SectionWrapper id="resume" index="08" label="Resume">
+                <SectionWrapper id="resume" label="Resume">
                     <article className="mx-auto max-w-4xl">
                         {/* Header */}
                         <div className="mb-12 border-b border-line pb-8">
@@ -177,11 +182,9 @@ export default function ResumePage() {
                                 building production-grade web applications
                                 across healthcare, ERP, e-learning, travel, and
                                 AI domains. Specializing in React, Next.js,
-                                TypeScript, Django, and AWS. Passionate about
-                                motion-rich interfaces, scalable architecture,
-                                and developer experience. Currently Frontend
-                                Engineer at Algobiz, formerly at Talrop and
-                                Steyp.
+                                TypeScript, Django, and AWS. Senior Front-End
+                                Developer at AlgoBiz Innovations LLP and founder
+                                of Abi Solutions. Previously at Talrop and Steyp.
                             </p>
                         </section>
 
@@ -194,14 +197,14 @@ export default function ResumePage() {
                                 <div className="border-l-2 border-accent pl-5">
                                     <div className="flex flex-wrap items-baseline justify-between gap-2">
                                         <h3 className="font-display text-lg font-bold text-ink">
-                                            Frontend Engineer
+                                            Senior Front-End Developer
                                         </h3>
                                         <span className="font-mono text-[11px] text-ink-muted">
-                                            Jan 2026 – Present
+                                            Mar 2026 – Present
                                         </span>
                                     </div>
                                     <p className="mt-1 font-medium text-accent">
-                                        Algobiz
+                                        AlgoBiz Innovations LLP
                                     </p>
                                     <ul className="mt-3 space-y-2 text-sm leading-relaxed text-ink/75">
                                         <li>
@@ -219,17 +222,35 @@ export default function ResumePage() {
                                     </ul>
                                 </div>
 
+                                <div className="border-l-2 border-accent pl-5">
+                                    <div className="flex flex-wrap items-baseline justify-between gap-2">
+                                        <h3 className="font-display text-lg font-bold text-ink">
+                                            Founder &amp; Lead Full Stack Engineer
+                                        </h3>
+                                        <span className="font-mono text-[11px] text-ink-muted">
+                                            Jan 2026 – Present
+                                        </span>
+                                    </div>
+                                    <p className="mt-1 font-medium text-accent">
+                                        Abi Solutions
+                                    </p>
+                                    <p className="mt-3 text-sm leading-relaxed text-ink/75">
+                                        Lead development of custom ERP systems, SaaS products
+                                        and AI automation for clients in Kerala and abroad.
+                                    </p>
+                                </div>
+
                                 <div className="border-l-2 border-line pl-5">
                                     <div className="flex flex-wrap items-baseline justify-between gap-2">
                                         <h3 className="font-display text-lg font-bold text-ink">
                                             UI Engineer · Level 2
                                         </h3>
                                         <span className="font-mono text-[11px] text-ink-muted">
-                                            May 2025 – Dec 2025
+                                            May 2025 – Mar 2026
                                         </span>
                                     </div>
                                     <p className="mt-1 font-medium text-ink/80">
-                                        Software Solutions Firm
+                                        Talrop
                                     </p>
                                     <ul className="mt-3 space-y-2 text-sm leading-relaxed text-ink/75">
                                         <li>
@@ -254,7 +275,7 @@ export default function ResumePage() {
                                             Developer
                                         </h3>
                                         <span className="font-mono text-[11px] text-ink-muted">
-                                            Oct 2022 – Apr 2025
+                                            Oct 2022 – May 2025
                                         </span>
                                     </div>
                                     <p className="mt-1 font-medium text-ink/80">
@@ -372,7 +393,7 @@ export default function ResumePage() {
                                     {
                                         name: "Enterprise ERP",
                                         desc: "Enterprise resource planning — inventory, finance, HR",
-                                        url: "https://abisolutions.in/projects/enterprise-erp",
+                                        url: "/projects/enterprise-erp",
                                     },
                                     {
                                         name: "Hosface",
@@ -413,7 +434,7 @@ export default function ResumePage() {
                                             rel="noreferrer"
                                             className="shrink-0 font-mono text-[10px] text-accent link-underline"
                                         >
-                                            Live ↗
+                                            {p.url.startsWith("/") ? "Case study" : "Live"} ↗
                                         </a>
                                     </div>
                                 ))}
@@ -425,6 +446,12 @@ export default function ResumePage() {
                             <h2 className="mb-4 font-display text-xl font-bold uppercase tracking-tight text-ink">
                                 Education
                             </h2>
+                            <div className="mb-5 border-l-2 border-line pl-5">
+                                <h3 className="font-display text-lg font-bold text-ink">
+                                    Bachelor of Science, Computer Science
+                                </h3>
+                                <p className="mt-1 text-sm text-ink-muted">Kannur University</p>
+                            </div>
                             <div className="border-l-2 border-line pl-5">
                                 <h3 className="font-display text-lg font-bold text-ink">
                                     Self-Taught + Steyp Program
@@ -444,12 +471,12 @@ export default function ResumePage() {
                             <p className="mt-2 text-sm text-ink-muted">
                                 Remote-friendly · Full-time or Freelance
                             </p>
-                            <a
+                            <Link
                                 href="/contact"
                                 className="mt-4 inline-flex items-center gap-2 rounded-full bg-accent px-6 py-2.5 text-sm font-semibold text-background transition hover:bg-accent-ocean"
                             >
                                 Get in Touch →
-                            </a>
+                            </Link>
                         </div>
                     </article>
                 </SectionWrapper>

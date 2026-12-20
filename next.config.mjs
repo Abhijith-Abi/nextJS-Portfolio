@@ -1,8 +1,10 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
     reactStrictMode: true,
+    devIndicators: false,
     trailingSlash: false,
     images: {
+        qualities: [75, 90, 95],
         formats: ["image/avif", "image/webp"],
         minimumCacheTTL: 31536000,
     },

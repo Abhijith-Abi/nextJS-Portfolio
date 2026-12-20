@@ -1,50 +1,27 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import { Moon, Sun } from "lucide-react";
 
-export function ThemeToggle({ className = "" }: { className?: string }) {
-    const [theme, setTheme] = useState<"dark" | "light">("light");
-
-    useEffect(() => {
-        const isLight = document.documentElement.classList.contains("light");
-        setTheme(isLight ? "light" : "dark");
-    }, []);
-
-    const toggle = () => {
-        const next = theme === "dark" ? "light" : "dark";
-        setTheme(next);
-        if (next === "light") {
-            document.documentElement.classList.add("light");
-            document.documentElement.style.colorScheme = "light";
-            document.documentElement.style.backgroundColor = "#FFFFFF";
-            document.body.style.backgroundColor = "#FFFFFF";
-        } else {
-            document.documentElement.classList.remove("light");
-            document.documentElement.style.colorScheme = "dark";
-            document.documentElement.style.backgroundColor = "#0D0E12";
-            document.body.style.backgroundColor = "#0D0E12";
-        }
+export function ThemeToggle() {
+    function toggle() {
+        const light = document.documentElement.classList.toggle("light");
         try {
-            localStorage.setItem("theme", next);
+            localStorage.setItem("theme", light ? "light" : "dark");
         } catch {
-            // ignore storage errors
+            // Theme changes still work when storage is disabled.
         }
-    };
+    }
 
     return (
-        <button
-            type="button"
-            onClick={toggle}
-            aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
-            title={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
-            className={`inline-flex h-9 w-9 items-center justify-center rounded-full border border-line bg-surface/75 text-ink backdrop-blur-xl transition-colors hover:border-line2 hover:bg-surface2 ${className}`}
-        >
-            {theme === "dark" ? (
-                <Sun className="h-4 w-4 text-amber-300" />
-            ) : (
-                <Moon className="h-4 w-4 text-ink" />
-            )}
+        <button type="button" onClick={toggle} className="nav-icon">
+            <span className="in-light" title="Switch to dark mode">
+                <Moon size={19} aria-hidden />
+                <span className="sr-only">Switch to dark mode</span>
+            </span>
+            <span className="in-dark" title="Switch to light mode">
+                <Sun size={19} aria-hidden />
+                <span className="sr-only">Switch to light mode</span>
+            </span>
         </button>
     );
 }

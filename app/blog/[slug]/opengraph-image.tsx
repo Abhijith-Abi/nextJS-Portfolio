@@ -1,4 +1,5 @@
 import { ImageResponse } from "next/og";
+import { formatSiteDate } from "../../../lib/site";
 import { getBlogPost } from "../../../lib/blog";
 
 export const alt = "Abhijith P A — Blog";
@@ -13,17 +14,11 @@ const INK = "#121212";
 const ACCENT = "#B3321B";
 const MUTED = "#5B5A55";
 
-export default async function Image({ params }: { params: { slug: string } }) {
-    const post = getBlogPost(params.slug);
+export default async function Image({ params }: { params: Promise<{ slug: string }> }) {
+    const post = getBlogPost((await params).slug);
     const title = post?.title ?? "Abi Solutions Blog";
     const tags = (post?.tags ?? []).slice(0, 3);
-    const date = post
-        ? new Date(post.date).toLocaleDateString("en-US", {
-              year: "numeric",
-              month: "long",
-              day: "numeric",
-          })
-        : "";
+    const date = post ? formatSiteDate(post.date) : "";
     const fontSize = title.length > 70 ? 54 : title.length > 45 ? 64 : 76;
 
     return new ImageResponse(

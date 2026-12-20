@@ -6,43 +6,43 @@
         "dev": "next dev",
         "build": "next build",
         "start": "next start",
-        "lint": "next lint",
+        "lint": "eslint app components lib scripts",
+        "test": "node --import tsx --test scripts/test-festivals.ts scripts/test-inbox.ts",
         "blog:generate": "npx tsx scripts/generate-blog.ts",
-        "blog:topics": "npx tsx scripts/generate-blog.ts --topics"
+        "blog:topics": "npx tsx scripts/generate-blog.ts --topics",
+        "test:ui": "node --import tsx scripts/check-portfolio.mjs"
     },
     "dependencies": {
         "@emailjs/browser": "^4.4.1",
-        "@next/third-parties": "^16.2.9",
-        "@react-three/drei": "^9.122.0",
-        "@react-three/fiber": "^8.18.0",
         "@types/animejs": "^3.1.13",
         "animejs": "^3.2.2",
         "clsx": "^2.1.1",
-        "firebase": "^12.6.0",
+        "firebase": "^13.5.1",
+        "firebase-admin": "^14.7.0",
         "framer-motion": "^12.38.0",
         "gsap": "^3.12.5",
         "lenis": "^1.3.23",
         "lucide-react": "^1.7.0",
-        "next": "14.2.35",
-        "react": "18.3.1",
-        "react-dom": "18.3.1",
-        "recharts": "^2.12.7",
-        "tailwind-merge": "^3.4.0",
-        "three": "^0.184.0"
+        "next": "16.5.3",
+        "react": "19.3.1",
+        "react-dom": "19.3.1",
+        "tailwind-merge": "^3.4.0"
     },
     "devDependencies": {
         "@types/node": "^22.7.5",
-        "@types/react": "^18.3.11",
-        "@types/react-dom": "^18.3.1",
-        "@types/three": "^0.184.1",
+        "@types/react": "^19",
+        "@types/react-dom": "^19",
         "autoprefixer": "^10.4.20",
-        "eslint": "^8.57.1",
-        "eslint-config-next": "14.2.5",
+        "eslint": "^9",
+        "eslint-config-next": "16.5.3",
         "playwright": "^1.65.0",
-        "postcss": "^8.4.47",
+        "postcss": "^8.5.35",
         "puppeteer-core": "^25.16.0",
         "tailwindcss": "^3.4.13",
         "tsx": "^4.19.4",
         "typescript": "^5.6.3"
+    },
+    "engines": {
+        "node": ">=22"
     }
 }

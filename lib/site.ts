@@ -7,7 +7,7 @@ export const SITE_URL = "https://abisolutions.in";
 /** First public release of the site (first commit). */
 export const SITE_PUBLISHED = "2025-12-01T00:00:00+05:30";
 /** Last meaningful homepage content update. */
-export const SITE_UPDATED = "2026-10-29T00:00:00+05:30";
+export const SITE_UPDATED = "2026-12-20T00:00:00+05:30";
 
 export const CONTACT = {
     email: "abi@abisolutions.in",
@@ -16,6 +16,10 @@ export const CONTACT = {
     whatsapp: "https://wa.me/919961316468",
     location: "Wayanad, Kerala, India",
 } as const;
+
+export function whatsappUrl(text: string) {
+    return `${CONTACT.whatsapp}?text=${encodeURIComponent(text)}`;
+}
 
 export const SAME_AS = [
     "https://github.com/Abhijith-Abi",
@@ -39,6 +43,6 @@ export function formatSiteDate(iso: string): string {
         year: "numeric",
         month: "long",
         day: "numeric",
-        timeZone: "UTC",
+        timeZone: "Asia/Kolkata",
     });
 }

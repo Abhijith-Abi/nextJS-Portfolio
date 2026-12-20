@@ -43,12 +43,15 @@ html.lenis body {
 }
 
 :root {
-    --bg: 13 14 18;
-    --surface: 20 22 30;
-    --surface2: 26 29 38;
-    --surface-card: 22 24 34;
+    --font-display: var(--font-inter);
+    color-scheme: dark;
+    background-color: rgb(var(--bg));
+    --bg: 12 18 30;
+    --surface: 20 29 44;
+    --surface2: 28 39 56;
+    --surface-card: 22 33 49;
     --ink: 255 255 255;
-    --ink-muted: 214 217 226;
+    --ink-muted: 181 194 212;
     --line: rgba(255, 255, 255, 0.16);
     --line2: rgba(255, 255, 255, 0.30);
     --accent: 228 84 56;
@@ -56,12 +59,13 @@ html.lenis body {
 }
 
 html.light {
+    color-scheme: light;
     --bg: 255 255 255;
-    --surface: 249 250 251;
+    --surface: 247 249 252;
     --surface2: 241 243 246;
     --surface-card: 255 255 255;
-    --ink: 12 14 20;
-    --ink-muted: 52 56 68;
+    --ink: 17 28 48;
+    --ink-muted: 70 85 104;
     --line: rgba(12, 14, 20, 0.14);
     --line2: rgba(12, 14, 20, 0.28);
     --accent: 201 59 33;
@@ -104,7 +108,7 @@ body {
 
 /* ───────── Container ───────── */
 .container-width {
-    @apply mx-auto w-[92%] max-w-[1560px] sm:w-[90%] lg:w-[88%];
+    @apply mx-auto w-[89%] max-w-[1320px] sm:w-[90%] lg:w-[88%];
 }
 
 /* ───────── Surfaces ───────── */
@@ -257,7 +261,7 @@ body {
 
 /* ───────── Display type metrics (Space Mono) ───────── */
 .display-hero {
-    @apply font-display font-extrabold uppercase tracking-[-0.01em] leading-[0.98];
+    @apply font-display font-extrabold tracking-[-0.05em] leading-[1.05];
     font-size: clamp(2.4rem, 6vw, 5.25rem);
 }
 
@@ -361,27 +365,26 @@ button {
     touch-action: manipulation;
 }
 :focus-visible {
-    outline: 2px solid #e45438;
+    outline: 2px solid rgb(var(--accent));
     outline-offset: 3px;
 }
 
-/* Header sits above the dark menu overlay. */
-html.menu-open header[role="banner"] a,
-html.menu-open header[role="banner"] button {
-    color: #ffffff;
-}
-html.menu-open header[role="banner"] .bg-ink {
-    background-color: #ffffff;
-}
-
-/* Inner-page titles share the display treatment (homepage hero sets its own). */
 main h1:not(#hero-title) {
-    text-transform: uppercase;
+    text-transform: none;
     font-weight: 800;
-    letter-spacing: -0.02em;
+    letter-spacing: -0.04em;
+    line-height: 1.04;
+    overflow-wrap: anywhere;
 }
 
-/* Repeat visit in this session: never paint the intro overlay */
-html.intro-seen .intro-loader {
-    display: none !important;
+section[id] { scroll-margin-top: 56px; }
+html:has(dialog[open]) { overflow: hidden; }
+@media (prefers-reduced-motion: reduce) {
+    html, body { scroll-behavior: auto; }
+    *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        animation-delay: 0s !important;
+        transition-duration: 0s !important;
+    }
 }

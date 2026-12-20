@@ -1,9 +1,7 @@
 /**
  * Auto Blog Generator using Groq API
  *
- * Generates a blog post and automatically adds it to:
- *   - lib/blog.ts (blog data)
- *   - app/sitemap.ts (SEO sitemap)
+ * Appends a post to lib/blog.ts. The sitemap and RSS feed read this list directly.
  *
  * Usage:
  *   npm run blog:generate                          → random trending topic
@@ -20,7 +18,6 @@ const GROQ_URL = "https://api.groq.com/openai/v1/chat/completions";
 
 const ROOT = path.resolve(__dirname, "..");
 const BLOG_FILE = path.join(ROOT, "lib", "blog.ts");
-const SITEMAP_FILE = path.join(ROOT, "app", "sitemap.ts");
 
 interface BlogOutput {
     title: string;
@@ -158,32 +155,6 @@ function addToBlogData(blog: BlogOutput): void {
     console.log("✅ Added to lib/blog.ts");
 }
 
-function addToSitemap(slug: string): void {
-    const sitemapData = fs.readFileSync(SITEMAP_FILE, "utf-8");
-
-    const newEntry = `        {
-            url: \`\${baseUrl}/blog/${slug}\`,
-            lastModified: new Date("${new Date().toISOString().split("T")[0]}"),
-            changeFrequency: "yearly",
-            priority: 0.7,
-        },`;
-
-    // Insert before the last closing bracket of the return array
-    const insertPoint = sitemapData.lastIndexOf("    ];");
-    if (insertPoint === -1) {
-        throw new Error("Could not find sitemap array end in app/sitemap.ts");
-    }
-
-    const newSitemapData =
-        sitemapData.slice(0, insertPoint) +
-        newEntry +
-        "\n" +
-        sitemapData.slice(insertPoint);
-
-    fs.writeFileSync(SITEMAP_FILE, newSitemapData, "utf-8");
-    console.log("✅ Added to app/sitemap.ts");
-}
-
 async function generateTopics(): Promise<void> {
     console.log("📋 Generating 20 trending blog topics...\n");
 
@@ -242,9 +213,7 @@ async function main() {
         console.log(`🖼️  Image Prompt: ${blog.imagePrompt.slice(0, 80)}...`);
         console.log("");
 
-        // Auto-write to files
         addToBlogData(blog);
-        addToSitemap(blog.slug);
 
         console.log("");
         console.log("🎉 Blog post generated and added automatically!");

@@ -1,13 +1,14 @@
 import type { Metadata } from "next";
-import { Plus_Jakarta_Sans, Orbitron, JetBrains_Mono } from "next/font/google";
+import { Plus_Jakarta_Sans, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import { GoogleAnalytics } from "../components/GoogleAnalytics";
 import { PreviewWidget } from "../components/PreviewWidget";
 import { CONTACT, SAME_AS, SCHEMA_IDS, SITE_URL } from "../lib/site";
 import { SmoothScroll } from "../components/SmoothScroll";
 import { SwCleanup } from "../components/SwCleanup";
-import { Loader } from "../components/Loader";
-import { PageTransition } from "../components/fx/PageTransition";
+import { FestivalPicker } from "../components/seasons/FestivalPicker";
+import { FestivalProvider } from "../components/seasons/FestivalProvider";
+import "./seasons.css";
 import { PageFx } from "../components/fx/PageFx";
 import { CommandPalette } from "../components/CommandPalette";
 import { HydrationCleanup } from "../components/HydrationCleanup";
@@ -16,22 +17,13 @@ import { WEBMCP_SCRIPT } from "../lib/webmcp";
 
 const plusJakarta = Plus_Jakarta_Sans({
     subsets: ["latin"],
-    weight: ["400", "500", "600", "700"],
     variable: "--font-inter",
     display: "swap",
 });
 
 const jetbrainsMono = JetBrains_Mono({
     subsets: ["latin"],
-    weight: ["400", "500", "600", "700"],
     variable: "--font-space",
-    display: "swap",
-});
-
-const orbitron = Orbitron({
-    subsets: ["latin"],
-    weight: ["500", "600", "700", "800", "900"],
-    variable: "--font-display",
     display: "swap",
 });
 
@@ -649,11 +641,9 @@ export default function RootLayout({
     return (
         <html
             lang="en"
-            style={{
-                colorScheme: "light",
-                backgroundColor: "#FFFFFF",
-            }}
-            className={`light ${plusJakarta.variable} ${jetbrainsMono.variable} ${orbitron.variable}`}
+            data-scroll-behavior="smooth"
+            suppressHydrationWarning
+            className={`light ${plusJakarta.variable} ${jetbrainsMono.variable}`}
         >
             <head>
                 <link
@@ -662,11 +652,9 @@ export default function RootLayout({
                     title="Sitemap"
                     href="/sitemap.xml"
                 />
-                {/* Skip the intro overlay on repeat visits and apply saved theme without flash (defaults to light/white) */}
                 <script
                     dangerouslySetInnerHTML={{
-                        __html:
-                            "try{if(sessionStorage.getItem('intro-seen')&&!/[?&]intro/.test(location.search))document.documentElement.classList.add('intro-seen');var t=localStorage.getItem('theme');if(t==='dark'){document.documentElement.classList.remove('light');document.documentElement.style.colorScheme='dark';document.documentElement.style.backgroundColor='#0D0E12';}else{document.documentElement.classList.add('light');document.documentElement.style.colorScheme='light';document.documentElement.style.backgroundColor='#FFFFFF';}}catch(e){}",
+                        __html: "try{if(localStorage.getItem('theme')==='dark')document.documentElement.classList.remove('light')}catch{}",
                     }}
                 />
                 {/* Site-wide entity graph lives in <head> so it stays out of
@@ -692,12 +680,13 @@ export default function RootLayout({
                 >
                     Skip to main content
                 </a>
-                <Loader />
-                <PageTransition />
                 <PageFx />
                 <SwCleanup />
                 <CommandPalette />
-                <SmoothScroll>{children}</SmoothScroll>
+                <FestivalProvider>
+                    <FestivalPicker />
+                    <SmoothScroll>{children}</SmoothScroll>
+                </FestivalProvider>
                 <GoogleAnalytics gaId="G-T08NBY5C52" />
                 <PreviewWidget />
                 <HydrationCleanup />

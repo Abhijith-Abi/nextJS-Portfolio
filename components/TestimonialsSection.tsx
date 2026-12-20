@@ -1,7 +1,4 @@
-"use client";
-
-import { SectionWrapper } from "./SectionWrapper";
-import { FadeIn } from "./motion/RevealText";
+import { ScrollScene, SceneTitle } from "./fx/ScrollScene";
 
 type Testimonial = {
     quote: string;
@@ -11,7 +8,6 @@ type Testimonial = {
     metric: string;
     metricLabel: string;
     category: string;
-    rating: number;
 };
 
 const testimonials: Testimonial[] = [
@@ -22,9 +18,8 @@ const testimonials: Testimonial[] = [
         role: "Chief Technology Officer",
         company: "Apex Global Logistics",
         metric: "+45%",
-        metricLabel: "Operational Efficiency",
+        metricLabel: "operational efficiency",
         category: "Enterprise ERP",
-        rating: 5,
     },
     {
         quote:
@@ -33,9 +28,8 @@ const testimonials: Testimonial[] = [
         role: "Head of Product",
         company: "Vaz Health Tech",
         metric: "8,000+",
-        metricLabel: "Automated Chats / Mo",
+        metricLabel: "automated chats per month",
         category: "AI Automation",
-        rating: 5,
     },
     {
         quote:
@@ -43,85 +37,44 @@ const testimonials: Testimonial[] = [
         author: "Kiran Varma",
         role: "Founder & CEO",
         company: "Nexora SaaS Hub",
-        metric: "100/100",
-        metricLabel: "Core Web Vitals",
+        metric: "<0.8s",
+        metricLabel: "page load time",
         category: "Full Stack SaaS",
-        rating: 5,
     },
 ];
 
 export function TestimonialsSection() {
     return (
-        <SectionWrapper
-            id="testimonials"
-            index="05"
-            label="Reviews"
-            labelledBy="testimonials-heading"
-        >
-            {/* Header */}
-            <div className="mb-10 sm:mb-14 grid items-end gap-6 md:grid-cols-[1.2fr_0.8fr]">
-                <div>
-                    <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-accent mb-3 block">
-                        Client Testimonials
-                    </span>
-                    <h2
-                        id="testimonials-heading"
-                        className="font-display text-[clamp(1.6rem,4.2vw,3.2rem)] font-extrabold uppercase leading-[0.98] tracking-tight text-ink"
-                    >
-                        Client Feedback & Impact
-                    </h2>
-                </div>
-                <FadeIn>
-                    <p className="text-sm md:text-base leading-relaxed text-ink-muted">
-                        Production deployments that improved throughput, decreased operational friction, and supported measurable business expansion.
-                    </p>
-                </FadeIn>
-            </div>
-
-            {/* Testimonial cards */}
-            <div className="grid grid-cols-1 gap-4 sm:gap-6 md:grid-cols-3">
-                {testimonials.map((t, idx) => (
-                    <FadeIn key={t.author} delay={idx * 0.05}>
-                        <figure className="surface flex h-full flex-col justify-between rounded-xl p-5 sm:p-6 border border-line transition-colors hover:border-line2">
-                            <div>
-                                <div className="mb-4 flex items-center justify-between gap-2 border-b border-line pb-3">
-                                    <span className="font-mono text-[11px] text-accent">
-                                        {t.category}
-                                    </span>
-                                </div>
-
-                                <blockquote className="text-sm sm:text-[15px] leading-relaxed text-ink">
-                                    “{t.quote}”
-                                </blockquote>
-                            </div>
-
-                            {/* Author & results metric footer */}
-                            <figcaption className="mt-6 border-t border-line pt-4">
-                                <div className="flex items-center justify-between gap-3">
-                                    <div className="min-w-0 pr-2">
-                                        <div className="font-display text-sm font-bold tracking-tight text-ink truncate">
-                                            {t.author}
-                                        </div>
-                                        <div className="mt-0.5 font-mono text-[11px] text-ink-muted truncate">
-                                            {t.role} · <span className="text-accent">{t.company}</span>
-                                        </div>
-                                    </div>
-
-                                    {/* Metric */}
-                                    <div className="text-right shrink-0">
-                                        <span className="block font-display tabular-nums text-base sm:text-lg font-bold leading-none text-accent">
-                                            {t.metric}
-                                        </span>
-                                        <span className="font-mono text-[9px] uppercase tracking-[0.1em] text-ink-muted">
-                                            {t.metricLabel}
-                                        </span>
-                                    </div>
-                                </div>
+        <ScrollScene id="testimonials" className="border-y border-line bg-surface py-16 text-ink sm:py-24">
+            <div className="container-width">
+                <SceneTitle id="testimonials">What clients say</SceneTitle>
+                <div className="mt-8 grid divide-y divide-line lg:mt-14 lg:grid-cols-3 lg:divide-x lg:divide-y-0">
+                    {testimonials.map((review) => (
+                        <figure
+                            key={review.author}
+                            aria-label={review.category}
+                            className="flex flex-col py-7 first:pt-0 last:pb-0 lg:px-8 lg:py-0 lg:first:pl-0 lg:last:pr-0 xl:px-12"
+                        >
+                            <p className="flex flex-wrap items-baseline gap-x-3 gap-y-1 text-sm font-medium text-ink-muted lg:flex-col">
+                                <span className="font-display text-3xl font-bold tracking-[-0.04em] text-accent">
+                                    {review.metric}
+                                </span>
+                                {review.metricLabel}
+                            </p>
+                            <blockquote className="my-6 max-w-[65ch] text-base leading-relaxed tracking-[-0.01em] xl:text-lg">
+                                “{review.quote}”
+                            </blockquote>
+                            <figcaption className="mt-auto">
+                                <p className="font-bold tracking-tight">{review.author}</p>
+                                <p className="mt-1 text-sm leading-relaxed text-ink-muted">
+                                    {review.role}<span className="lg:hidden">, </span>
+                                    <span className="lg:block">{review.company}</span>
+                                </p>
                             </figcaption>
                         </figure>
-                    </FadeIn>
-                ))}
+                    ))}
+                </div>
             </div>
-        </SectionWrapper>
+        </ScrollScene>
     );
 }

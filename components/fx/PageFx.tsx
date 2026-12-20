@@ -1,80 +1,60 @@
 "use client";
 
-import { useEffect } from "react";
 import { usePathname } from "next/navigation";
-import { gsap, ScrollTrigger, reducedMotion } from "./gsap";
+import { gsap, useIsoLayoutEffect } from "./gsap";
 
-const TARGETS =
-    "main h1, main h2, main article, main figure, main .bento-card, main .surface, main .surface-card, main details";
-
-/**
- * Generic reveal for every inner page: the title rises out of a mask and
- * content blocks fade up as they enter. The homepage composes its own motion,
- * so this skips "/". Add data-nofx to any container to opt out.
- */
+/** Let the landscape recede behind the introduction, then bring the final
+ * conversation and footer into view as the reader reaches them. */
 export function PageFx() {
     const pathname = usePathname();
 
-    useEffect(() => {
-        if (pathname === "/" || reducedMotion()) return;
-        let ctx: gsap.Context | undefined;
-        const raf = requestAnimationFrame(() => {
-            ctx = gsap.context(() => {
-                const all = gsap.utils.toArray<HTMLElement>(TARGETS).filter(
-                    (e) =>
-                        !e.closest("[data-nofx]") &&
-                        !e.closest(".split-inner") &&
-                        !e.querySelector(".split-inner") &&
-                        !e.closest("footer") &&
-                        !e.closest("[aria-hidden='true']"),
-                );
-                // keep only outermost targets so nested blocks don't double-animate
-                const set = new Set(all);
-                const els = all.filter((e) => {
-                    let p = e.parentElement;
-                    while (p) {
-                        if (set.has(p)) return false;
-                        p = p.parentElement;
-                    }
-                    return true;
+    useIsoLayoutEffect(() => {
+        const media = gsap.matchMedia();
+        media.add("(prefers-reduced-motion: no-preference)", () => {
+            const hero = document.getElementById("home");
+            if (hero) {
+                const departure = gsap.timeline({
+                    defaults: { ease: "none", duration: 1 },
+                    scrollTrigger: { trigger: hero, start: "top top", end: "bottom top", scrub: true },
                 });
-                const h1s = els.filter((e) => e.tagName === "H1");
-                const rest = els.filter((e) => e.tagName !== "H1");
+                departure
+                    .to(".hero-copy", { yPercent: -14 }, 0)
+                    .to(".hero-scene", { yPercent: 11, scale: 0.91, transformOrigin: "50% 60%" }, 0)
+                    .to(".tech-band", { y: -4 }, 0);
+            }
 
-                h1s.forEach((h) => {
-                    gsap.from(h, {
-                        yPercent: 35,
-                        opacity: 0,
-                        clipPath: "inset(0% 0% 100% 0%)",
-                        duration: 1.2,
-                        ease: "expo.out",
-                        delay: 0.55,
-                        clearProps: "all",
+            // Filter out sections with their own ScrollScene choreography. Keep
+            // interactive controls outside of masks, even on the way back up.
+            const targets = document.querySelectorAll<HTMLElement>(
+                "main h1, main h2, main .bento-card, main .surface-card, footer h2",
+            );
+            for (const el of targets) {
+                if (el.closest("[data-nofx], [aria-hidden=true], #home, .split-inner") ||
+                    el.querySelector(".split-inner") || el.matches(".bento-card .bento-card")) continue;
+                if (el.matches("h1,h2")) {
+                    gsap.from(el, {
+                        clipPath: "inset(0 0 100% 0)", y: 22,
+                        ease: "power3.out", duration: .85, clearProps: "clipPath,transform",
+                        scrollTrigger: { trigger: el, start: "top 94%", once: true },
                     });
-                });
-                gsap.set(rest, { opacity: 0, y: 44 });
-                ScrollTrigger.batch(rest, {
-                    start: "top 93%",
-                    once: true,
-                    onEnter: (batch) =>
-                        gsap.to(batch, {
-                            opacity: 1,
-                            y: 0,
-                            duration: 1,
-                            stagger: 0.09,
-                            ease: "power3.out",
-                            delay: 0.2,
-                            overwrite: true,
-                            clearProps: "opacity,transform",
-                        }),
-                });
-            });
-        });
-        return () => {
-            cancelAnimationFrame(raf);
-            ctx?.revert();
-        };
-    }, [pathname]);
+                } else {
+                    gsap.from(el, {
+                        opacity: .22, y: 24, scale: .985, duration: .65,
+                        ease: "power2.out", clearProps: "opacity,transform",
+                        scrollTrigger: { trigger: el, start: "top 96%", once: true },
+                    });
+                }
+            }
 
+            const footer = document.querySelector("footer[role=contentinfo]");
+            if (footer) {
+                gsap.from(footer.querySelectorAll(".grid > div"), {
+                    y: 36, opacity: .25, stagger: .08, duration: .8, ease: "power3.out",
+                    scrollTrigger: { trigger: footer.querySelector(".grid"), start: "top 97%", once: true },
+                });
+            }
+        });
+        return () => media.revert();
+    }, [pathname]);
     return null;
 }

@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useRef } from "react";
-import { gsap, introDone, reducedMotion, useIsoLayoutEffect, whenIntroDone } from "./gsap";
+import { gsap, reducedMotion, useIsoLayoutEffect } from "./gsap";
 
 type MaskImageProps = {
     src: string;
@@ -35,13 +35,11 @@ export function MaskImage({
         const w = wrap.current;
         const i = img.current;
         if (!w || !i || hidden || reducedMotion()) return;
-        let off: (() => void) | undefined;
         const ctx = gsap.context(() => {
             gsap.set(w, { clipPath: "inset(100% 0% 0% 0%)" });
             gsap.set(i, { scale: 1.35 });
             const tl = gsap.timeline({
                 delay,
-                paused: mode === "intro" && !introDone(),
                 scrollTrigger:
                     mode === "view"
                         ? { trigger: w, start: "top 88%", once: true }
@@ -52,10 +50,8 @@ export function MaskImage({
                 duration: 1.5,
                 ease: "expo.inOut",
             }).to(i, { scale: 1, duration: 1.8, ease: "expo.out" }, "<");
-            if (mode === "intro") off = whenIntroDone(() => tl.play());
         }, wrap);
         return () => {
-            off?.();
             ctx.revert();
         };
     }, [mode, delay, hidden]);
@@ -69,7 +65,7 @@ export function MaskImage({
                     alt={alt}
                     fill
                     unoptimized
-                    priority={priority}
+                    preload={priority}
                     sizes={sizes}
                     className={imgClassName}
                 />

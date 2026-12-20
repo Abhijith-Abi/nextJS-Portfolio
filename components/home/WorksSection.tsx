@@ -1,168 +1,182 @@
 "use client";
 
+import { ScrollScene, SceneTitle } from "../fx/ScrollScene";
 import Image from "next/image";
-import { useRef } from "react";
-import { ArrowUpRight } from "lucide-react";
-import { SplitText } from "../fx/SplitText";
-import { gsap, reducedMotion, useIsoLayoutEffect } from "../fx/gsap";
+import Link from "next/link";
+import { useState } from "react";
+import { ArrowRight, ArrowUpRight } from "lucide-react";
+import { projects, type Project } from "../../lib/projects-data";
 
-import { projects } from "../../lib/projects-data";
+const filters = ["All", "macOS", "Web"] as const;
+type Filter = (typeof filters)[number];
 
-const pad = (n: number) => String(n).padStart(2, "0");
+const caseStudies: Partial<Record<string, string>> = {
+    "Drift for Mac": "/projects/drift",
+    "Clear for Mac": "/projects/clear",
+};
 
-/**
- * Dark chapter. On desktop the section pins and the project track scrolls
- * sideways while you scroll down; each photo drifts inside its frame.
- * On small screens it falls back to a normal vertical stack.
- */
+function projectsFor(filter: Filter) {
+    if (filter === "All") return projects;
+    return projects.filter((project) => {
+        const platform = project.tech.includes("SwiftUI") ? "macOS" : "Web";
+        return platform === filter;
+    });
+}
+
+function ProjectPreview({ project }: { project: Project }) {
+    const details = caseStudies[project.name];
+    return (
+        <article aria-labelledby="preview-heading" className="min-w-0">
+            <a
+                href={project.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`Visit ${project.name} (opens in a new tab)`}
+                data-screen
+                className="group relative block rounded-2xl"
+            >
+                <span className="block overflow-hidden rounded-2xl border border-line bg-surface2 shadow-soft">
+                    <Image
+                        key={project.image}
+                        src={project.image}
+                        alt={`${project.name} website preview`}
+                        width={2160}
+                        height={1350}
+                        unoptimized
+                        className="w-full motion-safe:animate-[spotlight_350ms_ease-out] motion-safe:transition-transform motion-safe:duration-500 motion-safe:group-hover:scale-[1.025]"
+                    />
+                </span>
+            </a>
+            <div className="mt-6 flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
+                <h3
+                    id="preview-heading"
+                    aria-live="polite"
+                    aria-atomic="true"
+                    className="font-display text-2xl font-bold tracking-[-0.04em] sm:text-3xl"
+                >
+                    {project.name}
+                </h3>
+                <div className="flex items-center gap-5 text-sm font-semibold">
+                    {details && (
+                        <Link href={details} className="link-underline py-2">
+                            Case study
+                        </Link>
+                    )}
+                    <a
+                        href={project.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 py-2 hover:underline"
+                    >
+                        Live site
+                        <ArrowUpRight aria-hidden size={17} className="text-accent" />
+                        <span className="sr-only"> (opens in a new tab)</span>
+                    </a>
+                </div>
+            </div>
+            <p className="mt-2 max-w-[72ch] text-[15px] leading-relaxed text-ink-muted">
+                {project.description}
+            </p>
+            <p className="mt-4 text-sm font-medium leading-relaxed text-ink">
+                {project.tech.join(" · ")}
+            </p>
+        </article>
+    );
+}
+
 export function WorksSection() {
-    const root = useRef<HTMLElement>(null);
-    const track = useRef<HTMLDivElement>(null);
-    const bar = useRef<HTMLDivElement>(null);
-    const counter = useRef<HTMLSpanElement>(null);
-
-    useIsoLayoutEffect(() => {
-        const el = root.current;
-        const tr = track.current;
-        if (!el || !tr) return;
-        const mm = gsap.matchMedia();
-        mm.add("(min-width: 1024px) and (prefers-reduced-motion: no-preference)", () => {
-            const distance = () => Math.max(0, tr.scrollWidth - window.innerWidth);
-            const tween = gsap.to(tr, {
-                x: () => -distance(),
-                ease: "none",
-                scrollTrigger: {
-                    trigger: el,
-                    start: "top top",
-                    end: () => `+=${distance()}`,
-                    pin: true,
-                    scrub: 0.7,
-                    anticipatePin: 1,
-                    invalidateOnRefresh: true,
-                    onUpdate: (self) => {
-                        if (bar.current)
-                            bar.current.style.transform = `scaleX(${self.progress})`;
-                        if (counter.current)
-                            counter.current.textContent = pad(
-                                Math.min(
-                                    projects.length,
-                                    Math.floor(self.progress * projects.length) + 1,
-                                ),
-                            );
-                    },
-                },
-            });
-            tr.querySelectorAll<HTMLElement>("[data-shot]").forEach((shot) => {
-                gsap.fromTo(
-                    shot,
-                    { xPercent: -9 },
-                    {
-                        xPercent: 9,
-                        ease: "none",
-                        scrollTrigger: {
-                            trigger: shot.parentElement,
-                            containerAnimation: tween,
-                            start: "left right",
-                            end: "right left",
-                            scrub: true,
-                        },
-                    },
-                );
-            });
-        });
-        return () => mm.revert();
-    }, []);
+    const [filter, setFilter] = useState<Filter>("All");
+    const [selected, setSelected] = useState(projects[0]);
+    const visible = projectsFor(filter);
 
     return (
-        <section
-            id="projects"
-            ref={root}
-            aria-labelledby="projects-heading"
-            className="relative flex flex-col justify-center overflow-hidden bg-surface py-20 text-ink lg:h-screen lg:py-0"
-        >
-            <div className="container-width flex items-end justify-between gap-6 lg:pt-20">
-                <div>
-                    <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-accent2">
-                        03 — Selected work
-                    </p>
-                    <SplitText
-                        id="projects-heading"
-                        text={"Platforms that\nare live today"}
-                        className="mt-4 font-display text-[clamp(1.8rem,4.6vw,4.4rem)] font-extrabold uppercase leading-[0.92] tracking-tight"
-                    />
-                </div>
-                <div className="hidden text-right lg:block">
-                    <p className="font-display text-5xl font-extrabold tabular-nums">
-                        <span ref={counter}>01</span>
-                        <span className="text-ink/35"> / {pad(projects.length)}</span>
-                    </p>
-                    <div className="mt-3 h-px w-48 bg-line">
-                        <div ref={bar} className="h-full origin-left scale-x-0 bg-accent" />
-                    </div>
-                </div>
-            </div>
-
-            <div
-                ref={track}
-                className="container-width mt-10 flex flex-col gap-10 will-change-transform lg:mt-8 lg:w-max lg:max-w-none lg:flex-row lg:gap-10 lg:px-[max(6vw,calc((100vw-1560px)/2))]"
-            >
-                {projects.map((p, i) => (
-                    <article
-                        key={p.name}
-                        className="group flex shrink-0 flex-col gap-5 lg:w-[min(42vw,600px)]"
+        <ScrollScene id="projects" className="border-y border-line bg-surface py-16 text-ink sm:py-24">
+            <div className="container-width">
+                <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+                    <SceneTitle id="projects">Selected work</SceneTitle>
+                    <Link
+                        href="/projects"
+                        className="group inline-flex items-center gap-2 py-2 text-sm font-semibold hover:text-accent"
                     >
-                        <a
-                            href={p.url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            data-cursor="Visit"
-                            aria-label={`Visit ${p.name} (opens in a new tab)`}
-                            className="relative block aspect-[16/9] overflow-hidden bg-background/10"
-                        >
-                            <div
-                                data-shot
-                                className="absolute inset-y-0 -left-[10%] w-[120%]"
-                            >
-                                <Image
-                                    src={p.image}
-                                    alt={`${p.name} website screenshot`}
-                                    fill
-                                    unoptimized
-                                    sizes="(max-width:1024px) 90vw, 640px"
-                                    className="object-cover object-top transition-transform duration-[900ms] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.04]"
-                                />
-                            </div>
-                        </a>
-                        <div className="flex items-start justify-between gap-6">
-                            <div>
-                                <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-ink-muted">
-                                    {pad(i + 1)} · {p.domain}
-                                </p>
-                                <h3 className="mt-2 font-display text-3xl font-extrabold uppercase tracking-tight sm:text-4xl">
-                                    {p.name}
-                                </h3>
-                            </div>
-                            <ArrowUpRight
-                                aria-hidden
-                                className="mt-1 h-7 w-7 shrink-0 text-accent2 transition-transform duration-500 group-hover:-translate-y-1 group-hover:translate-x-1"
-                            />
-                        </div>
-                        <p className="max-w-xl text-sm leading-relaxed text-ink-muted">
-                            {p.description}
-                        </p>
-                        <ul className="flex flex-wrap gap-2">
-                            {[...p.metrics, ...p.tech].map((t) => (
-                                <li
-                                    key={t}
-                                    className="rounded-full border border-line bg-surface2/70 px-3 py-1 font-mono text-[10px] uppercase tracking-[0.1em] text-ink/85"
-                                >
-                                    {t}
-                                </li>
+                        All projects
+                        <ArrowRight aria-hidden size={18} className="motion-safe:transition-transform motion-safe:group-hover:translate-x-1" />
+                    </Link>
+                </div>
+                <div className="mt-6 grid gap-6 sm:mt-10 lg:grid-cols-[2fr_3fr] lg:gap-[5%]">
+                    <div className="min-w-0">
+                        <fieldset className="flex min-w-0 gap-6 border-b border-line">
+                            <legend className="sr-only">Filter projects by platform</legend>
+                            {filters.map((option) => (
+                                <label key={option} className="relative cursor-pointer">
+                                    <input
+                                        className="peer sr-only"
+                                        type="radio"
+                                        name="platform"
+                                        value={option}
+                                        checked={filter === option}
+                                        onChange={() => {
+                                            setFilter(option);
+                                            const matches = projectsFor(option);
+                                            if (!matches.includes(selected)) setSelected(matches[0]);
+                                        }}
+                                    />
+                                    <span className="block border-b-2 border-transparent px-1 py-3 text-sm font-semibold text-ink-muted hover:text-ink peer-checked:border-accent peer-checked:text-ink peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-accent">
+                                        {option}
+                                    </span>
+                                </label>
                             ))}
-                        </ul>
-                    </article>
-                ))}
+                        </fieldset>
+                        <fieldset className="mt-4 grid min-w-0 grid-cols-7 gap-1.5 sm:gap-3 lg:mt-1 lg:grid-cols-1 lg:gap-0">
+                            <legend className="sr-only">Choose a project to preview</legend>
+                            {visible.map((project) => (
+                                <label
+                                    key={project.name}
+                                    title={project.name}
+                                    className="group relative min-w-0 cursor-pointer lg:border-b lg:border-line"
+                                >
+                                    <input
+                                        className="peer sr-only"
+                                        type="radio"
+                                        name="project"
+                                        value={project.name}
+                                        checked={selected === project}
+                                        onChange={() => setSelected(project)}
+                                    />
+                                    <span className="flex min-h-11 items-center gap-4 rounded-lg py-1 peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-accent lg:py-3.5 xl:py-4">
+                                        <span
+                                            className={`relative aspect-square w-full shrink-0 overflow-hidden rounded-md motion-safe:transition-shadow sm:aspect-[8/5] lg:w-20 ${
+                                                selected === project
+                                                    ? "ring-2 ring-accent ring-offset-2 ring-offset-surface"
+                                                    : "opacity-75 group-hover:opacity-100"
+                                            }`}
+                                        >
+                                            <Image
+                                                src={project.image}
+                                                alt=""
+                                                fill
+                                                sizes="(min-width: 1024px) 80px, 13vw"
+                                                className="object-cover"
+                                            />
+                                        </span>
+                                        <span className="sr-only lg:not-sr-only lg:min-w-0">
+                                            <span className="block font-display text-lg font-bold tracking-tight group-hover:text-accent">
+                                                {project.name}
+                                            </span>
+                                            <span className="mt-0.5 block text-sm text-ink-muted">
+                                                {project.domain}
+                                            </span>
+                                        </span>
+                                        {selected === project && (
+                                            <ArrowRight aria-hidden className="ml-auto hidden size-5 shrink-0 text-accent xl:block" />
+                                        )}
+                                    </span>
+                                </label>
+                            ))}
+                        </fieldset>
+                    </div>
+                    <ProjectPreview project={selected} />
+                </div>
             </div>
-        </section>
+        </ScrollScene>
     );
 }

@@ -4,14 +4,14 @@ import Link from "next/link";
 import Image from "next/image";
 import { useRef } from "react";
 import { ArrowUpRight } from "lucide-react";
-import { BlogPost } from "../lib/blog";
+import type { BlogSummary } from "../lib/blog";
 import { gsap, ScrollTrigger, reducedMotion, useIsoLayoutEffect } from "./fx/gsap";
 
 const fmt = (d: string) =>
-    new Date(d).toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" });
+    new Date(d).toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric", timeZone: "Asia/Kolkata" });
 
 /** Large lead story. */
-function Featured({ post }: { post: BlogPost }) {
+function Featured({ post }: { post: BlogSummary }) {
     return (
         <Link
             href={`/blog/${post.slug}`}
@@ -67,19 +67,19 @@ function Featured({ post }: { post: BlogPost }) {
 }
 
 /** Index row: number, title, tags, date. Slides on hover. */
-function Row({ post, index }: { post: BlogPost; index: number }) {
+function Row({ post, index }: { post: BlogSummary; index: number }) {
     return (
         <li className="blog-row border-b border-line">
             <Link
                 href={`/blog/${post.slug}`}
                 data-cursor="Read"
-                className="group grid grid-cols-[auto_1fr_auto] items-center gap-4 py-6 sm:gap-8 sm:py-8"
+                className="group grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-4 py-6 sm:gap-8 sm:py-8"
             >
                 <span className="font-mono text-xs text-ink-muted">
                     {String(index + 1).padStart(2, "0")}
                 </span>
                 <span>
-                    <span className="block font-display text-[clamp(1.15rem,2.4vw,2rem)] font-extrabold uppercase leading-[1.05] tracking-tight transition-all duration-500 group-hover:translate-x-2 group-hover:text-accent">
+                    <span className="block font-display text-[clamp(1.15rem,2.4vw,2rem)] font-bold leading-[1.15] tracking-tight [overflow-wrap:anywhere] transition-all duration-500 group-hover:translate-x-2 group-hover:text-accent">
                         {post.title}
                     </span>
                     <span className="mt-2 flex flex-wrap gap-x-3 font-mono text-[10px] uppercase tracking-[0.12em] text-ink-muted">
@@ -101,7 +101,7 @@ function Row({ post, index }: { post: BlogPost; index: number }) {
     );
 }
 
-export function BlogList({ posts }: { posts: BlogPost[] }) {
+export function BlogList({ posts }: { posts: BlogSummary[] }) {
     const root = useRef<HTMLDivElement>(null);
     const [lead, ...rest] = posts;
 

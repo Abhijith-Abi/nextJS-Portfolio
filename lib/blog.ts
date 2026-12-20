@@ -11,6 +11,9 @@ export type BlogPost = {
     content: BlogSection[];
 };
 
+// The listing and search only need these fields, not the article bodies.
+export type BlogSummary = Omit<BlogPost, "content" | "imagePrompt">;
+
 export type BlogSection = {
     type: "paragraph" | "heading" | "list" | "code";
     content: string;
@@ -934,6 +937,9 @@ export const blogPosts: BlogPost[] = [
         ],
     },
 ];
+
+// The generator appends posts. Sort ISO dates so the lead story and feed stay current.
+blogPosts.sort((a, b) => b.date.localeCompare(a.date));
 
 export function getBlogPost(slug: string): BlogPost | undefined {
     return blogPosts.find((post) => post.slug === slug);

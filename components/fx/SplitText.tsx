@@ -1,14 +1,14 @@
 "use client";
 
-import { createElement, Fragment, useRef } from "react";
-import { gsap, introDone, reducedMotion, useIsoLayoutEffect, whenIntroDone } from "./gsap";
+import { Fragment, useRef } from "react";
+import { gsap, reducedMotion, useIsoLayoutEffect } from "./gsap";
 
 type SplitTextProps = {
     /** Use "\n" for forced line breaks. */
     text: string;
     as?: "h1" | "h2" | "h3" | "p" | "span" | "div";
     className?: string;
-    /** "view" animates on scroll-in, "intro" waits for the loader. */
+    /** "view" animates on scroll-in, "intro" plays on mount. */
     mode?: "view" | "intro";
     delay?: number;
     stagger?: number;
@@ -22,7 +22,7 @@ type SplitTextProps = {
  */
 export function SplitText({
     text,
-    as = "h2",
+    as: Tag = "h2",
     className = "",
     mode = "view",
     delay = 0,
@@ -35,13 +35,11 @@ export function SplitText({
     useIsoLayoutEffect(() => {
         const el = ref.current;
         if (!el || reducedMotion()) return;
-        let off: (() => void) | undefined;
         const ctx = gsap.context(() => {
             const inner = el.querySelectorAll(".split-inner");
             gsap.set(inner, { clearProps: "all" });
             gsap.set(inner, { yPercent: 118, rotate: 4 });
-            const tw = gsap.to(inner, {
-                paused: mode === "intro" && !introDone(),
+            gsap.to(inner, {
                 yPercent: 0,
                 rotate: 0,
                 duration: 1.15,
@@ -53,32 +51,30 @@ export function SplitText({
                         ? { trigger: el, start: "top 88%", once: true }
                         : undefined,
             });
-            if (mode === "intro") off = whenIntroDone(() => tw.play());
         }, el);
         return () => {
-            off?.();
             ctx.revert();
             gsap.set(el.querySelectorAll(".split-inner"), { clearProps: "all" });
         };
     }, [mode, delay, stagger]);
 
-    return createElement(
-        as,
-        { ref, id, className },
-        <span className="sr-only">{lines.join(" ")}</span>,
-        lines.map((line, li) => (
-            <span key={li} className="block" aria-hidden="true">
-                {line.split(" ").map((word, wi, arr) => (
-                    <Fragment key={wi}>
-                        <span className="inline-block overflow-hidden align-top pb-[0.14em] -mb-[0.14em]">
-                            <span className="split-inner inline-block will-change-transform">
-                                {word}
+    return (
+        <Tag ref={(node: HTMLElement | null) => { ref.current = node; }} id={id} className={className}>
+            <span className="sr-only">{lines.join(" ")}</span>
+            {lines.map((line, li) => (
+                <span key={li} className="block" aria-hidden="true">
+                    {line.split(" ").map((word, wi, arr) => (
+                        <Fragment key={wi}>
+                            <span className="inline-block overflow-hidden align-top pb-[0.14em] -mb-[0.14em]">
+                                <span className="split-inner inline-block will-change-transform">
+                                    {word}
+                                </span>
                             </span>
-                        </span>
-                        {wi < arr.length - 1 ? " " : null}
-                    </Fragment>
-                ))}
-            </span>
-        )),
+                            {wi < arr.length - 1 ? " " : null}
+                        </Fragment>
+                    ))}
+                </span>
+            ))}
+        </Tag>
     );
 }

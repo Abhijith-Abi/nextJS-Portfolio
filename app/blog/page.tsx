@@ -43,7 +43,10 @@ export const metadata: Metadata = {
     authors: [{ name: "Abhijith P A", url: "https://abisolutions.in" }],
     creator: "Abhijith P A",
     publisher: "AlgoBiz",
-    alternates: { canonical: "https://abisolutions.in/blog" },
+    alternates: {
+        canonical: "https://abisolutions.in/blog",
+        types: { "application/rss+xml": "/feed.xml" },
+    },
     openGraph: {
         type: "website",
         locale: "en_US",
@@ -150,6 +153,7 @@ const jsonLd = [
 ];
 
 export default function BlogPage() {
+    const summaries = blogPosts.map(({ content, imagePrompt, ...summary }) => summary);
     return (
         <main className="relative min-h-screen">
             <script
@@ -164,10 +168,10 @@ export default function BlogPage() {
                 intro="Lessons from building production software at Tegain and Ribos: React, Next.js, Django, AI automation, ERP systems and everything in between."
                 crumbs={[{ label: "Blog" }]}
             />
-            <SectionWrapper id="blog" index="07" label="All articles">
+            <SectionWrapper id="blog" label="All articles">
                 {/* Static HTML keeps the full list; ?q= filters on the client */}
-                <Suspense fallback={<BlogList posts={blogPosts} />}>
-                    <BlogSearch posts={blogPosts} />
+                <Suspense fallback={<BlogList posts={summaries} />}>
+                    <BlogSearch posts={summaries} />
                 </Suspense>
             </SectionWrapper>
             <Footer />

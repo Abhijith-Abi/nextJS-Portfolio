@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { whatsappUrl } from "@/lib/site";
 import { notFound } from "next/navigation";
 import { Navbar } from "../../../components/Navbar";
 import { SectionWrapper } from "../../../components/SectionWrapper";
@@ -8,7 +9,7 @@ import { getLocationData, locationsData, locationAliases } from "../../../lib/lo
 import { JsonLd } from "../../../components/JsonLd";
 
 type PageProps = {
-    params: { location: string } | Promise<{ location: string }>;
+    params: Promise<{ location: string }>;
 };
 
 // Generate static routes for pre-rendering at build time under /locations/[location]
@@ -112,8 +113,7 @@ export default async function LocationPage({ params }: PageProps) {
             "@type": "BreadcrumbList",
             itemListElement: [
                 { "@type": "ListItem", position: 1, name: "Home", item: "https://abisolutions.in" },
-                { "@type": "ListItem", position: 2, name: "Locations", item: "https://abisolutions.in/locations" },
-                { "@type": "ListItem", position: 3, name: loc.shortName, item: canonicalUrl },
+                { "@type": "ListItem", position: 2, name: loc.shortName, item: canonicalUrl },
             ],
         },
         {
@@ -163,7 +163,7 @@ export default async function LocationPage({ params }: PageProps) {
 
                     <div className="flex flex-wrap gap-4 items-center">
                         <Link
-                            href="https://wa.me/919961316468?text=Hi%20Algobiz,%20I'm%20looking%20for%20a%20developer%20in%20"
+                            href={whatsappUrl(`Hi Abhijith, I'm looking for a developer in ${loc.shortName}.`)}
                             target="_blank"
                             className="btn-primary flex items-center gap-2 px-6 py-3.5 text-sm font-semibold"
                         >

@@ -4,8 +4,8 @@ import { Navbar } from "../components/Navbar";
 import { Footer } from "../components/Footer";
 
 export const metadata: Metadata = {
-    title: "404 - Page Not Found | Algobiz Innovations LLP",
-    description: "The page you are looking for does not exist or has been moved. Explore Algobiz software development services, location hubs, and client projects.",
+    title: "Page not found",
+    description: "The page you are looking for does not exist or has been moved. Explore Abhijith’s projects and services.",
     robots: {
         index: false,
         follow: true,

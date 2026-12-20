@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Search } from "lucide-react";
-import type { BlogPost } from "../lib/blog";
+import type { BlogSummary } from "../lib/blog";
 import { BlogList } from "./BlogList";
 
 /** WebMCP declarative attributes (not in React's DOM typings yet). */
@@ -14,7 +14,7 @@ const searchToolAttrs = {
     toolautosubmit: "",
 } as Record<string, string>;
 
-function matches(post: BlogPost, terms: string[]): boolean {
+function matches(post: BlogSummary, terms: string[]): boolean {
     const haystack = [post.title, post.description, ...post.tags, ...post.keywords]
         .join(" ")
         .toLowerCase();
@@ -25,7 +25,7 @@ function matches(post: BlogPost, terms: string[]): boolean {
  * Blog list with `?q=` filtering. Backs the WebSite SearchAction in the
  * root layout JSON-LD (https://abisolutions.in/blog?q={term}).
  */
-export function BlogSearch({ posts }: { posts: BlogPost[] }) {
+export function BlogSearch({ posts }: { posts: BlogSummary[] }) {
     const query = (useSearchParams().get("q") ?? "").trim();
     const terms = query.toLowerCase().split(/\s+/).filter(Boolean);
     const filtered = terms.length ? posts.filter((p) => matches(p, terms)) : posts;
@@ -47,10 +47,11 @@ export function BlogSearch({ posts }: { posts: BlogPost[] }) {
                     id="blog-search"
                     name="q"
                     type="search"
+                    key={query}
                     defaultValue={query}
                     placeholder="Search articles: Next.js, Django, AI…"
                     {...({ toolparamdescription: "Topic or keywords to search for." } as Record<string, string>)}
-                    className="w-full bg-transparent py-1.5 text-sm text-ink outline-none placeholder:text-ink/35"
+                    className="min-w-0 w-full bg-transparent py-1.5 text-sm text-ink outline-none placeholder:text-ink/35"
                 />
                 <button
                     type="submit"

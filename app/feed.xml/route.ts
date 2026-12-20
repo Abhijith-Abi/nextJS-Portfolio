@@ -19,7 +19,7 @@ export async function GET() {
     const rssXml = `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
-    <title>Algobiz Innovations LLP Tech Blog</title>
+    <title>Abhijith P A — Engineering notes</title>
     <link>${baseUrl}/blog</link>
     <description>Insights on Next.js, React, Python, Django, AI, and Software Engineering in Kerala.</description>
     <language>en-us</language>
@@ -31,7 +31,7 @@ export async function GET() {
 
     return new Response(rssXml, {
         headers: {
-            "Content-Type": "application/xml; charset=utf-8",
+            "Content-Type": "application/rss+xml; charset=utf-8",
             "Cache-Control": "public, s-maxage=3600, stale-while-revalidate=86400",
         },
     });

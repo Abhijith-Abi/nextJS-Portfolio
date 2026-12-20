@@ -20,7 +20,7 @@ export function AnimatedBeamDemo() {
             <h2 className="text-xl font-bold mb-4">AI Agent Workflow</h2>
             <BeamContainer
                 ref={containerRef}
-                className="mx-auto flex w-full max-w-2xl items-center justify-between rounded-xl border bg-surface p-10 shadow-2xl backdrop-blur-sm"
+                className="mx-auto flex w-full max-w-2xl items-center justify-between rounded-xl border border-line bg-surface p-3 sm:p-10 shadow-2xl backdrop-blur-sm"
             >
                 <div className="flex flex-col items-center gap-2">
                     <BeamNode

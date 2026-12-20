@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
 import Image from "next/image";
 import { SectionWrapper } from "./SectionWrapper";
 import { FadeIn } from "./motion/RevealText";
@@ -107,31 +107,28 @@ const experiences: Experience[] = [
     },
 ];
 
+function subscribeClock(onChange: () => void) {
+    const timer = window.setInterval(onChange, 10_000);
+    return () => window.clearInterval(timer);
+}
+
+const clock = new Intl.DateTimeFormat("en-US", {
+    timeZone: "Asia/Kolkata",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: true,
+});
+
 export function ExperienceSection() {
-    const [years, setYears] = useState(4);
-    const [currentTime, setCurrentTime] = useState("");
-
-    useEffect(() => {
-        const start = new Date("2022-04-01");
-        const now = new Date();
-        const diff = now.getFullYear() - start.getFullYear();
-        const adjusted = now.getMonth() < start.getMonth() ? diff - 1 : diff;
-        setYears(Math.max(adjusted, 4));
-
-        // Format IST time
-        const updateTime = () => {
-            const options: Intl.DateTimeFormatOptions = {
-                timeZone: "Asia/Kolkata",
-                hour: "2-digit",
-                minute: "2-digit",
-                hour12: true,
-            };
-            setCurrentTime(new Intl.DateTimeFormat("en-US", options).format(new Date()));
-        };
-        updateTime();
-        const interval = setInterval(updateTime, 10000);
-        return () => clearInterval(interval);
-    }, []);
+    const minute = useSyncExternalStore(
+        subscribeClock,
+        () => Math.floor(Date.now() / 60_000),
+        () => 0,
+    );
+    const now = new Date(minute * 60_000);
+    const currentTime = minute ? clock.format(now) : "";
+    // The first role started in April 2022.
+    const years = Math.max(4, now.getFullYear() - 2022 - Number(now.getMonth() < 3));
 
     return (
         <SectionWrapper

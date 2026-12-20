@@ -8,7 +8,6 @@ export default function robots(): MetadataRoute.Robots {
                 allow: ["/"],
                 disallow: [
                     "/api/",
-                    "/_next/",
                     "/admin/",
                     "/private/",
                     "/*.json$",
@@ -17,12 +16,12 @@ export default function robots(): MetadataRoute.Robots {
             {
                 userAgent: "Googlebot",
                 allow: ["/"],
-                disallow: ["/api/", "/_next/"],
+                disallow: ["/api/"],
             },
             {
                 userAgent: "Bingbot",
                 allow: ["/"],
-                disallow: ["/api/", "/_next/"],
+                disallow: ["/api/"],
             },
             {
                 userAgent: "GPTBot",

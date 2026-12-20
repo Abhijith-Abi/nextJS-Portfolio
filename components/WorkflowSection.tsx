@@ -142,7 +142,7 @@ export function WorkflowSection() {
                                         width={56}
                                         height={56}
                                         className="h-full w-full object-cover object-center"
-                                        priority
+                                        loading="eager" fetchPriority="high"
                                     />
                                     <div className="absolute bottom-0 right-0 h-2.5 w-2.5 sm:h-3 sm:w-3 rounded-full border border-background bg-accent-emerald shadow-[0_0_8px_#10b981]" />
                                 </div>
@@ -293,8 +293,8 @@ export function WorkflowSection() {
                 <div className="mt-8 sm:mt-10 border-t border-line pt-4 sm:pt-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-3 sm:gap-4 font-mono text-[10px] sm:text-xs">
                     <div className="flex items-center gap-2 sm:gap-3 w-full md:w-auto min-w-0">
                         <Terminal className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-accent shrink-0" />
-                        <p className="text-ink/80 truncate">
-                            <span className="text-accent">$</span> abi-solutions pipeline --status=healthy --env=production
+                        <p className="text-ink/80 break-words">
+                            <span className="text-accent">$</span> abi-solutions pipeline --status=healthy
                         </p>
                     </div>
 

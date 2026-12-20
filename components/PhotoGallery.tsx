@@ -2,8 +2,9 @@
 
 import { useState } from "react";
 import Image from "next/image";
-import { motion, AnimatePresence } from "framer-motion";
-import { portfolioPhotos, PhotoItem } from "@/lib/photos";
+import { motion, useReducedMotion } from "framer-motion";
+import { useModalDialog } from "./useModalDialog";
+import { portfolioPhotos } from "@/lib/photos";
 import { Camera, MapPin, Calendar, X, ChevronLeft, ChevronRight, Maximize2, Sparkles } from "lucide-react";
 import { FadeIn } from "./motion/RevealText";
 
@@ -20,6 +21,9 @@ export function PhotoGallery() {
         : portfolioPhotos.filter((p) => p.category === activeCategory);
 
     const selectedPhoto = selectedPhotoIndex !== null ? filteredPhotos[selectedPhotoIndex] : null;
+
+    const dialogRef = useModalDialog(Boolean(selectedPhoto));
+    const reduced = useReducedMotion();
 
     const handlePrev = () => {
         if (selectedPhotoIndex === null) return;
@@ -57,6 +61,7 @@ export function PhotoGallery() {
                         <button
                             key={cat}
                             type="button"
+                            aria-pressed={activeCategory === cat}
                             onClick={() => {
                                 setActiveCategory(cat);
                                 setSelectedPhotoIndex(null);
@@ -80,7 +85,6 @@ export function PhotoGallery() {
                         <article
                             itemScope
                             itemType="https://schema.org/ImageObject"
-                            onClick={() => setSelectedPhotoIndex(idx)}
                             className="group relative cursor-pointer overflow-hidden rounded-3xl border border-line bg-surface transition-all duration-300 hover:border-accent/50 hover:shadow-card"
                         >
                             <meta itemProp="contentUrl" content={photo.src} />
@@ -109,6 +113,14 @@ export function PhotoGallery() {
                                         {photo.category}
                                     </span>
                                 </div>
+
+                                <button
+                                    type="button"
+                                    aria-label={`View ${photo.title}`}
+                                    aria-haspopup="dialog"
+                                    onClick={() => setSelectedPhotoIndex(idx)}
+                                    className="absolute inset-0 z-20 cursor-zoom-in rounded-3xl focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-accent"
+                                />
 
                                 {/* Zoom Icon */}
                                 <div className="absolute top-3.5 right-3.5 z-10 opacity-0 group-hover:opacity-100 transition-opacity">
@@ -143,21 +155,26 @@ export function PhotoGallery() {
                 ))}
             </div>
 
-            {/* Fullscreen Lightbox Modal (Minimal Frosted Glass) */}
-            <AnimatePresence>
+            <dialog
+                ref={dialogRef}
+                aria-label="Photo preview"
+                onCancel={() => setSelectedPhotoIndex(null)}
+                onKeyDown={(event) => {
+                    if (event.key === "ArrowLeft") handlePrev();
+                    if (event.key === "ArrowRight") handleNext();
+                }}
+                className="fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none bg-transparent p-0 text-white backdrop:bg-black/75 backdrop:backdrop-blur-xl"
+            >
                 {selectedPhoto && (
-                    <motion.div
-                        initial={{ opacity: 0 }}
-                        animate={{ opacity: 1 }}
-                        exit={{ opacity: 0 }}
-                        className="fixed inset-0 z-[150] flex items-center justify-center bg-black/75 p-4 backdrop-blur-2xl sm:p-6"
+                    <div
+                        className="relative flex h-full w-full items-center justify-center p-4 sm:p-6"
                         onClick={() => setSelectedPhotoIndex(null)}
                     >
                         {/* Close button */}
                         <button
                             type="button"
                             onClick={() => setSelectedPhotoIndex(null)}
-                            className="absolute top-4 sm:top-6 right-4 sm:right-6 z-30 flex h-9 w-9 sm:h-11 sm:w-11 items-center justify-center rounded-2xl border border-white/15 bg-[#0e121d]/90 text-ink shadow-lg backdrop-blur-xl transition hover:border-accent hover:bg-accent hover:text-white hover:scale-105"
+                            className="absolute top-4 sm:top-6 right-4 sm:right-6 z-30 flex h-9 w-9 sm:h-11 sm:w-11 items-center justify-center rounded-2xl border border-white/15 bg-[#0e121d]/90 text-white shadow-lg backdrop-blur-xl transition hover:border-accent hover:bg-accent hover:text-white hover:scale-105"
                             aria-label="Close image preview"
                         >
                             <X className="h-4 w-4 sm:h-5 sm:w-5" />
@@ -170,7 +187,7 @@ export function PhotoGallery() {
                                 e.stopPropagation();
                                 handlePrev();
                             }}
-                            className="absolute left-2 sm:left-6 md:left-8 top-1/2 -translate-y-1/2 z-30 flex h-9 w-9 sm:h-12 sm:w-12 items-center justify-center rounded-2xl border border-white/15 bg-[#0e121d]/90 text-ink shadow-lg backdrop-blur-xl transition hover:border-accent hover:bg-accent hover:text-white hover:scale-105"
+                            className="absolute left-2 sm:left-6 md:left-8 top-1/2 -translate-y-1/2 z-30 flex h-9 w-9 sm:h-12 sm:w-12 items-center justify-center rounded-2xl border border-white/15 bg-[#0e121d]/90 text-white shadow-lg backdrop-blur-xl transition hover:border-accent hover:bg-accent hover:text-white hover:scale-105"
                             aria-label="Previous photo"
                         >
                             <ChevronLeft className="h-4 w-4 sm:h-6 sm:w-6" />
@@ -182,7 +199,7 @@ export function PhotoGallery() {
                                 e.stopPropagation();
                                 handleNext();
                             }}
-                            className="absolute right-2 sm:right-6 md:right-8 top-1/2 -translate-y-1/2 z-30 flex h-9 w-9 sm:h-12 sm:w-12 items-center justify-center rounded-2xl border border-white/15 bg-[#0e121d]/90 text-ink shadow-lg backdrop-blur-xl transition hover:border-accent hover:bg-accent hover:text-white hover:scale-105"
+                            className="absolute right-2 sm:right-6 md:right-8 top-1/2 -translate-y-1/2 z-30 flex h-9 w-9 sm:h-12 sm:w-12 items-center justify-center rounded-2xl border border-white/15 bg-[#0e121d]/90 text-white shadow-lg backdrop-blur-xl transition hover:border-accent hover:bg-accent hover:text-white hover:scale-105"
                             aria-label="Next photo"
                         >
                             <ChevronRight className="h-4 w-4 sm:h-6 sm:w-6" />
@@ -190,26 +207,26 @@ export function PhotoGallery() {
 
                         {/* Modal Container */}
                         <motion.div
-                            initial={{ scale: 0.95, opacity: 0, y: 10 }}
+                            initial={reduced ? false : { scale: 0.98, opacity: 0, y: 10 }}
                             animate={{ scale: 1, opacity: 1, y: 0 }}
-                            exit={{ scale: 0.95, opacity: 0, y: 10 }}
                             transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
                             onClick={(e) => e.stopPropagation()}
-                            className="relative max-h-[85vh] sm:max-h-[88vh] max-w-4xl overflow-hidden rounded-[1.6rem] sm:rounded-[2rem] border border-white/15 bg-[#0a0d16]/90 shadow-[0_24px_80px_-12px_rgba(0,0,0,0.9),0_0_0_1px_rgba(47,107,255,0.2)] backdrop-blur-3xl mx-6 sm:mx-auto"
+                            className="relative max-h-[88dvh] w-full max-w-3xl overflow-y-auto rounded-[1.6rem] sm:rounded-[2rem] border border-white/15 bg-[#0a0d16]/90 shadow-[0_24px_80px_-12px_rgba(0,0,0,0.9),0_0_0_1px_rgba(47,107,255,0.2)] backdrop-blur-3xl mx-6 sm:mx-auto"
                         >
-                            <div className="relative h-[48vh] sm:h-[65vh] w-[88vw] sm:w-[80vw] max-w-3xl bg-black/40">
+                            <div className="relative h-[48dvh] sm:h-[65dvh] w-full bg-black/40">
                                 <Image
                                     src={selectedPhoto.src}
                                     alt={selectedPhoto.alt}
+                                    sizes="(max-width: 832px) 90vw, 768px"
                                     fill
                                     className="object-contain"
                                     quality={95}
-                                    priority
+                                    loading="eager" fetchPriority="high"
                                 />
                             </div>
 
                             {/* Caption Footer */}
-                            <div className="border-t border-white/[0.08] bg-black/60 p-3.5 sm:p-6 backdrop-blur-2xl max-h-[28vh] overflow-y-auto">
+                            <div aria-live="polite" className="border-t border-white/[0.08] bg-black/60 p-3.5 sm:p-6 backdrop-blur-2xl">
                                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3">
                                     <div>
                                         <span className="inline-flex items-center gap-1 rounded-full border border-accent/30 bg-accent/15 px-2.5 py-0.5 font-mono text-[9px] sm:text-[10px] uppercase tracking-[0.2em] text-accent font-semibold">
@@ -218,20 +235,20 @@ export function PhotoGallery() {
                                         <h3 className="mt-1 font-display text-base sm:text-lg font-bold text-white">
                                             {selectedPhoto.title}
                                         </h3>
-                                        <p className="mt-0.5 text-xs text-ink/75 sm:text-sm max-w-xl line-clamp-2 sm:line-clamp-none">
+                                        <p className="mt-0.5 text-xs text-white/75 sm:text-sm max-w-xl">
                                             {selectedPhoto.caption}
                                         </p>
                                     </div>
-                                    <div className="flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-2.5 py-1 font-mono text-[10px] sm:text-xs text-ink/70 self-start sm:self-auto shrink-0">
+                                    <div className="flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-2.5 py-1 font-mono text-[10px] sm:text-xs text-white/70 self-start sm:self-auto shrink-0">
                                         <MapPin className="h-3 w-3 sm:h-3.5 sm:w-3.5 text-accent" />
                                         <span>{selectedPhoto.location}</span>
                                     </div>
                                 </div>
                             </div>
                         </motion.div>
-                    </motion.div>
+                    </div>
                 )}
-            </AnimatePresence>
+            </dialog>
         </section>
     );
 }

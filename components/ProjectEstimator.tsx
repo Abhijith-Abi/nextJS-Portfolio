@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { motion } from "framer-motion";
 import {
@@ -322,13 +323,13 @@ export function ProjectEstimator() {
                                 <span>Send Specification via WhatsApp</span>
                             </a>
 
-                            <a
+                            <Link
                                 href="/contact"
                                 className="hero-btn-ghost flex w-full items-center justify-center gap-2 rounded-2xl px-4 py-2.5 sm:py-3 text-[11px] sm:text-xs font-semibold text-center"
                             >
                                 <span>Request Formal Written Proposal</span>
                                 <ArrowRight className="h-3.5 w-3.5 shrink-0" />
-                            </a>
+                            </Link>
                         </div>
                     </div>
                 </div>

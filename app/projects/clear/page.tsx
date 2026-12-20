@@ -176,7 +176,7 @@ export default function ClearProjectPage() {
                                     fill
                                     sizes="(max-width: 1024px) 100vw, 896px"
                                     className="object-cover object-top"
-                                    priority
+                                    loading="eager" fetchPriority="high"
                                 />
                             </div>
                         </div>

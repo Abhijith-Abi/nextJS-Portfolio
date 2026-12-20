@@ -11,9 +11,9 @@ export function scrollToId(id: string) {
     const el = document.getElementById(id);
     if (!el) return;
     if (window.__lenis) {
-        window.__lenis.scrollTo(el, { offset: 0, duration: 1.6 });
+        window.__lenis.scrollTo(el, { duration: 0.85 });
     } else {
-        el.scrollIntoView({ behavior: "smooth", block: "start" });
+        el.scrollIntoView({ behavior: "auto", block: "start" });
     }
-    history.replaceState(null, "", id === "home" ? "/" : `#${id}`);
+    history.replaceState(history.state, "", id === "home" ? "/" : `#${id}`);
 }

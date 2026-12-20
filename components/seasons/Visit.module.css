@@ -1,0 +1,118 @@
+.stage {
+    --stop: clamp(32px, 9vw, 146px);
+    --size: clamp(78px, 7.6vw, 112px);
+    position: absolute;
+    left: var(--stop);
+    bottom: 1%;
+    width: var(--size);
+    height: var(--size);
+    z-index: 21;
+    pointer-events: none;
+    color: rgb(var(--accent));
+}
+.actor, .gift {
+    position: absolute;
+    width: var(--size);
+    height: var(--size);
+    left: 0;
+    bottom: 0;
+    pointer-events: auto;
+    -webkit-touch-callout: none;
+    user-select: none;
+    filter: drop-shadow(0 5px 3px #11233c30);
+}
+.actor {
+    touch-action: none;
+    transition: none;
+    cursor: grab;
+    border-radius: 40%;
+}
+.actor > *, .gift > * { pointer-events: none; }
+.stage[data-waiting] .actor, .stage[data-waiting] .actor * { animation-play-state: paused !important; }
+.actor[data-pose="walk"] { animation: enter 4.3s linear both; }
+.actor[data-pose="give"] { animation: settle 1.85s linear; }
+.actor[data-pose="wave"] { animation: settle 1.25s linear; }
+.actor[data-pose="drag"] { cursor: grabbing; z-index: 2; }
+.release { position: absolute; pointer-events: none; animation: settle 1.2s linear; }
+.gift {
+    width: 46%;
+    height: 46%;
+    left: 69.5%;
+    bottom: -4.66667%;
+    padding: 8%;
+    animation: placed .42s ease-out;
+}
+.gift svg { width: 100%; height: 100%; }
+.offering {
+    background: rgb(var(--bg));
+    border-radius: 50%;
+    padding: 15%;
+    box-shadow: inset 0 -3px 6px #88612428;
+}
+.note {
+    position: absolute;
+    left: 114%;
+    bottom: 10%;
+    width: max-content;
+    max-width: min(40vw, 19rem);
+    overflow-wrap: anywhere;
+    background: rgb(var(--bg));
+    color: rgb(var(--ink));
+    font-size: clamp(12px, 1.15vw, 17px);
+    padding: .55rem .9rem;
+    line-height: 1.3;
+    font-weight: 650;
+    border-radius: 1rem 1rem 1rem .2rem;
+    box-shadow: 0 6px 30px #12213520;
+    animation: placed .45s ease-out;
+}
+@keyframes enter {
+    from { transform: translateX(calc(-100% - var(--stop))); }
+    to { transform: translateX(0); }
+}
+@keyframes settle { from { opacity: .999; } to { opacity: 1; } }
+@keyframes placed {
+    0% { transform: translateY(-3px) scale(.97); }
+    32% { transform: translateY(1px) scale(1.05,.9); }
+    100% { transform: none; }
+}
+@media (max-width: 767px) {
+    .stage { --stop: 7vw; --size: 78px; bottom: 4px; }
+    .actor[data-pose="walk"] { animation-duration: 3s; }
+}
+:global(html[data-pause-festival]) .stage * { animation: none !important; }
+@media (prefers-reduced-motion: reduce) {
+    .stage * { animation: none !important; }
+}
+
+.figure { transform-origin: 51px 115px; animation: breathe 2.5s ease-in-out alternate infinite; }
+.eyes { transform-origin: 65px 53px; animation: blink 4.9s infinite; }
+.head, .arm, .foot, .trunk, .ear, .wing { transform-box: fill-box; transform-origin: 50% 100%; }
+.arm, .foot, .trunk { transform-origin: 20% 5%; }
+.ear { transform-origin: right; animation: flap 2s ease-in-out infinite alternate; }
+.trunk { animation: sway 1.5s ease-in-out infinite alternate; }
+.wing { transform-origin: 90% 80%; animation: flap .42s ease-in-out infinite alternate; }
+.flight { animation: drift 1.6s ease-in-out infinite alternate; }
+.actor[data-pose="walk"] .figure { animation: step .38s ease-in-out infinite alternate; }
+.actor[data-pose="walk"] .foot { animation: stride .38s ease-in-out infinite alternate; }
+.actor[data-pose="walk"] .foot:nth-child(even) { animation-delay: -.38s; }
+.actor[data-pose="give"] .figure { animation: bow 1.85s ease-in-out both; }
+.actor[data-pose="give"] .item { animation: offer 1.85s ease-in-out both; }
+.actor[data-pose="wave"] .arm { animation: hi .32s ease-in-out alternate 4; }
+.actor[data-pose="wave"] .head { animation: sway .6s ease-in-out alternate 2; }
+.actor[data-pose="drag"] .figure { animation: swing .65s ease-in-out infinite alternate; transform-origin: 60px 0; }
+@keyframes breathe { to { transform: scaleY(.981); } }
+@keyframes blink { 0%, 49%, 53%, 100% { transform: scaleY(1); } 51% { transform: scaleY(.08); } }
+@keyframes flap { to { transform: rotate(-30deg); } }
+@keyframes drift { to { transform: translateY(-14px); } }
+@keyframes sway { to { transform: rotate(10deg); } }
+@keyframes step { to { transform: translateY(-4px) rotate(4deg); } }
+@keyframes stride { from { transform: rotate(28deg); } to { transform: rotate(-28deg); } }
+@keyframes bow { 54%, 65% { transform: translateY(4px) rotate(13deg) scaleY(.88); } }
+@keyframes offer {
+    0% { transform: none; }
+    64% { transform: translate(11px, 32px); opacity: 1; }
+    65%, 100% { transform: translate(11px, 32px); opacity: 0; }
+}
+@keyframes swing { from { transform: rotate(-10deg); } to { transform: rotate(10deg); } }
+@keyframes hi { from { transform: rotate(-12deg); } to { transform: rotate(-92deg); } }

@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { BlogPost, BlogSection } from "../lib/blog";
+import { formatSiteDate } from "../lib/site";
+import type { BlogPost, BlogSection } from "../lib/blog";
 import { SplitText } from "./fx/SplitText";
 import { Reveal } from "./fx/Reveal";
 import { MaskImage } from "./fx/MaskImage";
@@ -60,7 +61,7 @@ function GeneratedCover({ post }: { post: BlogPost }) {
                 {post.tags[0] ?? "Blog"}
             </p>
             <p className="font-mono text-[11px] uppercase tracking-[0.24em] text-accent2">
-                Abi Solutions · {new Date(post.date).getFullYear()}
+                Abi Solutions · {post.date.slice(0, 4)}
             </p>
         </div>
     );
@@ -81,11 +82,7 @@ export function BlogPostView({ post }: { post: BlogPost }) {
                     </Reveal>
                     <Reveal mode="intro" y={16} delay={0.1}>
                         <p className="mt-8 font-mono text-[11px] uppercase tracking-[0.2em] text-accent">
-                            {new Date(post.date).toLocaleDateString("en-US", {
-                                year: "numeric",
-                                month: "long",
-                                day: "numeric",
-                            })}{" "}
+                            {formatSiteDate(post.date)}{" "}
                             · {post.readTime}
                         </p>
                     </Reveal>

@@ -1,0 +1,133 @@
+// Run with npm test
+import assert from "node:assert/strict";
+import test from "node:test";
+import { festivalIds, festivalTitles, getFestival } from "../lib/festivals";
+
+const on = (day: string) => getFestival(new Date(`${day}T12:00:00+05:30`));
+
+test("switches at midnight in India, independent of the browser time zone", () => {
+    assert.equal(getFestival(new Date("2026-11-30T18:29:59.999Z")), null);
+    assert.equal(getFestival(new Date("2026-11-30T18:30:00Z")), "christmas");
+    assert.equal(on("2026-12-20"), "christmas");
+    assert.equal(getFestival(new Date("2026-12-30T18:29:59.999Z")), "christmas");
+    assert.equal(getFestival(new Date("2026-12-30T18:30:00Z")), "new-year");
+    assert.equal(on("2027-01-02"), "new-year");
+    assert.equal(on("2027-01-03"), null);
+});
+
+test("Onam spans the month boundary and follows Thiruvonam each year", () => {
+    assert.equal(on("2026-08-26"), "onam");
+    assert.equal(on("2027-08-26"), null);
+    assert.equal(on("2027-09-12"), "onam");
+    assert.equal(on("2028-08-22"), null);
+    assert.equal(on("2028-08-23"), "ganesh-chaturthi");
+    assert.equal(on("2028-08-24"), "onam");
+    assert.equal(on("2028-09-01"), "onam");
+    assert.equal(on("2028-09-03"), "onam");
+    assert.equal(on("2028-09-04"), null);
+});
+
+test("covers regional dates, moon sightings and two Eid al-Fitrs in 2033", () => {
+    assert.equal(on("2026-03-20"), "eid");
+    assert.equal(on("2026-05-28"), "bakrid");
+    assert.equal(on("2027-03-09"), "eid");
+    assert.equal(on("2027-03-11"), "eid");
+    assert.equal(on("2027-05-17"), "bakrid");
+    assert.equal(on("2027-10-28"), "diwali");
+    assert.equal(on("2027-10-29"), "diwali");
+    assert.equal(on("2028-02-27"), "eid");
+    assert.equal(on("2033-01-03"), "eid");
+    assert.equal(on("2033-11-24"), "ramadan");
+    assert.equal(on("2033-12-20"), "christmas");
+    assert.equal(on("2033-12-24"), "eid");
+    assert.equal(on("2033-12-25"), "christmas");
+});
+
+test("a holiday takes priority over adjacent celebration windows", () => {
+    assert.equal(on("2028-04-14"), "vishu");
+    assert.equal(on("2028-04-16"), "easter");
+    assert.equal(on("2029-08-15"), "independence-day");
+    assert.equal(on("2030-04-14"), "bakrid");
+    assert.equal(on("2030-04-15"), "vishu");
+    assert.equal(on("2032-03-27"), "holi");
+    assert.equal(on("2032-03-28"), "easter");
+    assert.equal(on("2032-11-01"), "kerala-piravi");
+});
+
+test("local celebrations take priority within longer seasons", () => {
+    assert.equal(on("2026-02-19"), "ramadan");
+    assert.equal(on("2026-03-03"), "attukal-pongala");
+    assert.equal(on("2026-03-04"), "holi");
+    assert.equal(on("2026-03-06"), "ramadan");
+    assert.equal(on("2026-04-26"), "thrissur-pooram");
+    assert.equal(on("2026-08-17"), "chingam");
+    assert.equal(on("2026-08-22"), "nehru-trophy");
+    assert.equal(on("2026-08-25"), "milad");
+    assert.equal(on("2026-08-26"), "onam");
+    assert.equal(on("2026-08-30"), "aranmula");
+    assert.equal(on("2026-11-24"), "karthika");
+    assert.equal(on("2026-12-24"), "christmas");
+    assert.equal(on("2026-12-27"), "mandala");
+    assert.equal(on("2026-12-28"), "christmas");
+});
+
+test("Kerala events follow the 2027 regional calendar", () => {
+    assert.equal(on("2027-01-14"), "makaravilakku");
+    assert.equal(on("2027-01-15"), "pongal");
+    assert.equal(on("2027-02-22"), "attukal-pongala");
+    assert.equal(on("2027-03-06"), "shivaratri");
+    assert.equal(on("2027-03-21"), "palm-sunday");
+    assert.equal(on("2027-03-26"), "good-friday");
+    assert.equal(on("2027-04-17"), "thrissur-pooram");
+    assert.equal(on("2027-05-07"), "st-george");
+    assert.equal(on("2027-05-16"), "pentecost");
+    assert.equal(on("2027-06-19"), "champakkulam");
+    assert.equal(on("2027-08-24"), "janmashtami");
+    assert.equal(on("2027-09-08"), "ettunombu");
+    assert.equal(on("2027-09-17"), "aranmula");
+    assert.equal(on("2027-09-30"), "navaratri");
+    assert.equal(on("2027-10-02"), "gandhi-jayanti");
+    assert.equal(on("2027-10-09"), "navaratri");
+    assert.equal(on("2027-10-10"), "vijayadashami");
+    assert.equal(on("2027-10-11"), null);
+});
+
+test("shared days switch at noon IST and regional events keep their own dates", () => {
+    assert.equal(getFestival(new Date("2026-12-24T06:29:59Z")), "thiruvathira");
+    assert.equal(getFestival(new Date("2026-12-24T06:30:00Z")), "christmas");
+    assert.equal(getFestival(new Date("2027-01-14T06:29:59Z")), "kodikuthu");
+    assert.equal(getFestival(new Date("2027-01-14T06:30:00Z")), "makaravilakku");
+    assert.equal(on("2027-01-22"), "thaipooyam");
+    assert.equal(on("2027-02-25"), "theyyam");
+    assert.equal(on("2027-04-08"), "attuvela");
+    assert.equal(on("2027-09-15"), "pulikali");
+    assert.equal(on("2027-11-16"), "kalpathi");
+});
+
+test("all themes have dates, and core celebrations remain reachable every year", () => {
+    const recurring = [
+        "new-year", "republic-day", "holi", "eid", "easter", "vishu", "bakrid",
+        "independence-day", "onam", "diwali", "kerala-piravi", "christmas", null,
+    ];
+    const available = new Set();
+    for (const id of festivalIds) assert.ok(festivalTitles[id]);
+    for (let year = 2025; year <= 2035; year++) {
+        const seen = new Set();
+        for (let day = Date.UTC(year, 0, 1); day < Date.UTC(year + 1, 0, 1); day += 86_400_000) {
+            for (const instant of [day, day + 12 * 3_600_000]) {
+                const id = getFestival(new Date(instant));
+                seen.add(id);
+                if (year === 2026 || year === 2027) available.add(id);
+            }
+        }
+        for (const id of recurring) assert.ok(seen.has(id), `${id} missing in ${year}`);
+    }
+    assert.deepEqual(available, new Set([...festivalIds, null]));
+});
+
+test("keeps recurring dates and avoids stale movable holidays outside the table", () => {
+    assert.equal(on("2040-01-26"), "republic-day");
+    assert.equal(on("2040-08-26"), null);
+    assert.equal(on("2040-12-22"), "christmas");
+    assert.equal(getFestival(new Date(NaN)), null);
+});

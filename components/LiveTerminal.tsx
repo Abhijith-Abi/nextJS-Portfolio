@@ -73,19 +73,15 @@ export function LiveTerminal() {
 
     // Simulate animated line-by-line terminal output
     useEffect(() => {
-        setVisibleLines(0);
+        let line = 0;
         const interval = setInterval(() => {
-            setVisibleLines((prev) => {
-                if (prev < currentPreset.outputLines.length) {
-                    return prev + 1;
-                }
-                clearInterval(interval);
-                return prev;
-            });
+            line += 1;
+            setVisibleLines(line);
+            if (line === currentPreset.outputLines.length) clearInterval(interval);
         }, 300);
 
         return () => clearInterval(interval);
-    }, [activePreset, currentPreset]);
+    }, [currentPreset]);
 
     const handleCopy = () => {
         navigator.clipboard.writeText(currentPreset.command);
@@ -140,7 +136,11 @@ export function LiveTerminal() {
                                 <button
                                     key={p.id}
                                     type="button"
-                                    onClick={() => setActivePreset(p.id)}
+                                    onClick={() => {
+                                        if (isSelected) return;
+                                        setVisibleLines(0);
+                                        setActivePreset(p.id);
+                                    }}
                                     className={`inline-flex items-center gap-1 sm:gap-1.5 rounded-xl px-2.5 sm:px-3 py-1 sm:py-1.5 font-mono text-[10.5px] sm:text-xs transition-all cursor-pointer shrink-0 ${
                                         isSelected
                                             ? "bg-accent text-white font-bold shadow-glow-sm"

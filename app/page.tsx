@@ -3,10 +3,8 @@ import { Navbar } from "../components/Navbar";
 import { Hero } from "../components/Hero";
 import { MarqueeBand } from "../components/home/MarqueeBand";
 import { ProfileSection } from "../components/home/ProfileSection";
-import { DriftShowcase } from "../components/home/DriftShowcase";
 import { SkillsSteps } from "../components/home/SkillsSteps";
 import { WorksSection } from "../components/home/WorksSection";
-import { SectionFx } from "../components/fx/SectionFx";
 import { ExperienceList } from "../components/home/ExperienceList";
 import { TestimonialsSection } from "../components/TestimonialsSection";
 import { ContactSection } from "../components/ContactSection";
@@ -129,13 +127,12 @@ export default function HomePage() {
                 <article aria-labelledby="hero-title">
                     <Hero />
                     <MarqueeBand />
-                    <SectionFx><ProfileSection /></SectionFx>
-                    <DriftShowcase />
-                    <SkillsSteps />
                     <WorksSection />
-                    <SectionFx><ExperienceList /></SectionFx>
-                    <SectionFx><TestimonialsSection /></SectionFx>
-                    <SectionFx><ContactSection /></SectionFx>
+                    <ProfileSection />
+                    <SkillsSteps />
+                    <ExperienceList />
+                    <TestimonialsSection />
+                    <ContactSection />
                     <FAQSection />
                 </article>
             </main>

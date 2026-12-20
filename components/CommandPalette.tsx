@@ -1,401 +1,187 @@
 "use client";
 
-import { useEffect, useState, useCallback, useRef } from "react";
+import { useEffect, useState, useRef } from "react";
 import { useRouter } from "next/navigation";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import {
-    Search,
-    Command,
-    X,
-    Home,
-    User,
-    CodeXml,
-    FolderGit2,
-    Briefcase,
-    Mail,
-    Send,
-    FileText,
-    Sparkles,
-    Calculator,
-    Terminal,
-    ArrowRight,
-    ExternalLink,
+    Search, X, Home, User, CodeXml, FolderGit2, Briefcase,
+    Mail, Send, FileText, BookOpen, HelpCircle, ArrowRight, Sparkles,
 } from "lucide-react";
+import { useModalDialog } from "./useModalDialog";
+import { scrollToId } from "./fx/scroll";
+import { CONTACT, whatsappUrl } from "../lib/site";
 
-type ActionItem = {
-    id: string;
-    title: string;
-    description: string;
-    category: "Navigation" | "Projects" | "Interactive" | "Connect";
-    icon: any;
-    action: () => void;
-    shortcut?: string;
-};
+const actions = [
+    { href: "/", title: "Home", description: "Portfolio overview", icon: Home },
+    { href: "#festivals", title: "Festival themes", description: "Preview Kerala festivals, pause effects or turn them off", icon: Sparkles },
+    { href: "/abhijith-pa", title: "Profile", description: "Abhijith P A, photos and milestones", icon: User },
+    { href: "/about", title: "About", description: "Engineering experience and background", icon: Briefcase },
+    { href: "/services", title: "Services", description: "Enterprise software, AI automation and cloud infrastructure", icon: CodeXml },
+    { href: "/projects", title: "Projects", description: "Drift for Mac, Clear for Mac, Start Visa, House of Vaz and more", icon: FolderGit2 },
+    { href: "/blog", title: "Blog", description: "Read engineering articles", icon: BookOpen },
+    { href: "/#faq", title: "FAQ", description: "Find answers or ask a question", icon: HelpCircle },
+    { href: "/resume", title: "Résumé", description: "View resume, skills and work history", icon: FileText },
+    { href: "/contact", title: "Contact", description: "Send a message or discuss a project", icon: Mail },
+    { href: CONTACT.whatsapp, title: "WhatsApp", description: `Chat with Abhijith at ${CONTACT.phoneDisplay}`, icon: Send },
+];
 
 export function CommandPalette() {
     const [open, setOpen] = useState(false);
     const [query, setQuery] = useState("");
     const [selectedIndex, setSelectedIndex] = useState(0);
     const router = useRouter();
+    const reduced = useReducedMotion();
+    const dialogRef = useModalDialog(open);
+    const inputRef = useRef<HTMLInputElement>(null);
+    const listRef = useRef<HTMLDivElement>(null);
 
-    const toggleOpen = useCallback(() => {
-        setOpen((prev) => !prev);
-        setQuery("");
-        setSelectedIndex(0);
-    }, []);
-
-    // Listen for ⌘K or Ctrl+K
     useEffect(() => {
-        const handleKeyDown = (e: KeyboardEvent) => {
-            if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
-                e.preventDefault();
-                toggleOpen();
-            }
-            if (e.key === "Escape" && open) {
-                setOpen(false);
+        const show = () => {
+            setQuery("");
+            setSelectedIndex(0);
+            setOpen(true);
+        };
+        const handleKeyDown = (event: KeyboardEvent) => {
+            if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+                event.preventDefault();
+                if (event.repeat) return;
+                if (dialogRef.current?.open) setOpen(false);
+                else if (!document.querySelector("dialog[open]")) show();
             }
         };
-
+        window.addEventListener("open-command-menu", show);
         window.addEventListener("keydown", handleKeyDown);
-        return () => window.removeEventListener("keydown", handleKeyDown);
-    }, [open, toggleOpen]);
+        return () => {
+            window.removeEventListener("open-command-menu", show);
+            window.removeEventListener("keydown", handleKeyDown);
+        };
+    }, [dialogRef]);
 
-    const actions: ActionItem[] = [
-        {
-            id: "nav-home",
-            title: "Home",
-            description: "Return to the main overview",
-            category: "Navigation",
-            icon: Home,
-            action: () => {
-                router.push("/");
-                setOpen(false);
-            },
-            shortcut: "H",
-        },
-        {
-            id: "nav-profile",
-            title: "Executive Profile (Abhijith P A)",
-            description: "View verified career, media gallery & milestones",
-            category: "Navigation",
-            icon: User,
-            action: () => {
-                router.push("/abhijith-pa");
-                setOpen(false);
-            },
-            shortcut: "P",
-        },
-        {
-            id: "nav-about",
-            title: "About & Engineering Path",
-            description: "Learn about technical philosophies & experience",
-            category: "Navigation",
-            icon: Briefcase,
-            action: () => {
-                router.push("/about");
-                setOpen(false);
-            },
-        },
-        {
-            id: "nav-services",
-            title: "Services & Capabilities (Abi Solutions)",
-            description: "Enterprise software, AI automation & cloud builds",
-            category: "Navigation",
-            icon: CodeXml,
-            action: () => {
-                router.push("/services");
-                setOpen(false);
-            },
-            shortcut: "S",
-        },
-        {
-            id: "nav-projects",
-            title: "Projects & Case Studies",
-            description: "Drift for Mac, Clear for Mac, Start Visa, House of Vaz, Golden Acres & more",
-            category: "Navigation",
-            icon: FolderGit2,
-            action: () => {
-                router.push("/projects");
-                setOpen(false);
-            },
-            shortcut: "W",
-        },
-        {
-            id: "nav-estimator",
-            title: "Project Scope & Cost Estimator",
-            description: "Calculate custom software delivery time & quote",
-            category: "Interactive",
-            icon: Calculator,
-            action: () => {
-                router.push("/#estimator");
-                setOpen(false);
-            },
-            shortcut: "E",
-        },
-        {
-            id: "nav-terminal",
-            title: "Live Cloud & AI Terminal Simulator",
-            description: "Simulate architecture deployments & logs",
-            category: "Interactive",
-            icon: Terminal,
-            action: () => {
-                router.push("/#terminal");
-                setOpen(false);
-            },
-            shortcut: "T",
-        },
-        {
-            id: "nav-resume",
-            title: "View / Download Resume",
-            description: "Executive technical CV with verified stack",
-            category: "Navigation",
-            icon: FileText,
-            action: () => {
-                router.push("/resume");
-                setOpen(false);
-            },
-            shortcut: "R",
-        },
-        {
-            id: "nav-contact",
-            title: "Contact & Inquiries",
-            description: "Send a direct message or proposal request",
-            category: "Connect",
-            icon: Mail,
-            action: () => {
-                router.push("/contact");
-                setOpen(false);
-            },
-            shortcut: "C",
-        },
-        {
-            id: "action-whatsapp",
-            title: "Instant WhatsApp Chat",
-            description: "Chat with Abhijith P A directly on WhatsApp (+91 99613 16468)",
-            category: "Connect",
-            icon: Send,
-            action: () => {
-                window.open("https://wa.me/919961316468?text=Hi%20Abhijith,%20I'd%20like%20to%20discuss%20a%20project", "_blank");
-                setOpen(false);
-            },
-        },
-    ];
-
-    const filtered = actions.filter(
-        (a) =>
-            a.title.toLowerCase().includes(query.toLowerCase()) ||
-            a.description.toLowerCase().includes(query.toLowerCase()) ||
-            a.category.toLowerCase().includes(query.toLowerCase())
+    const needle = query.trim().toLowerCase();
+    const filtered = actions.filter(({ title, description }) =>
+        `${title} ${description}`.toLowerCase().includes(needle),
     );
-
-    const handleSelect = (idx: number) => {
-        if (filtered[idx]) {
-            filtered[idx].action();
+    const handleSelect = (index: number) => {
+        const action = filtered[index];
+        if (!action) return;
+        setOpen(false);
+        if (action.href === "#festivals") {
+            requestAnimationFrame(() => window.dispatchEvent(new Event("festival-settings")));
+        } else if (action.href === CONTACT.whatsapp) {
+            window.open(whatsappUrl("Hi Abhijith, I'd like to discuss a project."), "_blank", "noopener,noreferrer");
+        } else if (window.location.pathname === "/" && (action.href === "/" || action.href === "/#faq")) {
+            // Resume Lenis before scrolling to the selected section.
+            requestAnimationFrame(() => scrollToId(action.href === "/" ? "home" : "faq"));
+        } else {
+            router.push(action.href);
         }
     };
 
-    const listRef = useRef<HTMLDivElement>(null);
-
-    // Pause Lenis smooth-scroll while modal is open so the list scrolls natively
-    useEffect(() => {
-        if (open) {
-            window.__lenis?.stop();
-            document.documentElement.style.overflow = "hidden";
-        } else {
-            document.documentElement.style.overflow = "";
-            window.__lenis?.start();
+    // A keyboard change should scroll the selection. Hover must not move the list.
+    const handleNav = (event: React.KeyboardEvent<HTMLInputElement>) => {
+        if (event.nativeEvent.isComposing || !filtered.length) return;
+        if (event.key === "Enter") {
+            event.preventDefault();
+            handleSelect(selectedIndex);
+        } else if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+            event.preventDefault();
+            const offset = event.key === "ArrowDown" ? 1 : -1;
+            const next = (selectedIndex + offset + filtered.length) % filtered.length;
+            setSelectedIndex(next);
+            listRef.current?.children[next]?.scrollIntoView({ block: "nearest" });
         }
-        return () => {
-            document.documentElement.style.overflow = "";
-            window.__lenis?.start();
-        };
-    }, [open]);
-
-    // Keep keyboard-selected item scrolled into view
-    useEffect(() => {
-        if (!open || !listRef.current) return;
-        const activeEl = listRef.current.children[selectedIndex] as HTMLElement | undefined;
-        activeEl?.scrollIntoView({ block: "nearest" });
-    }, [open, selectedIndex]);
-
-    // Keyboard navigation within modal
-    useEffect(() => {
-        const handleNav = (e: KeyboardEvent) => {
-            if (!open) return;
-            if (e.key === "ArrowDown") {
-                e.preventDefault();
-                setSelectedIndex((prev) => (prev + 1) % (filtered.length || 1));
-            } else if (e.key === "ArrowUp") {
-                e.preventDefault();
-                setSelectedIndex((prev) => (prev - 1 + filtered.length) % (filtered.length || 1));
-            } else if (e.key === "Enter" && filtered.length > 0) {
-                e.preventDefault();
-                handleSelect(selectedIndex);
-            }
-        };
-
-        window.addEventListener("keydown", handleNav);
-        return () => window.removeEventListener("keydown", handleNav);
-    }, [open, selectedIndex, filtered]);
+    };
 
     return (
-        <>
-            {/* Global Floating Trigger Button (Bottom Right) */}
-            <div className="fixed bottom-4 sm:bottom-6 right-4 sm:right-6 z-40">
-                    <button
-                        type="button"
-                        onClick={toggleOpen}
-                        className="group flex items-center gap-2 sm:gap-2.5 rounded-full border border-line bg-surface/90 px-3.5 sm:px-4 py-2 sm:py-2.5 text-xs font-mono text-ink shadow-soft backdrop-blur-2xl transition-all duration-300 hover:border-line2 hover:bg-surface2 hover:scale-105"
-                        aria-label="Open Command Menu (⌘K)"
-                    >
-                        <span className="flex h-5 w-5 items-center justify-center rounded-lg bg-surface2 text-ink font-bold text-[11px]">
-                            ⌘
-                        </span>
-                        <span className="hidden sm:inline text-ink/90 group-hover:text-ink font-medium">Command Menu</span>
-                        <span className="rounded-md border border-line bg-surface2 px-1.5 py-0.5 text-[10px] text-ink-muted font-mono">K</span>
-                    </button>
-            </div>
-
-            {/* Ultra-Minimal Frosted Glass Modal & Command Palette */}
-            <AnimatePresence>
-                {open && (
-                    <motion.div
-                        initial={{ opacity: 0 }}
-                        animate={{ opacity: 1 }}
-                        exit={{ opacity: 0 }}
-                        onClick={() => setOpen(false)}
-                        className="fixed inset-0 z-[200] flex items-start justify-center bg-black/65 p-3 sm:p-6 pt-[6vh] sm:pt-[12vh] backdrop-blur-sm"
-                    >
-                        <motion.div
-                            initial={{ scale: 0.95, opacity: 0, y: -16 }}
-                            animate={{ scale: 1, opacity: 1, y: 0 }}
-                            exit={{ scale: 0.95, opacity: 0, y: -16 }}
-                            transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-                            onClick={(e) => e.stopPropagation()}
-                            className="relative w-full max-w-2xl overflow-hidden rounded-2xl border border-line2 bg-surface/95 backdrop-blur-2xl shadow-[0_30px_80px_-20px_rgba(0,0,0,0.65)]"
-                        >
-                
-                            {/* Search Header */}
-                            <div className="relative flex items-center border-b border-line px-4 sm:px-5 py-3 sm:py-4">
-                                <Search className="h-4 w-4 sm:h-5 sm:w-5 text-accent shrink-0" />
-                                <input
-                                    type="text"
-                                    value={query}
-                                    onChange={(e) => {
-                                        setQuery(e.target.value);
-                                        setSelectedIndex(0);
-                                    }}
-                                    placeholder="Type a command or search..."
-                                    className="w-full bg-transparent px-3 py-1 font-mono text-xs sm:text-sm text-ink placeholder:text-ink/45 outline-none"
-                                    autoFocus
-                                />
-                                {query && (
-                                    <button
-                                        type="button"
-                                        onClick={() => setQuery("")}
-                                        className="text-xs font-mono text-ink-muted hover:text-ink mr-2"
-                                    >
-                                        Clear
-                                    </button>
-                                )}
-                                <button
-                                    type="button"
-                                    onClick={() => setOpen(false)}
-                                    className="border border-line p-1.5 text-ink/70 transition hover:bg-ink hover:text-background"
-                                    aria-label="Close command palette"
-                                >
-                                    <X className="h-4 w-4" />
-                                </button>
-                            </div>
-
-                            {/* Command Results List */}
-                            <div
-                                ref={listRef}
-                                data-lenis-prevent
-                                onWheel={(e) => e.stopPropagation()}
-                                className="max-h-[55vh] sm:max-h-[58vh] overflow-y-auto overscroll-contain p-2 sm:p-3 space-y-1"
+        <dialog
+            ref={dialogRef}
+            aria-label="Command menu"
+            onCancel={() => setOpen(false)}
+            onClick={(event) => {
+                if (event.target === event.currentTarget) setOpen(false);
+            }}
+            className="fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none bg-transparent p-3 pt-[6vh] text-ink backdrop:bg-black/60 backdrop:backdrop-blur-sm sm:px-6 sm:pt-[12vh]"
+        >
+            {open && (
+                <motion.div
+                    initial={reduced ? false : { opacity: 0, scale: 0.98, y: -10 }}
+                    animate={{ opacity: 1, scale: 1, y: 0 }}
+                    transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+                    className="mx-auto w-full max-w-2xl overflow-hidden rounded-2xl border border-line2 bg-surface shadow-2xl"
+                >
+                    <div className="flex items-center border-b border-line px-4 py-3 sm:px-5 sm:py-4">
+                        <Search className="h-5 w-5 shrink-0 text-accent" />
+                        <input
+                            ref={inputRef}
+                            type="text"
+                            role="combobox"
+                            aria-label="Search commands"
+                            aria-expanded="true"
+                            aria-autocomplete="list"
+                            aria-controls="command-results"
+                            aria-activedescendant={filtered.length ? `command-${selectedIndex}` : undefined}
+                            value={query}
+                            onChange={(event) => {
+                                setQuery(event.target.value);
+                                setSelectedIndex(0);
+                            }}
+                            onKeyDown={handleNav}
+                            placeholder="Search commands…"
+                            className="min-w-0 flex-1 bg-transparent px-3 py-1 text-base placeholder:text-ink-muted sm:text-sm"
+                        />
+                        {query && (
+                            <button
+                                type="button"
+                                onClick={() => {
+                                    setQuery("");
+                                    setSelectedIndex(0);
+                                    inputRef.current?.focus();
+                                }}
+                                className="mr-2 p-1.5 text-xs text-ink-muted hover:text-ink"
                             >
-                                {filtered.length === 0 ? (
-                                    <div className="py-12 text-center">
-                                        <p className="font-mono text-xs text-ink-muted">
-                                            No matching commands for "{query}"
-                                        </p>
+                                Clear
+                            </button>
+                        )}
+                        <button type="button" onClick={() => setOpen(false)} className="rounded-md border border-line p-2 hover:bg-surface2" aria-label="Close command menu">
+                            <X className="h-4 w-4" />
+                        </button>
+                    </div>
+                    <div
+                        ref={listRef}
+                        id="command-results"
+                        role="listbox"
+                        aria-label="Commands"
+                        data-lenis-prevent
+                        className="max-h-[55dvh] space-y-1 overflow-y-auto overscroll-contain p-2 sm:max-h-[58dvh] sm:p-3"
+                    >
+                        {filtered.map(({ href, title, icon: Icon, description }, index) => {
+                            const selected = selectedIndex === index;
+                            return (
+                                <div
+                                    key={href}
+                                    id={`command-${index}`}
+                                    role="option"
+                                    aria-selected={selected}
+                                    onClick={() => handleSelect(index)}
+                                    onMouseMove={() => setSelectedIndex(index)}
+                                    className={`flex cursor-pointer items-center gap-3 rounded-xl border px-3 py-2.5 sm:p-3 ${selected ? "border-accent/50 bg-accent/10" : "border-transparent"}`}
+                                >
+                                    <Icon className="h-5 w-5 shrink-0 text-accent" />
+                                    <div className="min-w-0 flex-1">
+                                        <p className="text-sm font-bold">{title}</p>
+                                        <p className="truncate text-xs text-ink-muted">{description}</p>
                                     </div>
-                                ) : (
-                                    filtered.map((item, idx) => {
-                                        const Icon = item.icon;
-                                        const isSelected = selectedIndex === idx;
-                                        return (
-                                            <button
-                                                key={item.id}
-                                                type="button"
-                                                onClick={() => handleSelect(idx)}
-                                                onMouseEnter={() => setSelectedIndex(idx)}
-                                                className={`group flex w-full items-center justify-between rounded-xl sm:rounded-2xl px-3 sm:px-4 py-2.5 sm:py-3 text-left transition-all duration-200 cursor-pointer ${
-                                                    isSelected
-                                                        ? "bg-accent/10 border border-accent/50"
-                                                        : "border border-transparent hover:bg-ink/5"
-                                                }`}
-                                            >
-                                                <div className="flex items-center gap-2.5 sm:gap-3.5 min-w-0 pr-2">
-                                                    <div
-                                                        className={`flex h-8 w-8 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-xl transition-all duration-200 ${
-                                                            isSelected
-                                                                ? "bg-accent text-white"
-                                                                : "border border-line bg-surface2 text-ink/75 group-hover:text-accent group-hover:border-accent/40"
-                                                        }`}
-                                                    >
-                                                        <Icon className="h-4 w-4" />
-                                                    </div>
-                                                    <div className="min-w-0">
-                                                        <p className="font-display text-xs sm:text-sm font-bold truncate text-ink">
-                                                            {item.title}
-                                                        </p>
-                                                        <p className="font-mono text-[10px] sm:text-[11px] text-ink-muted truncate">
-                                                            {item.description}
-                                                        </p>
-                                                    </div>
-                                                </div>
-
-                                                <div className="flex items-center gap-1.5 sm:gap-2 shrink-0 ml-2">
-                                                    <span className="font-mono text-[8px] sm:text-[9px] uppercase tracking-wider text-ink-muted bg-surface2 border border-line px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-full hidden xs:inline">
-                                                        {item.category}
-                                                    </span>
-                                                    {item.shortcut && (
-                                                        <kbd className="hidden sm:inline rounded border border-line bg-surface2 px-2 py-0.5 font-mono text-[10px] text-ink-muted">
-                                                            {item.shortcut}
-                                                        </kbd>
-                                                    )}
-                                                    <ArrowRight
-                                                        className={`h-3.5 w-3.5 sm:h-4 sm:w-4 transition-all duration-200 ${
-                                                            isSelected
-                                                                ? "translate-x-0.5 text-accent opacity-100"
-                                                                : "opacity-0"
-                                                        }`}
-                                                    />
-                                                </div>
-                                            </button>
-                                        );
-                                    })
-                                )}
-                            </div>
-
-                            {/* Minimal Footer Navigation Hints */}
-                            <div className="flex items-center justify-between border-t border-line bg-surface2 px-4 sm:px-5 py-2.5 sm:py-3 font-mono text-[10px] sm:text-[11px] text-ink-muted">
-                                <div className="flex items-center gap-2 sm:gap-3.5">
-                                    <span><kbd className="rounded border border-line bg-surface px-1 py-0.5 text-[9px] sm:text-[10px] text-ink">↑↓</kbd> Nav</span>
-                                    <span><kbd className="rounded border border-line bg-surface px-1 py-0.5 text-[9px] sm:text-[10px] text-ink">↵</kbd> Select</span>
-                                    <span><kbd className="rounded border border-line bg-surface px-1 py-0.5 text-[9px] sm:text-[10px] text-ink">esc</kbd> Close</span>
+                                    {selected && <ArrowRight className="h-4 w-4 shrink-0 text-accent" />}
                                 </div>
-                                <div className="flex items-center gap-2">
-                                    <span className="h-1.5 w-1.5 sm:h-2 sm:w-2 rounded-full bg-accent-emerald shadow-[0_0_6px_#10b981]" />
-                                    <span className="text-accent font-semibold">Abi OS</span>
-                                </div>
-                            </div>
-                        </motion.div>
-                    </motion.div>
-                )}
-            </AnimatePresence>
-        </>
+                            );
+                        })}
+                    </div>
+                    {!filtered.length && <p role="status" className="px-3 pb-10 pt-6 text-center text-sm text-ink-muted">No matching commands</p>}
+                    <div className="flex gap-4 border-t border-line bg-surface2 px-5 py-3 font-mono text-xs text-ink-muted">
+                        <span>↑↓ Navigate</span><span>↵ Select</span><span>Esc Close</span>
+                    </div>
+                </motion.div>
+            )}
+        </dialog>
     );
 }

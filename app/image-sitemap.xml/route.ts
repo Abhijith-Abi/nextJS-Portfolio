@@ -1,4 +1,5 @@
 import { scenes } from "../../components/seasons/themes";
+import { blogPosts } from "../../lib/blog";
 import { portfolioPhotos } from "../../lib/photos";
 import { projects } from "../../lib/projects-data";
 import { SITE_URL } from "../../lib/site";
@@ -20,6 +21,11 @@ const images: Record<string, string[]> = {
     "/projects/drift": ["/projects/drift.webp"],
     "/services": ["/avatar.jpg"],
 };
+for (const post of blogPosts) {
+    if (!post.coverImage?.startsWith("/")) continue;
+    images[`/blog/${post.slug}`] = [post.coverImage];
+    if (post === blogPosts[0]) images["/blog"] = [post.coverImage];
+}
 
 function xmlUrl(path: string) {
     return (SITE_URL + path).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");

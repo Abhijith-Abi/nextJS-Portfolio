@@ -1,3 +1,5 @@
+import { articles } from "./articles";
+
 export type BlogPost = {
     slug: string;
     title: string;
@@ -6,7 +8,9 @@ export type BlogPost = {
     readTime: string;
     tags: string[];
     keywords: string[];
+    sources?: { title: string; url: string }[];
     coverImage?: string;
+    coverAlt?: string;
     imagePrompt?: string;
     content: BlogSection[];
 };
@@ -22,6 +26,7 @@ export type BlogSection = {
 };
 
 export const blogPosts: BlogPost[] = [
+    ...articles,
     {
         slug: "how-i-built-a-modern-enterprise-erp-with-nextjs",
         title: "How I Built a Modern Enterprise ERP with Next.js & TypeScript",
@@ -940,6 +945,11 @@ export const blogPosts: BlogPost[] = [
 
 // The generator appends posts. Sort ISO dates so the lead story and feed stay current.
 blogPosts.sort((a, b) => b.date.localeCompare(a.date));
+
+/** Interpret date-only posts consistently across RSS, Open Graph and JSON-LD. */
+export function publishedAt(date: string): string {
+    return date.includes("T") ? date : date + "T00:00:00+05:30";
+}
 
 export function getBlogPost(slug: string): BlogPost | undefined {
     return blogPosts.find((post) => post.slug === slug);

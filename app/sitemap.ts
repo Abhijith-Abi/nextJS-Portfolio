@@ -10,7 +10,6 @@ const pages = [
     "/about",
     "/abhijith-pa",
     "/algobiz",
-    "/blog",
     "/contact",
     "/projects",
     "/projects/clear",
@@ -28,6 +27,7 @@ const pages = [
 export default function sitemap(): MetadataRoute.Sitemap {
     return [
         { url: SITE_URL, lastModified: SITE_UPDATED },
+        { url: `${SITE_URL}/blog`, lastModified: blogPosts[0]?.date },
         ...pages.map((path) => ({ url: SITE_URL + path })),
         { url: `${SITE_URL}/privacy`, lastModified: "2026-10-28" },
         { url: `${SITE_URL}/terms`, lastModified: "2026-10-28" },

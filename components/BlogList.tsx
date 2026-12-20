@@ -22,7 +22,7 @@ function Featured({ post }: { post: BlogSummary }) {
                 {post.coverImage ? (
                     <Image
                         src={post.coverImage}
-                        alt={post.title}
+                        alt={post.coverAlt ?? post.title}
                         fill
                         sizes="(max-width: 1024px) 100vw, 58vw"
                         className="object-cover transition-transform duration-[1200ms] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-105"

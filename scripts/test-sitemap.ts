@@ -3,8 +3,11 @@ import { readdirSync, statSync } from "node:fs";
 import { join, sep } from "node:path";
 import test from "node:test";
 import { GET } from "../app/image-sitemap.xml/route";
+import { GET as rssFeed } from "../app/feed.xml/route";
+import { postSchema } from "../app/blog/postSeo";
 import sitemap from "../app/sitemap";
-import { blogPosts } from "../lib/blog";
+import { articles } from "../lib/articles";
+import { blogPosts, getBlogPost } from "../lib/blog";
 import { locationsData } from "../lib/locations";
 import { serviceAliases } from "../lib/services-seo";
 import { SITE_UPDATED, SITE_URL } from "../lib/site";
@@ -31,6 +34,28 @@ test("sitemap covers each public page once and excludes aliases, demos and the i
     assert.equal(entries.find(({ url }) => url === SITE_URL + "/about")?.lastModified, undefined);
 });
 
+test("published guides have stable URLs, citations and matching feed and sitemap entries", async () => {
+    const feed = await (await rssFeed()).text();
+    const entries = new Map(sitemap().map(({ url, lastModified }) => [url, lastModified]));
+    const items = [...feed.matchAll(/<item>([\s\S]*?)<\/item>/g)].map(match => match[1]);
+    assert.equal(items.length, blogPosts.length);
+    assert.equal(entries.get(SITE_URL + "/blog"), blogPosts[0].date);
+    for (const [i, post] of blogPosts.entries()) {
+        assert.match(post.slug, /^[a-z0-9]+(?:-[a-z0-9]+)*$/);
+        assert.ok(i === 0 || blogPosts[i - 1].date >= post.date);
+        const schema = postSchema(post);
+        assert.equal(entries.get(schema.url), post.date);
+        assert.ok(items[i].includes(`<link>${schema.url}</link>`), post.slug);
+        assert.ok(items[i].includes(`<pubDate>${new Date(schema.datePublished).toUTCString()}</pubDate>`));
+    }
+    for (const article of articles) {
+        assert.equal(getBlogPost(article.slug), article);
+        const sources = article.sources ?? [];
+        assert.ok(sources.length && sources.every(s => s.title && new URL(s.url).protocol === "https:"));
+        assert.deepEqual(postSchema(article).citation?.map(s => s.url), sources.map(s => s.url));
+    }
+});
+
 test("image sitemap associates existing public files with canonical pages", async () => {
     const pages = new Set(sitemap().map(({ url }) => url));
     const response = GET();
@@ -55,5 +80,8 @@ test("image sitemap associates existing public files with canonical pages", asyn
     assert.ok(images.get(SITE_URL)?.includes(SITE_URL + "/seasons/onam.webp"));
     assert.ok(images.get(SITE_URL + "/projects")?.includes(SITE_URL + "/projects/drift.webp"));
     assert.ok(images.get(SITE_URL + "/abhijith-pa")?.includes(SITE_URL + "/photos/abhijith-pa-workspace.jpg"));
+    for (const { slug, coverImage } of articles) {
+        if (coverImage) assert.ok(images.get(SITE_URL + "/blog/" + slug)?.includes(SITE_URL + coverImage));
+    }
     assert.deepEqual(images.get(SITE_URL + "/about"), [SITE_URL + "/photos/abhijith-pa-hero-hoodie.webp"]);
 });

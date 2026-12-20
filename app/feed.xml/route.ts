@@ -1,17 +1,15 @@
 import { SITE_URL } from "../../lib/site";
-import { blogPosts } from "../../lib/blog";
+import { blogPosts, publishedAt } from "../../lib/blog";
 
 export async function GET() {
-    const posts = [...blogPosts].sort((a, b) => b.date.localeCompare(a.date));
-
-    const itemsXml = posts
+    const itemsXml = blogPosts
         .map(
             (post) => `
     <item>
       <title><![CDATA[${post.title}]]></title>
       <link>${SITE_URL}/blog/${post.slug}</link>
       <guid isPermaLink="true">${SITE_URL}/blog/${post.slug}</guid>
-      <pubDate>${new Date(post.date).toUTCString()}</pubDate>
+      <pubDate>${new Date(publishedAt(post.date)).toUTCString()}</pubDate>
       <description><![CDATA[${post.description}]]></description>
     </item>`,
         )
@@ -22,9 +20,9 @@ export async function GET() {
   <channel>
     <title>Abhijith P A — Engineering notes</title>
     <link>${SITE_URL}/blog</link>
-    <description>Insights on Next.js, React, Python, Django, AI, and Software Engineering in Kerala.</description>
+    <description>Practical guides on React, Next.js, Django, shadcn/ui, web security and AI by Abhijith P A.</description>
     <language>en-IN</language>
-    ${posts.length ? `<lastBuildDate>${new Date(posts[0].date).toUTCString()}</lastBuildDate>` : ""}
+    ${blogPosts.length ? `<lastBuildDate>${new Date(publishedAt(blogPosts[0].date)).toUTCString()}</lastBuildDate>` : ""}
     <atom:link href="${SITE_URL}/feed.xml" rel="self" type="application/rss+xml"/>
     ${itemsXml}
   </channel>

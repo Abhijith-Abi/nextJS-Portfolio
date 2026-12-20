@@ -20,7 +20,7 @@ Contact: abi@abisolutions.in · +91 99613 16468 · WhatsApp https://wa.me/919961
 
 ## Writing
 
-- [Blog](https://abisolutions.in/blog): Engineering articles on React, Next.js, Django, AI agents, ERP and SaaS
+- [Blog](https://abisolutions.in/blog): Engineering guides on React, Next.js, Django, shadcn/ui, web security, AI, ERP and SaaS
 - [RSS feed](https://abisolutions.in/feed.xml)
 
 ## Optional

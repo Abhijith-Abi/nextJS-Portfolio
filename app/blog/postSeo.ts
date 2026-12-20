@@ -1,4 +1,4 @@
-import type { BlogSummary } from "@/lib/blog";
+import { publishedAt, type BlogSummary } from "@/lib/blog";
 import { SCHEMA_IDS, SITE_URL } from "@/lib/site";
 
 export const blogUrl = SITE_URL + "/blog";
@@ -15,9 +15,10 @@ export function postSchema(post: BlogSummary) {
         url,
         mainEntityOfPage: url,
         isPartOf: { "@id": blogId },
-        inLanguage: "en",
-        // A date without a timestamp refers to the publication day in Kerala.
-        datePublished: post.date.includes("T") ? post.date : post.date + "T00:00:00+05:30",
+        inLanguage: "en-IN",
+        datePublished: publishedAt(post.date),
+        articleSection: post.tags[0],
+        citation: post.sources?.map(({ title, url }) => ({ "@type": "WebPage", name: title, url })),
         image: url + "/opengraph-image",
         author: { "@id": SCHEMA_IDS.person },
         publisher: { "@id": SCHEMA_IDS.organization },

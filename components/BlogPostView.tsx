@@ -41,7 +41,8 @@ function RenderSection({ section }: { section: BlogSection }) {
             );
         case "code":
             return (
-                <pre data-dark className="mb-6 overflow-x-auto rounded-2xl border border-white/15 bg-[#13151d] p-5 font-mono text-[13px] leading-relaxed text-white/90" data-lenis-prevent>
+                <pre data-dark tabIndex={0} aria-label={`${section.language || "Code"} example`}
+                    className="mb-6 max-w-full overflow-x-auto rounded-2xl border border-white/15 bg-[#13151d] p-5 font-mono text-[13px] leading-relaxed text-white/90" data-lenis-prevent>
                     <code>{section.content}</code>
                 </pre>
             );
@@ -82,7 +83,7 @@ export function BlogPostView({ post }: { post: BlogPost }) {
                     </Reveal>
                     <Reveal mode="intro" y={16} delay={0.1}>
                         <p className="mt-8 font-mono text-[11px] uppercase tracking-[0.2em] text-accent">
-                            {formatSiteDate(post.date)}{" "}
+                            <time dateTime={post.date}>{formatSiteDate(post.date)}</time>{" "}
                             · {post.readTime}
                         </p>
                     </Reveal>
@@ -95,7 +96,7 @@ export function BlogPostView({ post }: { post: BlogPost }) {
                         className="mt-5 max-w-5xl font-display text-[clamp(1.9rem,5.4vw,5rem)] font-extrabold uppercase leading-[0.98] tracking-[-0.02em] text-ink"
                     />
                     <Reveal mode="intro" delay={0.5}>
-                        <p className="mt-8 max-w-2xl text-lg leading-relaxed text-ink-muted">
+                        <p className="mt-8 max-w-2xl text-lg leading-relaxed text-ink-muted [overflow-wrap:anywhere]">
                             {post.description}
                         </p>
                         <ul className="mt-6 flex flex-wrap gap-2">
@@ -113,10 +114,10 @@ export function BlogPostView({ post }: { post: BlogPost }) {
             </header>
 
             <div className="container-width">
-                <div className="relative aspect-[16/8] w-full overflow-hidden bg-ink/5" data-nofx>
+                <div className="relative aspect-[16/8] w-full overflow-hidden rounded-2xl bg-ink/5" data-nofx>
                     <MaskImage
                         src={post.coverImage ?? ""}
-                        alt={post.title}
+                        alt={post.coverAlt ?? post.title}
                         priority
                         className="absolute inset-0 h-full w-full"
                         sizes="(max-width: 1440px) 100vw, 1300px"
@@ -133,7 +134,7 @@ export function BlogPostView({ post }: { post: BlogPost }) {
                             Written by
                         </p>
                         <p className="mt-2 font-display text-lg font-extrabold uppercase">
-                            Abhijith P A
+                            <Link href="/abhijith-pa" rel="author" className="hover:underline">Abhijith P A</Link>
                         </p>
                         <p className="mt-1 font-mono text-[11px] uppercase tracking-[0.14em] text-ink-muted">
                             Abi Solutions
@@ -146,10 +147,27 @@ export function BlogPostView({ post }: { post: BlogPost }) {
                         </Link>
                     </div>
                 </aside>
-                <div className="min-w-0 lg:col-span-8 lg:col-start-5">
+                <div className="min-w-0 [overflow-wrap:anywhere] lg:col-span-8 lg:col-start-5">
                     {post.content.map((section, i) => (
                         <RenderSection key={i} section={section} />
                     ))}
+                    {post.sources && post.sources.length > 0 && (
+                        <section id="references" aria-labelledby="references-title" className="mt-12">
+                            <h2 id="references-title" className="font-display text-2xl font-bold tracking-tight">
+                                References
+                            </h2>
+                            <ul className="mt-4 divide-y divide-line border-y border-line">
+                                {post.sources.map(({ title, url }) => (
+                                    <li key={url}>
+                                        <a href={url} className="flex items-center justify-between gap-4 py-3 font-medium hover:underline">
+                                            <span>{title}</span>
+                                            <span aria-hidden className="shrink-0 text-accent">↗</span>
+                                        </a>
+                                    </li>
+                                ))}
+                            </ul>
+                        </section>
+                    )}
                     <footer className="mt-14 flex items-center justify-between border-t border-line pt-6">
                         <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-ink-muted">
                             Thanks for reading

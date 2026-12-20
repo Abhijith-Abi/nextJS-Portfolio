@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 600" width="1200" height="600" role="img" aria-labelledby="title">
+  <title id="title">November sales prefetch when the link appears. October sales wait for a click.</title>
+  <defs>
+    <radialGradient id="glow"><stop stop-color="#254879"/><stop offset="1" stop-color="#0c121e"/></radialGradient>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.4" fill="#8ebdfd" opacity=".26"/></pattern>
+    <g id="calendar" fill="#101d33" stroke="currentColor" stroke-width="6" stroke-linecap="round">
+      <rect x="-62" y="-56" width="124" height="120" rx="20"/>
+      <path d="M-61-21H61M-31-68v23m62-23v23"/>
+    </g>
+    <g id="arrow" stroke="currentColor" stroke-width="6" stroke-linecap="round" fill="none"><path d="M-20-16 0 0l-20 16"/></g>
+  </defs>
+  <rect width="1200" height="600" fill="#0c121e"/>
+  <ellipse cx="590" cy="300" rx="610" ry="370" fill="url(#glow)"/>
+  <rect width="1200" height="600" fill="url(#grid)"/>
+  <g fill="#101c30" stroke="#385378" stroke-width="2">
+    <rect x="143" y="95" width="914" height="188" rx="36"/>
+    <rect x="143" y="317" width="914" height="188" rx="36"/>
+  </g>
+  <g font-family="Arial,sans-serif" font-size="55" font-weight="bold">
+    <g color="#69e3ff" fill="currentColor">
+      <use href="#calendar" x="246" y="185"/>
+      <text x="246" y="225" font-size="42" text-anchor="middle">NOV</text>
+      <text x="360" y="207" fill="#fff">In view</text>
+      <path d="M561 189H696" stroke="currentColor" stroke-width="6"/>
+      <use href="#arrow" x="696" y="189"/>
+      <text x="744" y="207">Prefetch</text>
+      <path d="M865 91l12-31m16 35 22-23m-79 18-3-27" stroke="currentColor" stroke-width="5" stroke-linecap="round"/>
+    </g>
+    <g color="#c8b5ff" fill="currentColor">
+      <use href="#calendar" x="246" y="407"/>
+      <text x="246" y="447" font-size="42" text-anchor="middle">OCT</text>
+      <text x="360" y="429" fill="#fff">On click</text>
+      <path d="M588 411H697" stroke="currentColor" stroke-width="6" stroke-dasharray="9 10"/>
+      <use href="#arrow" x="696" y="411"/>
+      <text x="744" y="429">Calculate</text>
+      <path d="M480 447l29 75 14-23 27 32 17-14-29-31 28-10z" stroke="#101c30" stroke-width="7" stroke-linejoin="round" fill="#fff"/>
+    </g>
+  </g>
+</svg>

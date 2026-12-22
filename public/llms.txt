@@ -6,10 +6,10 @@ Contact: abi@abisolutions.in · +91 99613 16468 · WhatsApp https://wa.me/919961
 
 ## Core pages
 
-- [Home](https://abisolutions.in/): Overview, skills, selected projects, experience, testimonials, FAQ and contact form
+- [Home](https://abisolutions.in/): Overview, skills, selected projects, experience, FAQ and contact form
 - [Experience](https://abisolutions.in/#experience): Roles at AlgoBiz Innovations LLP, Abi Solutions, Talrop and Steyp
 - [FAQ](https://abisolutions.in/#faq): Questions about the developer, studio, services and hiring
-- [Studio](https://abisolutions.in/algobiz): Abi Solutions, founded by Abhijith P A
+- [Studio](https://abisolutions.in/abi-solutions): Abi Solutions, founded by Abhijith P A
 - [About](https://abisolutions.in/about): Background and career history
 - [Services](https://abisolutions.in/services): Web, full stack, Next.js, ERP, SaaS and AI development services
 - [Projects](https://abisolutions.in/projects): Case studies and client work

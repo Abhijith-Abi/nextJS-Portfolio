@@ -7,7 +7,6 @@ import { ProfileSection } from "../components/home/ProfileSection";
 import { SkillsSteps } from "../components/home/SkillsSteps";
 import { WorksSection } from "../components/home/WorksSection";
 import { ExperienceList } from "../components/home/ExperienceList";
-import { TestimonialsSection } from "../components/TestimonialsSection";
 import { ContactSection } from "../components/ContactSection";
 import { FAQSection } from "../components/FAQSection";
 import { Footer } from "../components/Footer";
@@ -100,7 +99,6 @@ export default function HomePage() {
                     <ProfileSection />
                     <SkillsSteps />
                     <ExperienceList />
-                    <TestimonialsSection />
                     <ContactSection />
                     <FAQSection />
                 </article>

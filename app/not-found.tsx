@@ -73,10 +73,10 @@ export default function NotFound() {
                             → <span className="link-underline">AI & Agent Solutions</span>
                         </Link>
                         <Link href="/locations/kozhikode" className="p-3 rounded-xl border border-line bg-surface-card/60 hover:border-line2 text-ink transition-all">
-                            → <span className="link-underline">Kozhikode Hub</span>
+                            → <span className="link-underline">Kozhikode</span>
                         </Link>
                         <Link href="/locations/kochi" className="p-3 rounded-xl border border-line bg-surface-card/60 hover:border-line2 text-ink transition-all">
-                            → <span className="link-underline">Kochi Hub</span>
+                            → <span className="link-underline">Kochi</span>
                         </Link>
                         <Link href="/contact" className="p-3 rounded-xl border border-line bg-surface-card/60 hover:border-line2 text-ink transition-all">
                             → <span className="link-underline">Get in Touch</span>

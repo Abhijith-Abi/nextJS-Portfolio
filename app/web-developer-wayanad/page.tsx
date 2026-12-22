@@ -50,7 +50,7 @@ export default function WebDeveloperWayanadPage() {
                             </p>
                             <p>
                                 As the founder of{" "}
-                                <Link href="/algobiz" className="text-accent link-underline">
+                                <Link href="/abi-solutions" className="text-accent link-underline">
                                     Abi Solutions
                                 </Link>, he works directly with clients from the first project
                                 discussion through launch and maintenance.

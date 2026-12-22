@@ -39,11 +39,13 @@ export function Hero() {
                     <a href="#contact" className="availability" onClick={(e) => { e.preventDefault(); scrollToId("contact"); }}>
                         <span aria-hidden /> Available for work
                     </a>
-                    <h1 id="hero-title">Abhijith P A<span className="text-accent">.</span></h1>
-                    <p className="hero-role">Full Stack Developer &amp; AI Engineer</p>
+                    <h1 id="hero-title">
+                        Abhijith P A<span className="text-accent">.</span>{" "}
+                        <span className="hero-role">Full Stack Developer &amp; AI Engineer in Wayanad, Kerala</span>
+                    </h1>
                     <p id="hero-summary">
                         I build web platforms, native Mac apps and AI tools.
-                        {" "}Founder of <Link href="/algobiz">Abi Solutions</Link> and Senior Front-End Developer at <Link href="/resume">AlgoBiz</Link>.
+                        {" "}Founder of <Link href="/abi-solutions">Abi Solutions</Link> and Senior Front-End Developer at <Link href="/resume">AlgoBiz</Link>.
                     </p>
                     <div className="hero-actions flex items-center gap-3 sm:gap-4">
                         <a href="#projects" className="group btn-primary" onClick={(e) => { e.preventDefault(); scrollToId("projects"); }}>

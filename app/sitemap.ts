@@ -1,45 +1,50 @@
 import type { MetadataRoute } from "next";
 import { blogPosts } from "../lib/blog";
+import { postExtras } from "../lib/blog-extras";
 import { locationsData } from "../lib/locations";
 import { serviceAliases } from "../lib/services-seo";
 import { SITE_UPDATED, SITE_URL } from "../lib/site";
 
 // Only public, self-canonical pages. The project showcase also links to
 // external sites, so list just the case studies hosted here.
-const pages = [
-    "/about",
-    "/abhijith-pa",
-    "/algobiz",
-    "/contact",
-    "/projects",
-    "/projects/clear",
-    "/projects/drift",
-    "/projects/enterprise-erp",
-    "/projects/hosface",
-    "/projects/somans",
-    "/projects/steyp",
-    "/projects/tegain",
-    "/resume",
-    "/services",
-    "/web-developer-wayanad",
-];
+// lastModified is the date the page content last changed.
+const pages: Record<string, string> = {
+    "/about": "2026-12-20",
+    "/abhijith-pa": "2026-12-20",
+    "/abi-solutions": "2026-12-22",
+    "/contact": "2026-12-20",
+    "/projects": "2026-12-20",
+    "/projects/clear": "2026-12-22",
+    "/projects/drift": "2026-12-22",
+    "/projects/enterprise-erp": "2026-12-22",
+    "/projects/hosface": "2026-12-22",
+    "/projects/somans": "2026-12-22",
+    "/projects/steyp": "2026-12-22",
+    "/projects/tegain": "2026-12-22",
+    "/resume": "2026-12-20",
+    "/services": "2026-12-20",
+    "/web-developer-wayanad": "2026-12-22",
+};
 
 export default function sitemap(): MetadataRoute.Sitemap {
     return [
         { url: SITE_URL, lastModified: SITE_UPDATED },
         { url: `${SITE_URL}/blog`, lastModified: blogPosts[0]?.date },
-        ...pages.map((path) => ({ url: SITE_URL + path })),
+        ...Object.entries(pages).map(([path, lastModified]) => ({ url: SITE_URL + path, lastModified })),
         { url: `${SITE_URL}/privacy`, lastModified: "2026-10-28" },
         { url: `${SITE_URL}/terms`, lastModified: "2026-10-28" },
         ...Object.keys(serviceAliases).map((slug) => ({
             url: `${SITE_URL}/services/${slug}`,
+            lastModified: "2026-12-22",
         })),
         ...Object.values(locationsData).map(({ slug }) => ({
             url: `${SITE_URL}/locations/${slug}`,
+            lastModified: "2026-12-22",
         })),
         ...blogPosts.map(({ slug, date }) => ({
             url: `${SITE_URL}/blog/${slug}`,
-            lastModified: date,
+            // answers, sources and related links were added to older posts
+            lastModified: postExtras[slug] ? "2026-12-22" : date,
         })),
     ];
 }

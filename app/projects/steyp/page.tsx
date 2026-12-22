@@ -1,3 +1,4 @@
+import { RelatedLinks } from "../../../components/RelatedLinks";
 import { JsonLd } from "@/components/JsonLd";
 import { projectSeo } from "../projectSeo";
 import { Navbar } from "../../../components/Navbar";
@@ -137,6 +138,7 @@ export default function SteypPage() {
                         </section>
                     </article>
                 </SectionWrapper>
+                <RelatedLinks path="/projects/steyp" />
                 <Footer />
             </div>
         </main>

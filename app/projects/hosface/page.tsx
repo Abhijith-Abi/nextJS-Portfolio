@@ -1,3 +1,4 @@
+import { RelatedLinks } from "../../../components/RelatedLinks";
 import { JsonLd } from "@/components/JsonLd";
 import { projectSeo } from "../projectSeo";
 import { Navbar } from "../../../components/Navbar";
@@ -138,6 +139,7 @@ export default function HosfacePage() {
                         </section>
                     </article>
                 </SectionWrapper>
+                <RelatedLinks path="/projects/hosface" />
                 <Footer />
             </div>
         </main>

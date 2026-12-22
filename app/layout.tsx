@@ -172,11 +172,12 @@ const globalJsonLd = {
             ],
         },
         {
-            "@type": "Organization",
+            "@type": ["Organization", "ProfessionalService"],
             "@id": SCHEMA_IDS.organization,
             name: "Abi Solutions",
             url: SITE_URL,
             logo: `${SITE_URL}/icon-512.png`,
+            priceRange: "INR 20,000 to 3,00,000+",
             image: `${SITE_URL}/og-image.jpg`,
             description:
                 "Abi Solutions is a software studio in Wayanad, Kerala. It builds websites, web applications, ERP systems, Mac apps and AI tools.",

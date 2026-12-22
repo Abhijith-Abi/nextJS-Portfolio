@@ -22,7 +22,7 @@ export const homeFaqs: FaqItem[] = [
         topic: "studio",
         question: "What is Abi Solutions?",
         answer: "Abi Solutions is a software studio in Wayanad, Kerala, founded by Abhijith P A. It builds websites, business software and AI tools for clients in India and abroad.",
-        link: { href: "/algobiz", label: "Explore the studio" },
+        link: { href: "/abi-solutions", label: "Explore the studio" },
     },
     {
         id: "what-services-does-abi-solutions-offer",

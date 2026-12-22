@@ -25,7 +25,7 @@ import {
 } from "lucide-react";
 
 const page = pageMetadata({
-    path: "/algobiz",
+    path: "/abi-solutions",
     title: "Abi Solutions Software Studio",
     description:
         "Abi Solutions is a software studio in Wayanad, Kerala, founded by Abhijith P A. It builds web applications, custom ERP systems and AI workflows.",
@@ -61,7 +61,7 @@ const serviceCards = [
     },
 ];
 
-export default function AlgoBizPage() {
+export default function AbiSolutionsPage() {
     return (
         <main className="relative min-h-screen bg-background overflow-hidden">
             <JsonLd data={page.jsonLd} />

@@ -3,7 +3,7 @@
 import { Fragment, type ReactNode, useRef } from "react";
 import { gsap, useIsoLayoutEffect } from "./gsap";
 
-type Scene = "projects" | "about" | "skills" | "experience" | "testimonials";
+type Scene = "projects" | "about" | "skills" | "experience";
 
 /** Drive each reveal from a stationary frame, never the node being transformed. */
 function enter(frame: Element, end = 68) {
@@ -77,18 +77,6 @@ function animate(scene: Scene, section: HTMLElement, wide: boolean) {
             .from(history.querySelector("[data-art] svg"), { xPercent: 18, opacity: 0 }, 0);
     }
 
-    if (scene === "testimonials") {
-        section.querySelectorAll("figure").forEach((figure, i) => {
-            // A horizontal cascade on desktop, one quote at a time when stacked.
-            enter(figure, wide ? 51 - i * 4 : 62)
-                .from(figure.querySelector("p"), {
-                    y: 28, rotationX: -60, transformOrigin: "left top", transformPerspective: 700,
-                }, wide ? i * 0.12 : 0)
-                .from(figure.querySelectorAll("blockquote, figcaption"), {
-                    y: 36, opacity: 0.15, stagger: 0.16,
-                }, wide ? 0.12 + i * 0.12 : 0.1);
-        });
-    }
 }
 
 type SceneProps = { id: Scene; className: string; children: ReactNode };

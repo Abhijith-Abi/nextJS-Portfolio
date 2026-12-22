@@ -17,7 +17,6 @@ const SECTIONS = [
     "skills",
     "projects",
     "experience",
-    "testimonials",
     "contact",
     "faq",
 ];
@@ -68,7 +67,7 @@ annotations:{readOnlyHint:true},
 execute:function(){return JSON.stringify(D.services);}
 },{
 name:"go_to_section",
-description:"Show one section of the homepage (about, skills, projects, experience, testimonials, contact or FAQ). Opens the homepage first when needed.",
+description:"Show one section of the homepage (about, skills, projects, experience, contact or FAQ). Opens the homepage first when needed.",
 inputSchema:{type:"object",properties:{section:{type:"string",enum:D.sections,description:"Homepage section to show."}},required:["section"]},
 execute:function(input){
 var id=String((input&&input.section)||"");

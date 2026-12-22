@@ -11,7 +11,7 @@ export const HOME_DESCRIPTION =
 /** First public release of the site (first commit). */
 export const SITE_PUBLISHED = "2025-12-01T00:00:00+05:30";
 /** Last meaningful homepage content update. */
-export const SITE_UPDATED = "2026-12-20T00:00:00+05:30";
+export const SITE_UPDATED = "2026-12-22T00:00:00+05:30";
 
 export const CONTACT = {
     email: "abi@abisolutions.in",

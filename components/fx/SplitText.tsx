@@ -17,8 +17,8 @@ type SplitTextProps = {
 
 /**
  * Word-by-word mask reveal. Each word slides up out of an overflow mask,
- * the same move d-a-d.gr uses for its headlines. The accessible name is the
- * plain text; the split spans are aria-hidden.
+ * the same move d-a-d.gr uses for its headlines. The words are the only copy,
+ * so crawlers and screen readers see the heading once.
  */
 export function SplitText({
     text,
@@ -60,9 +60,8 @@ export function SplitText({
 
     return (
         <Tag ref={(node: HTMLElement | null) => { ref.current = node; }} id={id} className={className}>
-            <span className="sr-only">{lines.join(" ")}</span>
             {lines.map((line, li) => (
-                <span key={li} className="block" aria-hidden="true">
+                <span key={li} className="block">
                     {line.split(" ").map((word, wi, arr) => (
                         <Fragment key={wi}>
                             <span className="inline-block overflow-hidden align-top pb-[0.14em] -mb-[0.14em]">
@@ -70,7 +69,7 @@ export function SplitText({
                                     {word}
                                 </span>
                             </span>
-                            {wi < arr.length - 1 ? " " : null}
+                            {wi < arr.length - 1 || li < lines.length - 1 ? " " : null}
                         </Fragment>
                     ))}
                 </span>

@@ -101,7 +101,7 @@ export const portfolioPhotos: PhotoItem[] = [
         src: "/photos/abhijith-pa-professional.webp",
         alt: "Abhijith PA — Developer Workspace & Media Gallery",
         title: "Modern Web Engineering",
-        caption: "Developing high-converting web applications with 100/100 Core Web Vitals.",
+        caption: "Developing high-converting web applications with a focus on Core Web Vitals.",
         category: "Workspace",
         year: "2024",
         location: "Kerala, India",

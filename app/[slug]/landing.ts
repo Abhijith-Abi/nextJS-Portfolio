@@ -49,19 +49,12 @@ function landing(
 export function serviceLanding(service: ServiceSEOInfo) {
     return landing(
         "/services/" + (servicePaths.get(service.slug) ?? service.slug),
-        service.serviceName.replace(" Company in ", " in "),
+        service.serviceName,
         service.summary,
         service.schemaServiceType,
         {
             serviceType: service.schemaServiceType,
-            // These pages describe Algobiz's services. Abhijith's personal
-            // profiles belong to the author, not the service provider.
-            provider: {
-                "@type": "Organization",
-                "@id": "https://algobiz.in/#organization",
-                name: "Algobiz Innovations LLP",
-                url: "https://algobiz.in/",
-            },
+            provider: { "@id": SCHEMA_IDS.organization },
             areaServed: { "@type": "State", name: "Kerala" },
         },
         service.faqs,

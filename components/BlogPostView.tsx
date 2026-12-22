@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { formatSiteDate } from "../lib/site";
 import type { BlogPost, BlogSection } from "../lib/blog";
+import { postExtras } from "../lib/blog-extras";
 import { SplitText } from "./fx/SplitText";
 import { Reveal } from "./fx/Reveal";
 import { MaskImage } from "./fx/MaskImage";
@@ -69,6 +70,8 @@ function GeneratedCover({ post }: { post: BlogPost }) {
 }
 
 export function BlogPostView({ post }: { post: BlogPost }) {
+    const extras = postExtras[post.slug];
+    const sources = post.sources ?? extras?.sources ?? [];
     return (
         <article>
             <header className="relative pb-12 pt-32 sm:pb-16 sm:pt-40" data-nofx>
@@ -148,16 +151,46 @@ export function BlogPostView({ post }: { post: BlogPost }) {
                     </div>
                 </aside>
                 <div className="min-w-0 [overflow-wrap:anywhere] lg:col-span-8 lg:col-start-5">
+                    {extras && (
+                        <section className="mb-12 rounded-2xl border border-line bg-surface p-6 sm:p-8">
+                            <h2 className="font-display text-2xl font-bold tracking-tight">{extras.question}</h2>
+                            <p className="mt-3 text-[17px] leading-[1.75]">{extras.answer}</p>
+                            {extras.table && (
+                                <div className="mt-6 overflow-x-auto" tabIndex={0} role="region" aria-label={extras.table.caption}>
+                                    <table className="w-full min-w-[28rem] text-left text-sm [overflow-wrap:normal]">
+                                        <caption className="sr-only">{extras.table.caption}</caption>
+                                        <thead>
+                                            <tr className="border-b border-line">
+                                                {extras.table.head.map((h) => (
+                                                    <th key={h} scope="col" className="py-3 pr-4 font-bold">{h}</th>
+                                                ))}
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            {extras.table.rows.map(([first, ...rest]) => (
+                                                <tr key={first} className="border-b border-line last:border-0">
+                                                    <th scope="row" className="py-3 pr-4 font-medium">{first}</th>
+                                                    {rest.map((c, i) => (
+                                                        <td key={i} className="py-3 pr-4 text-ink-muted">{c}</td>
+                                                    ))}
+                                                </tr>
+                                            ))}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            )}
+                        </section>
+                    )}
                     {post.content.map((section, i) => (
                         <RenderSection key={i} section={section} />
                     ))}
-                    {post.sources && post.sources.length > 0 && (
+                    {sources.length > 0 && (
                         <section id="references" aria-labelledby="references-title" className="mt-12">
                             <h2 id="references-title" className="font-display text-2xl font-bold tracking-tight">
                                 References
                             </h2>
                             <ul className="mt-4 divide-y divide-line border-y border-line">
-                                {post.sources.map(({ title, url }) => (
+                                {sources.map(({ title, url }) => (
                                     <li key={url}>
                                         <a href={url} className="flex items-center justify-between gap-4 py-3 font-medium hover:underline">
                                             <span>{title}</span>
@@ -167,6 +200,18 @@ export function BlogPostView({ post }: { post: BlogPost }) {
                                 ))}
                             </ul>
                         </section>
+                    )}
+                    {extras && (
+                        <nav aria-label="Related pages" className="mt-12">
+                            <h2 className="font-display text-2xl font-bold tracking-tight">Related</h2>
+                            <ul className="mt-4 space-y-2">
+                                {extras.related.map(({ label, href }) => (
+                                    <li key={href}>
+                                        <Link href={href} className="link-underline font-medium text-accent">{label}</Link>
+                                    </li>
+                                ))}
+                            </ul>
+                        </nav>
                     )}
                     <footer className="mt-14 flex items-center justify-between border-t border-line pt-6">
                         <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-ink-muted">

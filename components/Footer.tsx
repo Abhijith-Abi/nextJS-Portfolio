@@ -152,7 +152,7 @@ export function Footer() {
                 {/* Column 3: Regional Hubs */}
                 <div>
                     <h4 className="mb-4 text-base font-bold tracking-tight text-ink">
-                        Kerala Regional Hubs
+                        Areas Served
                     </h4>
                     <ul className="space-y-2 text-sm text-ink-muted">
                         <li>
@@ -184,39 +184,7 @@ export function Footer() {
                                 href="/locations/kochi"
                                 className="link-underline hover:text-ink"
                             >
-                                Ernakulam / Kochi Developer
-                            </Link>
-                        </li>
-                        <li>
-                            <Link
-                                href="/locations/thrissur"
-                                className="link-underline hover:text-ink"
-                            >
-                                Thrissur Software Developer
-                            </Link>
-                        </li>
-                        <li>
-                            <Link
-                                href="/locations/malappuram"
-                                className="link-underline hover:text-ink"
-                            >
-                                Malappuram Web Developer
-                            </Link>
-                        </li>
-                        <li>
-                            <Link
-                                href="/locations/kannur"
-                                className="link-underline hover:text-ink"
-                            >
-                                Kannur Software Agency
-                            </Link>
-                        </li>
-                        <li>
-                            <Link
-                                href="/locations/thiruvananthapuram"
-                                className="link-underline hover:text-ink"
-                            >
-                                Thiruvananthapuram Technopark
+                                Kochi Developer
                             </Link>
                         </li>
                     </ul>

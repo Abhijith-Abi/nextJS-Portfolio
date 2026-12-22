@@ -179,6 +179,9 @@ html:not(.light)[data-festival="christmas"] .hero {
     animation-delay: .055s;
 }
 .hero-role {
+    display: block;
+    margin-top: .35em;
+    text-transform: none;
     font-size: clamp(1.2rem, 2.05vw, 1.95rem);
     font-weight: 650;
     line-height: 1.25;

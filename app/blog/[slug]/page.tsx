@@ -8,6 +8,7 @@ import { Navbar } from "../../../components/Navbar";
 import { BlogPostView } from "../../../components/BlogPostView";
 import { Footer } from "../../../components/Footer";
 import { getBlogPost, getAllBlogSlugs } from "../../../lib/blog";
+import { postSearchText } from "../../../lib/blog-extras";
 
 type Props = {
     params: Promise<{ slug: string }>;
@@ -23,9 +24,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
     const article = postSchema(post);
     const metadata = portfolioMetadata({
-        title: post.title,
+        title: postSearchText[post.slug]?.title ?? post.title,
         url: article.url,
-        description: post.description,
+        description: postSearchText[post.slug]?.description ?? post.description,
         keywords: post.keywords,
         image: { url: article.image, width: 1200, height: 630, alt: post.title },
     });

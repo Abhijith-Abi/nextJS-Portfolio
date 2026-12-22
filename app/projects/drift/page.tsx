@@ -1,3 +1,4 @@
+import { RelatedLinks } from "../../../components/RelatedLinks";
 import { JsonLd } from "@/components/JsonLd";
 import { projectSeo } from "../projectSeo";
 import Link from "next/link";
@@ -126,6 +127,7 @@ export default function DriftProjectPage() {
                         </section>
                     </article>
                 </SectionWrapper>
+                <RelatedLinks path="/projects/drift" />
                 <Footer />
             </div>
         </main>

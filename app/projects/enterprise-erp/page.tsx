@@ -1,3 +1,4 @@
+import { RelatedLinks } from "../../../components/RelatedLinks";
 import { JsonLd } from "@/components/JsonLd";
 import { projectSeo } from "../projectSeo";
 import { Navbar } from "../../../components/Navbar";
@@ -149,6 +150,7 @@ export default function EnterpriseErpPage() {
                         </section>
                     </article>
                 </SectionWrapper>
+                <RelatedLinks path="/projects/enterprise-erp" />
                 <Footer />
             </div>
         </main>

@@ -1,3 +1,5 @@
+import { CaseSections } from "../../../components/CaseSections";
+import { caseStudyDetail } from "../../../lib/case-studies";
 import { RelatedLinks } from "../../../components/RelatedLinks";
 import { JsonLd } from "@/components/JsonLd";
 import { projectSeo } from "../projectSeo";
@@ -22,13 +24,13 @@ export default function DriftProjectPage() {
                         {/* Header */}
                         <div className="mb-10">
                             <p className="font-mono text-[11px] uppercase tracking-[0.32em] text-accent">
-                                Latest Release · macOS App · Universal Binary
+                                Latest Release · Mac and Windows app
                             </p>
                             <h1 className="mt-4 font-display text-[clamp(2.2rem,7vw,4.5rem)] font-bold uppercase leading-[0.95] tracking-tight text-ink">
-                                Drift for Mac
+                                Drift for Mac and Windows
                             </h1>
                             <p className="mt-4 text-lg leading-relaxed text-ink/70 lg:text-xl">
-                                A free live wallpaper app for macOS 14+ built by Abi Solutions. Bring your desktop to life with animated scenes or your own MP4, MOV, and M4V videos — controlled directly from your Mac’s menu bar.
+                                A free live wallpaper app for macOS 14+ and Windows 10 and 11, built by Abi Solutions. Bring your desktop to life with animated scenes or your own MP4, MOV, and M4V videos — controlled directly from your Mac’s menu bar.
                             </p>
                             <div className="mt-6 flex flex-wrap items-center gap-4">
                                 <a
@@ -54,7 +56,7 @@ export default function DriftProjectPage() {
                             <div className="relative aspect-[16/10] w-full">
                                 <Image
                                     src="/projects/drift.webp"
-                                    alt="Drift — Live wallpapers for Mac by Abi Solutions"
+                                    alt="Drift — live wallpapers by Abi Solutions"
                                     fill
                                     sizes="(max-width: 1024px) 100vw, 896px"
                                     className="object-cover object-top"
@@ -72,7 +74,7 @@ export default function DriftProjectPage() {
                                 {[
                                     {
                                         title: "Curated Live Scenes",
-                                        body: "Start with six built-in scenes (including Sunset and Ronin), preview them, save Favorites, and switch wallpapers anytime from the menu bar.",
+                                        body: "Choose from 22 scenes in HD or 4K, preview them, download only the ones you want and switch from the menu bar or system tray.",
                                     },
                                     {
                                         title: "Custom Video Import",
@@ -113,6 +115,7 @@ export default function DriftProjectPage() {
                                     "SwiftUI",
                                     "AVFoundation",
                                     "macOS 14+",
+                                    "Windows 10 & 11",
                                     "Apple Silicon & Intel",
                                     "SHA-256 Auto-Update",
                                 ].map((t) => (
@@ -125,6 +128,7 @@ export default function DriftProjectPage() {
                                 ))}
                             </div>
                         </section>
+                        <CaseSections sections={caseStudyDetail["drift"]} />
                     </article>
                 </SectionWrapper>
                 <RelatedLinks path="/projects/drift" />

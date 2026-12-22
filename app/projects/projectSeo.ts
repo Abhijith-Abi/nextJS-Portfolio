@@ -8,8 +8,8 @@ export const projectsUrl = SITE_URL + "/projects";
 export const caseStudies = {
     drift: {
         name: "Drift",
-        topic: "Live wallpapers for Mac",
-        description: "Drift is a free macOS menu bar app with animated wallpapers, custom video imports, multiple displays and automatic pause in Low Power Mode.",
+        topic: "Live wallpapers for Mac and Windows",
+        description: "Drift is a free live wallpaper app for Mac and Windows with 22 scenes, your own videos, multiple displays and pause on low power.",
         live: "https://drift.abisolutions.in/",
     },
     clear: {
@@ -67,7 +67,7 @@ export function projectSeo(slug: keyof typeof caseStudies) {
         ...(image ? {
             "@type": "SoftwareApplication",
             applicationCategory: "UtilitiesApplication",
-            operatingSystem: "macOS 14+",
+            operatingSystem: slug === "drift" ? "macOS 14+, Windows 10, Windows 11" : "macOS 14+",
             image: image.url,
             screenshot: image.url,
             offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },

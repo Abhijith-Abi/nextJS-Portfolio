@@ -1,3 +1,5 @@
+import { CaseSections } from "../../../components/CaseSections";
+import { caseStudyDetail } from "../../../lib/case-studies";
 import { RelatedLinks } from "../../../components/RelatedLinks";
 import { JsonLd } from "@/components/JsonLd";
 import { projectSeo } from "../projectSeo";
@@ -148,6 +150,7 @@ export default function EnterpriseErpPage() {
                                 and with designers on the interaction language.
                             </p>
                         </section>
+                        <CaseSections sections={caseStudyDetail["enterprise-erp"]} />
                     </article>
                 </SectionWrapper>
                 <RelatedLinks path="/projects/enterprise-erp" />

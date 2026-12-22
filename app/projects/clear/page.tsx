@@ -1,3 +1,5 @@
+import { CaseSections } from "../../../components/CaseSections";
+import { caseStudyDetail } from "../../../lib/case-studies";
 import { RelatedLinks } from "../../../components/RelatedLinks";
 import { JsonLd } from "@/components/JsonLd";
 import { projectSeo } from "../projectSeo";
@@ -22,13 +24,13 @@ export default function ClearProjectPage() {
                         {/* Header */}
                         <div className="mb-10">
                             <p className="font-mono text-[11px] uppercase tracking-[0.32em] text-accent">
-                                Latest Release · macOS Utility · v1.2.2
+                                Latest Release · macOS Utility · v1.4.1
                             </p>
                             <h1 className="mt-4 font-display text-[clamp(2.2rem,7vw,4.5rem)] font-bold uppercase leading-[0.95] tracking-tight text-ink">
                                 Clear for Mac
                             </h1>
                             <p className="mt-4 text-lg leading-relaxed text-ink/70 lg:text-xl">
-                                A fast, free 1.6 MB native macOS utility built by Abi Solutions to scan and safely clear app caches, browser data, developer junk, and large forgotten files — with zero telemetry and 1-click Undo via Trash.
+                                A fast, free 1.9 MB native macOS utility built by Abi Solutions to scan and safely clear app caches, browser data, developer junk, and large forgotten files — with zero telemetry and 1-click Undo via Trash.
                             </p>
                             <div className="mt-6 flex flex-wrap items-center gap-4">
                                 <a
@@ -125,6 +127,7 @@ export default function ClearProjectPage() {
                                 ))}
                             </div>
                         </section>
+                        <CaseSections sections={caseStudyDetail["clear"]} />
                     </article>
                 </SectionWrapper>
                 <RelatedLinks path="/projects/clear" />

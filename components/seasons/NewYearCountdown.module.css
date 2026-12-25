@@ -1,0 +1,167 @@
+.scene {
+    --face: min(94vw, 76vh, 46rem);
+    --face: min(94vw, 76dvh, 46rem);
+    position: absolute;
+    inset: 0;
+    isolation: isolate;
+    color: #fff4db;
+    background: #080f29;
+    font-family: var(--font-inter, system-ui), sans-serif;
+    user-select: none;
+    overflow: hidden;
+}
+
+.scene > canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+}
+
+.face {
+    position: absolute;
+    left: 50%;
+    top: 46%;
+    transform: translate(-50%, -50%);
+    width: var(--face);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: radial-gradient(circle, #0a1030ee 12%, #0e183bde 49%, #0e193c80 66%, transparent 71%);
+}
+
+.dial {
+    display: block;
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    filter: drop-shadow(0 0 5px #ffae3c78);
+    overflow: visible;
+}
+
+.title, .time, .year, .place {
+    position: absolute;
+    width: 100%;
+    left: 0;
+    text-align: center;
+    transform: translateY(-50%);
+    white-space: nowrap;
+    line-height: 1;
+}
+
+.title {
+    top: 23%;
+    color: #ffe2af;
+    font-size: max(12px, calc(var(--face) * .042));
+    font-weight: 500;
+    letter-spacing: .018em;
+}
+
+.time {
+    top: 44%;
+    color: #fffaea;
+    font-size: calc(var(--face) * .148);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums lining-nums;
+    letter-spacing: -.014em;
+    font-feature-settings: "tnum";
+    text-shadow: 0 0 .2em #ffe6b529, 0 .045em .18em #00032577;
+}
+
+.time[data-mode="minutes"] { font-size: calc(var(--face) * .223); }
+.time[data-mode="seconds"] { font-size: calc(var(--face) * .343); }
+.time span { display: inline-block; }
+
+.year {
+    top: 68%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: .29em;
+    font: 400 calc(var(--face) * .103) / 1 Georgia, "Times New Roman", serif;
+    color: #ffdc9a;
+    letter-spacing: .03em;
+}
+
+.year::before, .year::after {
+    content: "";
+    width: .85em;
+    height: 1px;
+    background: linear-gradient(to right, transparent, #ffcf84);
+}
+
+.year::after { transform: rotate(180deg); }
+
+.place {
+    top: 78.5%;
+    color: #d4d6ec;
+    font-size: max(11px, calc(var(--face) * .026));
+    letter-spacing: .065em;
+    font-weight: 500;
+}
+
+@keyframes arrive {
+    from { opacity: .3; transform: scale(.88); }
+    62% { transform: scale(1.025); }
+    to { opacity: 1; transform: scale(1); }
+}
+
+.clock {
+    position: fixed;
+    right: max(18px, env(safe-area-inset-right));
+    bottom: calc(18px + env(safe-area-inset-bottom));
+    z-index: 40;
+    display: flex;
+    gap: 16px;
+    padding: 10px 17px 10px 19px;
+    align-items: center;
+    text-align: left;
+    color: #ffe0a6;
+    border-radius: 18px;
+    border: 1px solid #f2ce8866;
+    background: linear-gradient(135deg, #192547fa, #0a0f24fa);
+    box-shadow: inset 0 1px 0 #ffffff12, 0 6px 24px #0a132a2e;
+    font: 500 12px/1.18 var(--font-inter, system-ui), sans-serif;
+    cursor: pointer;
+    touch-action: manipulation;
+}
+
+.clock time {
+    display: block;
+    margin-top: 2px;
+    font: 600 17px/1.14 var(--font-space, ui-monospace), monospace;
+    font-variant-numeric: tabular-nums;
+    color: #fff7e5;
+}
+
+.caption { letter-spacing: .01em; }
+.clock:hover { border-color: #ffdb91; }
+.clock:focus-visible { outline: 3px solid #ffda8f; outline-offset: 3px; }
+
+@media (prefers-reduced-motion: no-preference) {
+    .scene[data-reduced="false"] .time[data-mode="seconds"] span {
+        animation: arrive .44s cubic-bezier(.2, .65, .2, 1) both;
+    }
+    .clock[data-reduced="false"] svg { transition: transform .28s ease-out; }
+    .clock[data-reduced="false"]:hover svg { transform: scale(1.14); }
+}
+
+@media (max-width: 600px) {
+    .clock {
+        right: max(10px, env(safe-area-inset-right));
+        bottom: calc(12px + env(safe-area-inset-bottom));
+        gap: 11px;
+        padding: 8px 12px;
+        border-radius: 15px;
+    }
+    .clock time { font-size: 15px; }
+}
+
+@media (orientation: portrait) {
+    .face { top: 45%; }
+}
+
+@media (max-height: 375px) {
+    .title { font-size: calc(var(--face) * .044); }
+    .place { font-size: calc(var(--face) * .039); }
+}

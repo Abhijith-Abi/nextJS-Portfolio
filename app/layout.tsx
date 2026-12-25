@@ -13,7 +13,10 @@ import { PageFx } from "../components/fx/PageFx";
 import { CommandPalette } from "../components/CommandPalette";
 import { HydrationCleanup } from "../components/HydrationCleanup";
 import { JsonLd } from "../components/JsonLd";
+import { openingScript } from "../lib/festival-opening";
 import { WEBMCP_SCRIPT } from "../lib/webmcp";
+
+const festivalCover = openingScript(new Date().getUTCFullYear());
 
 const plusJakarta = Plus_Jakarta_Sans({
     subsets: ["latin"],
@@ -216,6 +219,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                         __html: "try{if(localStorage.getItem('theme')==='dark')document.documentElement.classList.remove('light')}catch{}",
                     }}
                 />
+                <script id="festival-cover" dangerouslySetInnerHTML={{ __html: festivalCover }} />
                 <JsonLd data={globalJsonLd} />
                 {/* WebMCP tools for in-browser AI agents (see lib/webmcp.ts) */}
                 <script id="webmcp-tools" dangerouslySetInnerHTML={{ __html: WEBMCP_SCRIPT }} />

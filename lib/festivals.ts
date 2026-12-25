@@ -231,7 +231,7 @@ const fixed: DayMap = {
 };
 
 const dayMs = 86_400_000;
-const istOffsetMs = 330 * 60_000;
+export const istOffsetMs = 330 * 60_000;
 
 // On shared dates alternate at noon IST. These are display windows only.
 const morning: DayMap = {

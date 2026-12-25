@@ -14,6 +14,11 @@ html[data-festival="new-year"] {
     --edition: 96 64 197;
     --night-edition: 181 167 255;
 }
+html[data-new-years-eve] {
+    --wash: 236 192 128;
+    --edition: 144 76 13;
+    --night-edition: 255 210 133;
+}
 html:is([data-festival="eid"], [data-festival="bakrid"]) {
     --wash: 91 203 181;
     --edition: 0 112 89;
@@ -495,4 +500,15 @@ html[data-festival="may-day"] {
     --wash: 246 105 104;
     --edition: 174 31 55;
     --night-edition: 255 132 110;
+}
+
+/* Mask the SSR-to-dialog handoff only for a first festival visit. */
+html[data-intro-pending]::after {
+    content: "";
+    position: fixed;
+    inset: -5%;
+    z-index: 1000;
+    background: #090f22 var(--intro-cover) center / cover no-repeat;
+    filter: blur(24px) brightness(.5);
+    pointer-events: none;
 }

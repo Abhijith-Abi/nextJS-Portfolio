@@ -225,3 +225,53 @@ test("the shipped Blender cast can pose, switch gestures and replay without brok
     controller.abort();
     await assert.rejects(load("santa"), { name: "AbortError" });
 });
+
+test("every festival ships a caption, poster and fast-start film with a voice track", async () => {
+    const { lines, narration } = await import("../lib/festival-intros");
+    const { stories } = await import("../lib/festival-stories");
+    const { readFileSync } = await import("node:fs");
+    assert.equal(Object.keys(narration).length, festivalIds.length);
+    for (const id of festivalIds) {
+        assert.ok(lines[narration[id]], id);
+        if (id !== "christmas") {
+            assert.equal(stories[id].length, 2);
+            assert.ok(stories[id].every(sentence => sentence.length > 15 && sentence.length <= 72));
+        }
+        const file = readFileSync(`public/intros/${id}.mp4`);
+        assert.ok(file.indexOf("moov") > 0 && file.indexOf("moov") < file.indexOf("mdat"), id);
+        assert.ok(file.includes("avc1") && file.includes("mp4a"), id);
+        assert.equal(readFileSync(`public/intros/${id}.webp`).toString("ascii", 8, 12), "WEBP", id);
+    }
+});
+
+test("Malayalam dialogue and English captions cover the same scenes", async () => {
+    const { default: words } = await import("./intro/malayalam.json");
+    const { englishCaption, dialogueCues } = await import("../lib/festival-intros");
+    assert.deepEqual(new Set(Object.keys(words)), new Set(festivalIds));
+    for (const id of festivalIds) {
+        assert.equal(words[id].length, 3);
+        assert.ok(words[id].every(line => /\p{Script=Malayalam}/u.test(line) && !/[A-Za-z]/.test(line)), id);
+        let previous = -1;
+        for (const { at, text } of dialogueCues(id)) {
+            assert.ok(at > previous && at < 16, id);
+            const { heading, line } = englishCaption(id, at, 2030);
+            assert.ok(heading === text || line === text, id);
+            assert.doesNotMatch(heading + line, /\p{Script=Malayalam}/u, id);
+            previous = at;
+        }
+    }
+    assert.equal(englishCaption("christmas", 9.1, 2026).line, "Ho, ho, ho!");
+    assert.equal(englishCaption("new-year", 0.1, 2031).line, "2031");
+    assert.equal(englishCaption("new-year", 14, 2031).line, "2031");
+});
+
+test("New Year's Eve targets the next midnight in Kerala and rolls over every year", async () => {
+    const { countdownTarget } = await import("../lib/festival-intros");
+    for (const year of [2026, 2027, 2028, 2032, 2036]) {
+        const midnight = Date.parse(year + "-12-31T18:30:00Z");
+        assert.equal(countdownTarget(midnight - 86_400_001), null);
+        assert.equal(countdownTarget(midnight - 86_400_000), midnight);
+        assert.equal(countdownTarget(midnight - 1), midnight);
+        assert.equal(countdownTarget(midnight), null);
+    }
+});

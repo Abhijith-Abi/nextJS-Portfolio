@@ -9,7 +9,7 @@ import { scenes, greeting } from "./themes";
 const lights = [[79.6, 6.2], [83, 18], [73, 21], [77, 34], [91, 35], [84, 45], [95, 53]];
 
 export function SeasonalPortrait() {
-    const { festival, paused, ready } = useFestival();
+    const { festival, paused, ready, newYearsEve } = useFestival();
     const [celebrating, setCelebrating] = useState(false);
     useEffect(() => {
         if (!celebrating) return;
@@ -57,7 +57,7 @@ export function SeasonalPortrait() {
                         {christmas
                             ? <span className="toast" aria-hidden><Beer size={20} /><Beer size={20} /></span>
                             : <Icon aria-hidden size={21} className="text-accent" />}
-                        {greeting(festival)}
+                        {newYearsEve ? "New Year’s Eve" : greeting(festival)}
                     </span>
                 )}
             </span>

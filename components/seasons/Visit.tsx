@@ -17,7 +17,7 @@ const shifts: Record<string, Point> = {
 };
 
 export function Visit({ festival }: { festival: FestivalId }) {
-    const { paused } = useFestival();
+    const { paused, newYearsEve } = useFestival();
     const reduced = useMotionPreference();
     const still = paused || reduced;
     const [pose, setPose] = useState<Pose>("walk");
@@ -149,7 +149,7 @@ export function Visit({ festival }: { festival: FestivalId }) {
                     {santa ? <Present /> : <Icon className={styles.offering} strokeWidth={2} />}
                 </button>
             )}
-            {opened && <span role="status" className={styles.note}>{greeting(festival)}</span>}
+            {opened && <span role="status" className={styles.note}>{newYearsEve ? "New Year’s Eve" : greeting(festival)}</span>}
         </div>
     );
 }

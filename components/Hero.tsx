@@ -30,7 +30,7 @@ function SocialLinks() {
 }
 
 export function Hero() {
-    const { festival } = useFestival();
+    const { festival, introActive } = useFestival();
     return (
         <section id="home" className="hero relative isolate overflow-hidden">
             {festival === "christmas" && <WinterLandscape />}
@@ -62,7 +62,7 @@ export function Hero() {
                     <noscript><Image unoptimized src="/seasons/studio.webp" width={1080} height={1080} alt="Abhijith at his laptop" /></noscript>
                 </div>
             </div>
-            {festival && <Visit key={festival} festival={festival} />}
+            {festival && !introActive && <Visit key={festival} festival={festival} />}
         </section>
     );
 }

@@ -24,7 +24,13 @@ try {
         await page.route("**/*", route => route.request().url().startsWith(origin + "/")
             ? route.continue() : route.fulfill({ status: 200, body: "" }));
         await page.clock.install({time: new Date("2026-12-20T03:00:00Z")});
-        await page.goto(origin, { waitUntil: "networkidle" });
+        await page.goto(origin, { waitUntil: "domcontentloaded" });
+        // Streaming the opening film can keep the network busy. Wait for the
+        // actual entry state, including the reduced-motion path on mobile.
+        await page.locator('html[data-festival="christmas"]').waitFor({ state: "attached" });
+        if (!mobile) await page.locator("[data-skip-intro]").click();
+        await page.locator("[data-visit]").waitFor({ state: "attached" });
+        assert.equal(await page.locator("[data-film-preview], dialog[data-festival-intro]").count(), 0);
         assert.equal(await page.locator("header .festival-trigger, header button:has-text('Christmas'), header select[aria-label='Preview festival']").count(), 0);
         assert.equal(await page.locator("#home video, #festival-story, [data-film], button:has-text('Play story')").count(), 0);
         const webgl = await page.evaluate(() => Boolean(document.createElement("canvas").getContext("webgl2")));

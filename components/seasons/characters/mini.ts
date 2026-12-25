@@ -14,7 +14,7 @@ import { guests } from "./guests";
 import { casting, type Actor, type Role } from "./actors";
 import { visits } from "./plan";
 
-const actions = {
+export const actions = {
     gifts: christmas,
     hearth: cook,
     carpet: flowers,
@@ -71,7 +71,7 @@ function retire(surface: T.WebGLRenderer, lost: boolean) {
 
 // Soft contact without a floor plane obscuring the page, or a second
 // shadow-map render of the full cast on every mobile frame.
-function contact(actor: Actor) {
+export function contact(actor: Actor) {
     const n = 32;
     const pixels = new Uint8Array(n * n * 4);
     for (let i = 0; i < n * n; i++) {

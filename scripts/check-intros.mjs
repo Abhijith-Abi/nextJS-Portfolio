@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { chromium } from "playwright";
 
 const origin = `http://127.0.0.1:${Number(process.env.PORT || 3137)}`;
-const christmas = new Date("2026-12-20T10:30:00+05:30");
+const christmas = new Date("2026-12-25T10:30:00+05:30");
 const midnight = Date.parse("2027-01-01T00:00:00+05:30");
 const cookieName = "festival-intro";
 const selector = "dialog[data-festival-intro]";
@@ -156,38 +156,34 @@ try {
     console.log("Automatic dismissal passed");
 
     const early = await visit({ date: new Date(midnight - 120000) });
-    await early.locator(compact).waitFor();
-    assert.equal(await early.locator("dialog[open]").count(), 0);
-    await early.locator(compact).click();
-    await early.locator("dialog[open] [data-countdown]").waitFor();
-    await early.locator("[data-skip-intro]").click();
-    await early.locator(compact).waitFor();
-    assert.equal((await cookie(early))?.value, "new-year");
-    await early.reload();
-    await bypass(early, "new-year");
-    // A minimised clock should stay available without reclaiming focus during the last minute.
-    await early.clock.fastForward(65000);
-    await early.locator(compact + " time").filter({ hasText: /^00:00:[0-5]\d$/ }).waitFor();
-    assert.equal(await early.locator(selector + "[open]").count(), 0);
+    await bypass(early, null);
+    assert.equal(await early.locator(compact).count(), 0);
     await early.close();
-    console.log("Compact countdown, manual expansion and skip suppression passed");
+    console.log("Regular portfolio until the final minute of December 31 passed");
 
     const minute = await visit({ secondsToMidnight: 61 });
-    await minute.locator(compact).waitFor();
+    await minute.locator('.hero-scene img[src="/seasons/studio.webp"]').waitFor();
     await minute.clock.runFor(999);
-    assert(await minute.locator(compact).isVisible());
-    assert.equal(await minute.locator("[data-countdown]:visible").count(), 0);
+    assert.equal(await minute.locator(compact + ", [data-countdown]").count(), 0);
     await minute.clock.runFor(1);
     await minute.locator('dialog[open] [data-countdown="60"]').waitFor();
+    assert.equal(await minute.locator("html").getAttribute("data-festival"), null);
+    assert.equal(await minute.locator(selector + " video").count(), 0);
+    await minute.clock.resume();
+    await minute.locator("[data-skip-intro]").click();
+    await minute.locator(compact).waitFor();
+    assert.equal((await cookie(minute))?.value, "new-year");
+    await minute.locator(compact).click();
+    await minute.locator("dialog[open] [data-countdown]").waitFor();
     await minute.close();
-    console.log("Automatic expansion at 23:59 IST passed");
+    console.log("Countdown, minimise and restore at 23:59 IST passed");
 
     const eve = await visit({ secondsToMidnight: 5 });
     const countdown = eve.locator("[data-countdown]");
     await countdown.waitFor();
     assert.equal(await eve.evaluate(() => Date.now()), midnight - 5000);
     assert.equal(await countdown.getAttribute("data-countdown"), "5");
-    assert(await eve.locator("html").evaluate(node => node.hasAttribute("data-new-years-eve")));
+    assert.equal(await eve.locator("html").getAttribute("data-festival"), null);
     await eve.clock.fastForward(4000);
     await eve.clock.runFor(999);
     assert.equal(await eve.evaluate(() => Date.now()), midnight - 1);
@@ -201,7 +197,7 @@ try {
     await newYear.locator("video").waitFor();
     await newYear.getByText("Happy New Year!").waitFor();
     await newYear.getByText("2027").waitFor();
-    assert(!await eve.locator("html").evaluate(node => node.hasAttribute("data-new-years-eve")));
+    await eve.locator('html[data-festival="new-year"]').waitFor({ state: "attached" });
     await eve.clock.resume();
     await playing(newYear);
     await eve.close();
@@ -241,6 +237,9 @@ try {
     for (const [label, options, expected] of [
         ["Festivals Off", { off: true }, null],
         ["Paused festival effects", { paused: true }, "christmas"],
+        ["December outside Christmas", { date: new Date("2026-12-20T12:00:00+05:30") }, null],
+        ["After New Year", { date: new Date("2027-01-02T12:00:00+05:30") }, null],
+        ["After Onam", { date: new Date("2027-09-13T12:00:00+05:30") }, null],
         ["Non-festival date", { date: new Date("2027-06-17T12:00:00+05:30") }, null],
         ["Reduced motion", { reduced: true }, "christmas"],
     ]) {

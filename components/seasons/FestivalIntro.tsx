@@ -170,7 +170,7 @@ function Stage({ id, target, now, close, setActive, controls, preview }: StagePr
         <dialog ref={modal} data-festival-intro={id} data-lenis-prevent data-demo={preview}
             className={styles.stage} data-ending={ending} aria-label={counting ? "New Year Countdown" : festivalTitles[id] + " greeting"}
             onCancel={e => { e.preventDefault(); close(); }}>
-            <div hidden={counting} className={styles.cinema}>
+            {!counting && <div className={styles.cinema}>
                 <div className={styles.bleed} style={{ backgroundImage: 'url("' + poster + '")' }} />
                 <video ref={movie} lang="ml" className={styles.video} playsInline preload="auto" disablePictureInPicture
                     aria-hidden="true" data-closeup={closeUp} poster={poster} src={"/intros/" + id + ".mp4"}
@@ -188,7 +188,7 @@ function Stage({ id, target, now, close, setActive, controls, preview }: StagePr
                     </button>
                 )}
                 <Caption id={id} time={time} year={year} />
-            </div>
+            </div>}
             {counting && <NewYearCountdown now={now} target={target} reduced={false} />}
             <div className={styles.toolbar}>
                 {controls ?? <span className={styles.brand}>Abhijith P A<span>.</span></span>}
@@ -224,8 +224,6 @@ function Occasion({ id, setActive, controls }: Pick<StageProps, "id" | "setActiv
             const time = Date.now();
             setNow(time);
             if (target && time < target) {
-                // A clock minimised early in the day can re-open after its two-hour cooldown.
-                if (time >= target - 60_000 && dismissed && !seen(id)) dismiss(false);
                 timer = window.setTimeout(sync, 1000 - time % 1000);
             }
             else if (seen(id)) dismiss(true);
@@ -236,7 +234,7 @@ function Occasion({ id, setActive, controls }: Pick<StageProps, "id" | "setActiv
             clearTimeout(timer);
             document.removeEventListener("visibilitychange", sync);
         };
-    }, [target, id, eve, dismissed]);
+    }, [target, id, eve]);
 
     const close = useCallback(() => {
         remember(id);
@@ -245,7 +243,7 @@ function Occasion({ id, setActive, controls }: Pick<StageProps, "id" | "setActiv
     }, [id]);
 
     if (!visible) return null;
-    if (eve && !expanded && (dismissed || target - now > 60_000)) {
+    if (eve && !expanded && dismissed) {
         return <>{controls}<NewYearClock target={target} now={now} reduced={false} onExpand={() => expand(true)} /></>;
     }
     if (dismissed && !expanded) return controls;

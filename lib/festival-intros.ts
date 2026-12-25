@@ -99,9 +99,10 @@ export function englishCaption(id: FestivalId, time: number, year: number) {
     return { heading: festivalTitles[id], line: cue.text, large: false };
 }
 
-// Dec 31 is a countdown, Jan 1 and 2 are greetings. Both have the same festival id.
+// The countdown is separate from the January 1 theme.
 export function countdownTarget(now: number) {
     const local = new Date(now + istOffsetMs);
     return local.getUTCMonth() === 11 && local.getUTCDate() === 31
+        && local.getUTCHours() === 23 && local.getUTCMinutes() === 59
         ? Date.UTC(local.getUTCFullYear() + 1, 0, 1) - istOffsetMs : null;
 }

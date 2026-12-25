@@ -15,15 +15,15 @@ Open [localhost](http://localhost:3000). A local preview works without external 
 
 ## Seasonal scenes
 
-Visitors see the current Kerala celebration automatically. The page rechecks the date at midnight and noon in India and on tab visibility changes. On ordinary days it shows the studio portrait. The light and dark settings work independently.
+Visitors see each celebration on its main date in Kerala. The page checks the next date or shared-day boundary and refreshes when a sleeping tab becomes visible. Ordinary days show the studio portrait with no festival downloads. Light and dark settings work independently.
 
 - Open the search icon or press **⌘ K** or **Ctrl K**, then choose **Festival themes**. Type a festival name to preview it until reload. **Auto** and **Off** save the preferred mode, and **Pause effects** saves the motion setting.
 - Tap the illustration for a greeting. Drag the smaller visiting character with a finger or mouse, or focus it and use the arrow keys. Double-click, Home or Escape returns it to the scene. Tap the gift to open it and tap again to replay the visit when animation is enabled.
 - The operating system's reduced motion preference disables smooth scrolling and scene animation. The visitor and its gift remain available.
 
-[lib/festivals.ts](lib/festivals.ts) lists 66 occasions. The main movable holidays have entries through 2035. Kerala's regional schedule focuses on 2026–27. Some later dates are estimates. Single-day events can interrupt longer seasons, and a few shared dates show one event before noon IST and another after. For example, on 24 December 2026 the morning features Thiruvathira and the afternoon features Christmas.
+[lib/festivals.ts](lib/festivals.ts) lists 66 occasions. Shared days divide the day equally between events in IST. Christmas is December 25. The New Year countdown runs only from 23:59 on December 31, with the film and theme starting on January 1. Onam uses Thiruvonam. For extended observances use the first fast of Ramadan, Maha Navami for Navaratri, Mandala Puja, the main feast or procession for a local celebration, and the opening date for a literary festival without a separate main ceremony. A distinct occasion such as Vijayadashami has its own date.
 
-Review the [Kerala Tourism calendar](https://www.keralatourism.org/festivalcalendar/), the [Kerala government diary](https://gad.kerala.gov.in/sites/default/files/inline-files/diary27.pdf#page=180) and local organisers' notices every year. Update the date tables and tests for moon sightings, temple schedules and races. The 2027 Nehru Trophy awaits a confirmed date. The calendar uses local data and does not fetch future announcements.
+The [date table](lib/festival-dates.ts) is local. Easter and its related observances are calculated each year. Regional dates are year-specific, with some later dates projected through 2035. To add a confirmed race or change another movable date, edit the relevant year and run `npm test`. Events without a date stay off the calendar for that year.
 
 [themes.ts](components/seasons/themes.ts) pairs each occasion with an illustration, visitor, icon, particle palette and greeting. Related events share artwork. Only the selected portrait loads from [public/seasons](public/seasons). [Visit.tsx](components/seasons/Visit.tsx) coordinates the SVG animations. [ScrollScene.tsx](components/fx/ScrollScene.tsx) and [PageFx.tsx](components/fx/PageFx.tsx) coordinate scroll effects.
 

@@ -2,7 +2,7 @@
 
 import { createContext, useContext, useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
 import { countdownTarget } from "../../lib/festival-intros";
-import { type FestivalId, getFestival, istOffsetMs } from "../../lib/festivals";
+import { type FestivalId, getFestival, nextFestivalCheck } from "../../lib/festivals";
 import { scenes } from "./themes";
 import { usePathname } from "next/navigation";
 import { useMotionPreference } from "../fx/gsap";
@@ -16,7 +16,6 @@ type Settings = {
     choice: Choice;
     ready: boolean;
     introActive: boolean;
-    newYearsEve: boolean;
     paused: boolean;
     choose: (choice: Choice) => void;
     setPaused: (paused: boolean) => void;
@@ -45,14 +44,12 @@ function currentOccasion() {
 }
 
 // Static pages can be cached for months. Read the local clock on hydration,
-// at midnight or noon IST and when returning to a sleeping tab.
+// at the next IST calendar boundary and when returning to a sleeping tab.
 function subscribeToDay(onChange: () => void) {
     let timer: number;
     function schedule() {
         window.clearTimeout(timer);
-        const interval = 12 * 60 * 60_000;
-        const elapsed = (Date.now() + istOffsetMs) % interval;
-        timer = window.setTimeout(refresh, interval - elapsed);
+        timer = window.setTimeout(refresh, nextFestivalCheck(Date.now()));
     }
     function refresh() {
         onChange();
@@ -80,12 +77,12 @@ export function FestivalProvider({ children }: { children: ReactNode }) {
     const [introActive, setActive] = useState(false);
     const reduced = useMotionPreference();
     const path = usePathname();
-    const today = day === "new-year-eve" ? "new-year" : day ?? null;
+    const today = day === "new-year-eve" ? null : day ?? null;
     const [preference, setChoice] = useState<Choice>(() => saved("festivals-off") ? "off" : "auto");
     const [pauseEffects, pause] = useState(() => saved("festivals-paused"));
     const choice = ready ? preference : "auto";
     const paused = ready && pauseEffects;
-    const newYearsEve = day === "new-year-eve" && choice === "auto";
+    const opening = day === "new-year-eve" ? "new-year" : today;
     const festival = choice === "auto" ? today : choice === "off" ? null : choice;
     useEffect(() => {
         const root = document.documentElement;
@@ -95,14 +92,12 @@ export function FestivalProvider({ children }: { children: ReactNode }) {
         }
         else delete root.dataset.festival;
         root.toggleAttribute("data-pause-festival", paused);
-        root.toggleAttribute("data-new-years-eve", newYearsEve);
         return () => {
             delete root.dataset.festival;
             delete root.dataset.art;
             root.removeAttribute("data-pause-festival");
-            root.removeAttribute("data-new-years-eve");
         };
-    }, [festival, paused, newYearsEve]);
+    }, [festival, paused]);
 
     function choose(value: Choice) {
         // A preview lasts until reload. Only an explicit opt-out persists.
@@ -116,9 +111,9 @@ export function FestivalProvider({ children }: { children: ReactNode }) {
     }
 
     return (
-        <Context.Provider value={{ festival, today, choice, paused, ready, introActive, newYearsEve, choose, setPaused }}>
+        <Context.Provider value={{ festival, today, choice, paused, ready, introActive, choose, setPaused }}>
             {ready && <FestivalIntro setActive={setActive}
-                id={choice === "auto" && !paused && !reduced && !path.startsWith("/msg") ? today : null} />}
+                id={choice === "auto" && !paused && !reduced && !path.startsWith("/msg") ? opening : null} />}
             {children}
             {festival && !introActive && <Atmosphere festival={festival} />}
         </Context.Provider>

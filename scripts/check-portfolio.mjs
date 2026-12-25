@@ -23,7 +23,7 @@ try {
         page.on("response", r => { if (r.status() >= 400) errors.push(r.url()); });
         await page.route("**/*", route => route.request().url().startsWith(origin + "/")
             ? route.continue() : route.fulfill({ status: 200, body: "" }));
-        await page.clock.install({time: new Date("2026-12-20T03:00:00Z")});
+        await page.clock.install({time: new Date("2026-12-25T03:00:00Z")});
         await page.goto(origin, { waitUntil: "domcontentloaded" });
         // Streaming the opening film can keep the network busy. Wait for the
         // actual entry state, including the reduced-motion path on mobile.

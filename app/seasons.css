@@ -14,11 +14,6 @@ html[data-festival="new-year"] {
     --edition: 96 64 197;
     --night-edition: 181 167 255;
 }
-html[data-new-years-eve] {
-    --wash: 236 192 128;
-    --edition: 144 76 13;
-    --night-edition: 255 210 133;
-}
 html:is([data-festival="eid"], [data-festival="bakrid"]) {
     --wash: 91 203 181;
     --edition: 0 112 89;

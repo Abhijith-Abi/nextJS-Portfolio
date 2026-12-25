@@ -58,4 +58,4 @@ PORT=3137 CHROME_CHANNEL=chrome npm run test:ui
 
 To test the optional selector, start `NEXT_PUBLIC_FESTIVAL_PREVIEWS=1 npm run dev` and run `PORT=3000 node --import tsx scripts/check-film-preview.mjs`.
 
-The entry tests use a simulated clock outside India. December 31 shows a compact clock until the final minute before midnight IST. Visitors can expand it earlier. Minimising the countdown or seeing the greeting starts a two-hour cooldown. Clearing the festival-intro cookie allows another visit. Browsers can require a tap to hear sound. The film is skipped when the theme is disabled or paused, when reduced motion is preferred, or for the private inbox.
+The entry tests use a simulated clock outside India. The regular portfolio stays visible on December 31 until the countdown starts at 23:59 IST. The New Year theme and film start on January 1. Minimising the countdown or seeing the greeting starts a two-hour cooldown. Clearing the festival-intro cookie allows another visit. Browsers can require a tap to hear sound. The film is skipped when the theme is disabled or paused, when reduced motion is preferred, or for the private inbox.

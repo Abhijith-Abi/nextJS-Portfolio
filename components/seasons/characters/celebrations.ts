@@ -148,6 +148,11 @@ export function feast(d: Direction) {
     halo(crescent, 0, 0, 0, 1.6);
     const tray = group(stage);
     drum(tray, gold, 0, 0, 0, 0.32, 0.075);
+    if (fast) {
+        drum(tray, "#9d5528", 0, -0.37, 0, 0.047, 0.71, 1.55);
+        drum(tray, gold, 0, -0.72, 0, 0.24, 0.062, 0.56);
+        drum(tray, gold, 0, -0.11, 0, 0.18, 0.14, 0.34);
+    }
     for (let i = 0; i < 10; i++) {
         const angle = i * 2.4;
         if (fast || (milad && i % 2))
@@ -218,8 +223,8 @@ export function feast(d: Direction) {
         );
         place(c, t, ["idle", [3.16, "pray"], [6.74, "offer"], [11.58, "wave"]], carry ? -1.64 : 0, -0.82, 0.17, 0, 1);
         tray.position.set(
-            carry ? x + 0.47 + 0.26 * pass : lerp(-0.19, 0.35, pass),
-            0.8 + 0.043 * Math.sin(4 * t),
+            fast ? 0 : carry ? x + 0.47 + 0.26 * pass : lerp(-0.19, 0.35, pass),
+            fast ? 0.75 : 0.99 + 0.021 * Math.sin(4 * t),
             0.71,
         );
         tray.scale.setScalar(fast || carry ? 1 : 0.001 + between(t, 7.58, 8.6));
@@ -250,8 +255,13 @@ export function feast(d: Direction) {
             }
             tray.position.x -= 0.21 * share;
             tray.position.y += 0.09 * share;
-            if (!fast) b.hold(tray, 0.26, -0.016, -0.063, rest);
             b.look(0.21 * lanterns, -0.24 * lanterns + 0.12 * share);
+        }
+        // Transfer the weight of the tray between palms before the greeting.
+        if (!fast) {
+            const handoff = between(t, 9.6, 11.55);
+            a.hold(tray, 0.21, -0.016, -0.055, (carry ? 1 : between(t, 7.58, 8.6)) * (1 - handoff));
+            b.hold(tray, 0.21, -0.016, -0.055, handoff);
         }
     });
 }

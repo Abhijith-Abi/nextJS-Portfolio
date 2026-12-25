@@ -1,31 +1,78 @@
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { FestivalId } from "../../../lib/festivals";
-import type { SantaPose } from "../Santa";
+import { scenes } from "../themes";
 import styles from "../Visit.module.css";
 import type { mountMini } from "./mini";
 
 type Props = {
     festival: FestivalId;
-    pose: SantaPose;
+    pose: "walk" | "give" | "idle" | "drag" | "wave";
     active: boolean;
     still: boolean;
-    children: ReactNode;
 };
 
-export function MiniActor({ festival, pose, active, still, children }: Props) {
+export function MiniActor({ festival, pose, active, still }: Props) {
     const host = useRef<HTMLSpanElement>(null);
-    const group = useRef<ReturnType<typeof mountMini>>(undefined);
+    const [group, setGroup] = useState<Awaited<ReturnType<typeof mountMini>>>();
     const elapsed = useRef(0);
+    const [started, setStarted] = useState(active);
+    if (active && !started) setStarted(true);
+
+    // The parent keys each visit by festival. Changes of gesture, visibility
+    // and motion preference must not restart the model downloads.
+    useEffect(() => {
+        if (!started) return;
+        const node = host.current!;
+        const controller = new AbortController();
+        let mounted: Awaited<ReturnType<typeof mountMini>>;
+        const fallback = () => {
+            node.dataset.fallback = "";
+            node.style.backgroundImage = `url("/cast/${scenes[festival].visitor}.webp")`;
+        };
+        const lose = (event: Event) => {
+            event.preventDefault();
+            controller.abort();
+            mounted?.dispose(true);
+            setGroup(undefined);
+            fallback();
+        };
+        node.addEventListener("webglcontextlost", lose, true);
+        const timeout = window.setTimeout(() => {
+            controller.abort();
+            fallback();
+        }, 12000);
+        void import("./mini")
+            .then(({ mountMini }) => {
+                controller.signal.throwIfAborted();
+                return mountMini(node, festival, controller.signal);
+            })
+            .then((visit) => {
+                if (controller.signal.aborted) return visit?.dispose();
+                mounted = visit;
+                if (visit) setGroup(visit);
+                else fallback();
+            })
+            .catch(() => {
+                if (!controller.signal.aborted) fallback();
+            })
+            .finally(() => clearTimeout(timeout));
+        return () => {
+            clearTimeout(timeout);
+            node.removeEventListener("webglcontextlost", lose, true);
+            controller.abort();
+            mounted?.dispose();
+        };
+    }, [festival, started]);
 
     useEffect(() => {
-        if (!active) return;
+        if (!active || !group) return;
         const node = host.current!;
         let cancelled = false,
             frame = 0,
             last = 0;
         const draw = (now: number) => {
-            if (cancelled || !group.current || document.hidden) return;
-            if (!last || now - last >= 1000 / 24) {
+            if (cancelled || document.hidden) return;
+            if (!last || now - last >= 1000 / 60 - 1) {
                 // Coordinate the handoff with the gift button, including when
                 // visitors tap to speed up the entrance or scroll away.
                 if (pose === "walk" || pose === "give") {
@@ -38,7 +85,7 @@ export function MiniActor({ festival, pose, active, still, children }: Props) {
                     const delta = last ? Math.min(0.2, (now - last) / 1000) : 0;
                     elapsed.current = Math.max(7.57, elapsed.current) + delta * (elapsed.current < 15 ? 1.25 : 1);
                 }
-                group.current.draw(still ? Math.max(12.8, elapsed.current) : elapsed.current);
+                group.draw(still ? Math.max(12.8, elapsed.current) : elapsed.current, still);
                 last = now;
             }
             if (!still && pose !== "drag") frame = requestAnimationFrame(draw);
@@ -49,51 +96,20 @@ export function MiniActor({ festival, pose, active, still, children }: Props) {
             draw(performance.now());
         };
         const resize = new ResizeObserver(() => {
-            group.current?.resize();
+            group.resize();
             refresh();
         });
-        const lose = (e: Event) => {
-            e.preventDefault();
-            cancelAnimationFrame(frame);
-            group.current?.dispose(true);
-            group.current = undefined;
-        };
-        node.addEventListener("webglcontextlost", lose, true);
         resize.observe(node);
         document.addEventListener("visibilitychange", refresh);
-        if (group.current) refresh();
-        else
-            void import("./mini")
-                .then(({ mountMini }) => {
-                    if (cancelled) return;
-                    group.current = mountMini(node, festival);
-                    group.current?.resize();
-                    refresh();
-                })
-                .catch(() => {
-                    /* Keep the original SVG when WebGL is unavailable. */
-                });
+        group.resize();
+        refresh();
         return () => {
             cancelled = true;
             cancelAnimationFrame(frame);
-            node.removeEventListener("webglcontextlost", lose, true);
             resize.disconnect();
             document.removeEventListener("visibilitychange", refresh);
         };
-    }, [festival, active, pose, still]);
+    }, [group, active, pose, still]);
 
-    useEffect(
-        () => () => {
-            group.current?.dispose();
-            group.current = undefined;
-        },
-        [festival],
-    );
-
-    return (
-        <>
-            <span ref={host} aria-hidden="true" className={styles.mini} />
-            {children}
-        </>
-    );
+    return <span ref={host} aria-hidden="true" className={styles.mini} />;
 }

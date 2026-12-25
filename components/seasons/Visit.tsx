@@ -5,8 +5,7 @@ import { useMotionPreference } from "../fx/gsap";
 import { useFestival } from "./FestivalProvider";
 import { greeting, scenes } from "./themes";
 import type { FestivalId } from "../../lib/festivals";
-import { Santa, Present } from "./Santa";
-import { Visitor } from "./Visitor";
+import { Present } from "./Santa";
 import { MiniActor } from "./characters/MiniActor";
 import styles from "./Visit.module.css";
 
@@ -138,9 +137,7 @@ export function Visit({ festival }: { festival: FestivalId }) {
                     if (action === "walk") setPose("give");
                     else if (action === "give" || action === "wave") setPose("idle");
                 }}>
-                <MiniActor festival={festival} pose={action} active={visible || !!position} still={still}>
-                    {santa ? <Santa pose={action} /> : <Visitor pose={action} festival={festival} />}
-                </MiniActor>
+                <MiniActor festival={festival} pose={action} active={visible || !!position} still={still} />
                 {action === "give" && (
                     <span className={styles.release} onAnimationEnd={() => deliver(true)} />
                 )}

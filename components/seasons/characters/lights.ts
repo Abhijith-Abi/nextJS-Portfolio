@@ -162,7 +162,8 @@ export function lights(d: Direction) {
 
 export function partyHat(d: Direction, actor: Actor, color: string, side: number) {
     const { group, drum, hoop, oval } = d.kit;
-    const hat = group(actor.head, side * 0.12, 0.45, 0.01);
+    const hat = group(actor.head, side * 0.052, 0.46, 0.01);
+    hat.scale.setScalar(0.47);
     hat.rotation.z = -side * 0.31;
     drum(hat, color, 0, 0.21, 0, 0.04, 0.57, 8);
     hoop(hat, gold, 0, -0.044, 0, 0.309, 0.031);

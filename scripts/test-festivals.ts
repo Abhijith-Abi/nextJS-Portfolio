@@ -177,3 +177,51 @@ test("festival guests vary without repeats and reserve quiet entrances for vigil
         }
     }
 });
+
+test("the shipped Blender cast can pose, switch gestures and replay without broken joints", async (t) => {
+    const { readFileSync, readdirSync, existsSync } = await import("node:fs");
+    const { casting } = await import("../components/seasons/characters/actors");
+    const { scenes } = await import("../components/seasons/themes");
+    const { visits } = await import("../components/seasons/characters/plan");
+    type Role = import("../components/seasons/characters/actors").Role;
+    const controller = new AbortController();
+    const load = casting(controller.signal);
+    const files = readdirSync("public/cast").filter((file) => file.endsWith(".glb"));
+    const requests: string[] = [];
+    t.mock.method(globalThis, "fetch", async (url: string) => {
+        requests.push(url);
+        if (requests.length === 1) return new Response(null, { status: 503 });
+        return new Response(readFileSync("public" + url));
+    });
+
+    // A transient failure must not poison future entrances. Two actors of
+    // the same role can share geometry but must never share joint transforms.
+    await assert.rejects(load("santa"), /santa/);
+    const [first, second] = await Promise.all([load("santa"), load("santa")]);
+    assert.equal(requests.length, 2);
+    assert.notEqual(first.root.getObjectByName("Head"), second.root.getObjectByName("Head"));
+    for (const id of festivalIds) {
+        assert.ok(existsSync(`public/cast/${scenes[id].visitor}.webp`), id);
+        for (const role of visits[id].roles) assert.ok(files.includes(role + ".glb"), role);
+    }
+    for (const file of files) {
+        const role = file.slice(0, -4) as Role;
+        const actor = await load(role);
+        function sample() {
+            actor.pose(3.25, "walk", 1);
+            actor.root.updateMatrixWorld(true);
+            return actor.head.matrixWorld.toArray();
+        }
+        const walking = sample();
+        for (const act of ["bow", "cheer", "offer", "dance", "row", "play", "stir", "clap"] as const) {
+            actor.pose(6.2, act, 1, "walk", 0.75);
+            actor.root.updateMatrixWorld(true);
+            actor.root.traverse((part) => {
+                assert.ok(part.matrixWorld.elements.every(Number.isFinite), role + "/" + act + "/" + part.name);
+            });
+        }
+        assert.deepEqual(sample(), walking, role);
+    }
+    controller.abort();
+    await assert.rejects(load("santa"), { name: "AbortError" });
+});

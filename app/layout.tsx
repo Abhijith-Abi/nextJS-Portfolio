@@ -220,7 +220,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 {/* WebMCP tools for in-browser AI agents (see lib/webmcp.ts) */}
                 <script id="webmcp-tools" dangerouslySetInnerHTML={{ __html: WEBMCP_SCRIPT }} />
             </head>
-            <body className="bg-background font-sans text-ink antialiased">
+            <body
+                suppressHydrationWarning
+                className="bg-background font-sans text-ink antialiased"
+            >
                 <a
                     href="#main-content"
                     className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[200] focus:rounded-full focus:bg-accent focus:px-5 focus:py-2.5 focus:text-sm focus:font-semibold focus:text-background focus:outline-none focus:ring-2 focus:ring-ink"

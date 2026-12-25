@@ -1,7 +1,7 @@
 import * as T from "three";
 import type { FestivalId } from "../../../lib/festivals";
 import { visits } from "./plan";
-import { makeActor, type Act } from "./actors";
+import type { Act, Actor } from "./actors";
 import { models, tau, cream, gold } from "./models";
 
 // Sample every actor and prop at the same time, including after a pause or replay.
@@ -10,7 +10,7 @@ export const pulse = (t: number, start: number, end: number) => Math.sin(Math.PI
 export const windowed = (t: number, start: number, end: number, fade = 0.4) =>
     between(t, start, start + fade) * (1 - between(t, end - fade, end));
 export const { lerp } = T.MathUtils;
-export type Actor = ReturnType<typeof makeActor>;
+export type { Actor } from "./actors";
 type Cues = [Act, ...[number, Act][]];
 export function place(
     actor: Actor,
@@ -40,11 +40,10 @@ export function place(
     actor.pose(t, current, strength, previous, blend);
 }
 
-export function direct(id: FestivalId) {
+export function direct(id: FestivalId, cast: Actor[]) {
     const plan = visits[id];
     const stage = new T.Group();
     const kit = models();
-    const cast = plan.roles.map((role) => makeActor(role));
     const [a, b, c] = cast;
     for (const actor of cast) stage.add(actor.root);
     const updates: ((t: number) => void)[] = [];

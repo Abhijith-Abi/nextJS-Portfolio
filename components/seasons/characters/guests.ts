@@ -1,5 +1,5 @@
 import * as T from "three";
-import { makeActor, type Act, type Role } from "./actors";
+import type { Act, Actor, Role } from "./actors";
 import { shuffled } from "./activities";
 import { between, lerp, pulse, windowed, type Direction } from "./direction";
 import { guestSkill, type Skill } from "./guestSkills";
@@ -88,28 +88,30 @@ export function guestProgram({ id, plan }: Pick<Direction, "id" | "plan">, rando
 // The guest stands beside the original group, within its existing transparent
 // canvas. Pool rigs and their props for this festival only. Normal scene
 // disposal releases them all when the visitor changes the theme.
-export function guests(d: Direction, scene: T.Group) {
+export function guests(d: Direction, scene: T.Group, load: (role: Role) => Promise<Actor>, paused: () => boolean) {
     const choose = guestProgram(d);
     const { story } = d.plan;
     const wide = ["race", "boatTemple", "chariot", "procession", "drums"].includes(story);
     const gifts = story === "gifts";
     const pool = new Map<Role, ReturnType<typeof rig>>();
-    function rig(role: Role) {
-        const actor = makeActor(role);
+    let cue = choose();
+    let loading = false;
+    let retryAt = 0;
+    function rig(role: Role, actor: Actor) {
         if (d.id === "new-year" && role !== "penguin") partyHat(d, actor, "#7449db", 1);
         actor.root.visible = false;
         scene.add(actor.root);
         return { actor, props: new Map<Trick, ReturnType<typeof guestSkill>>() };
     }
     function arrive(time: number) {
-        const cue = choose();
-        if (!pool.has(cue.role)) pool.set(cue.role, rig(cue.role));
         const { actor, props } = pool.get(cue.role)!;
         const { trick } = cue;
         if (!props.has(trick)) {
             props.set(trick, isSkill(trick) ? guestSkill(d, actor, trick) : guestOffering(d, actor, trick));
         }
-        return { ...cue, actor, perform: props.get(trick)!, start: time };
+        const arrival = { ...cue, actor, perform: props.get(trick)!, start: time };
+        cue = choose();
+        return arrival;
     }
 
     let current: ReturnType<typeof arrive> | undefined;
@@ -123,7 +125,22 @@ export function guests(d: Direction, scene: T.Group) {
             d.stage.position.x = 0;
             d.stage.scale.setScalar(1);
         }
-        if (time < 13.1) return;
+        // Fetch only the next performer, during the preceding action. A slow
+        // transfer delays the entrance without interrupting the main cast.
+        if (!paused() && time >= 8 && !loading && !pool.has(cue.role) && time >= retryAt) {
+            const role = cue.role;
+            loading = true;
+            void load(role).then(
+                (actor) => pool.set(role, rig(role, actor)),
+                () => {
+                    retryAt = time + 4;
+                    cue = choose();
+                },
+            ).finally(() => { loading = false; });
+        }
+        if (time < 13.1 || (!current && !pool.has(cue.role))) {
+            return;
+        }
         current ??= arrive(time);
         const { actor, side, path, quiet, start, duration, offset, depth, trick, perform } = current;
         const u = (time - start) / duration;

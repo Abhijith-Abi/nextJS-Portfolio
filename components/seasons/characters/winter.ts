@@ -60,7 +60,7 @@ export function christmas(d: Direction) {
         );
         present.g.position.set(
             lerp(santaX + 0.49, 0.1, lean),
-            lerp(0.63, 0.02, lean) + 0.032 * Math.sin(t * 9) * (1 - lean),
+            lerp(0.81, 0.02, lean) + 0.018 * Math.sin(t * 9) * (1 - lean),
             0.51 + 0.15 * lean,
         );
         present.g.rotation.y = 0.8 - 0.97 * lean;

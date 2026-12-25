@@ -148,7 +148,8 @@ function flag(kit: Models, root: T.Group): Motion {
 }
 
 export function guestOffering(d: Direction, actor: Actor, skill: Offering): Motion {
-    const root = d.kit.group(actor.root, 0, 0.92, 0.62);
+    const root = d.kit.group(actor.root);
+    const other = new T.Vector3();
     const move = { petals, lantern, books, harvest, flag }[skill](d.kit, root);
     // Other props reuse kit materials. Fade just this guest's copy of each.
     const copies = new Map<T.Material, T.Material>();
@@ -167,7 +168,9 @@ export function guestOffering(d: Direction, actor: Actor, skill: Offering): Moti
         const fade = windowed(phase, 0, 1, 0.13);
         root.visible = fade > 0;
         if (!root.visible) return;
-        root.position.y = 0.92 + 0.023 * Math.sin(time * 2.85);
+        actor.left.getWorldPosition(root.position);
+        root.position.lerp(actor.right.getWorldPosition(other), 0.5);
+        actor.root.worldToLocal(root.position);
         root.scale.setScalar(0.73 + 0.27 * fade);
         copies.forEach((copy, source) => {
             copy.opacity = source.opacity * fade;

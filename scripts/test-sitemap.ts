@@ -8,6 +8,7 @@ import { postSchema } from "../app/blog/postSeo";
 import sitemap from "../app/sitemap";
 import { articles } from "../lib/articles";
 import { blogPosts, getBlogPost } from "../lib/blog";
+import { postExtras } from "../lib/blog-extras";
 import { locationsData } from "../lib/locations";
 import { serviceAliases } from "../lib/services-seo";
 import { SITE_UPDATED, SITE_URL } from "../lib/site";
@@ -31,7 +32,7 @@ test("sitemap covers each public page once and excludes aliases, demos and the i
     assert.equal(new Set(urls).size, urls.length);
     assert.deepEqual(urls.sort(), expected.sort());
     assert.equal(entries.find(({ url }) => url === SITE_URL)?.lastModified, SITE_UPDATED);
-    assert.equal(entries.find(({ url }) => url === SITE_URL + "/about")?.lastModified, undefined);
+    assert.equal(entries.find(({ url }) => url === SITE_URL + "/about")?.lastModified, "2026-12-20");
 });
 
 test("published guides have stable URLs, citations and matching feed and sitemap entries", async () => {
@@ -44,7 +45,11 @@ test("published guides have stable URLs, citations and matching feed and sitemap
         assert.match(post.slug, /^[a-z0-9]+(?:-[a-z0-9]+)*$/);
         assert.ok(i === 0 || blogPosts[i - 1].date >= post.date);
         const schema = postSchema(post);
-        assert.equal(entries.get(schema.url), post.date);
+        // The December revision added citations and answers to older articles.
+        // The feed retains the original publication date.
+        const revised = Object.hasOwn(postExtras, post.slug) ? "2026-12-22" : post.date;
+        assert.ok(revised >= post.date, post.slug);
+        assert.equal(entries.get(schema.url), revised);
         assert.ok(items[i].includes(`<link>${schema.url}</link>`), post.slug);
         assert.ok(items[i].includes(`<pubDate>${new Date(schema.datePublished).toUTCString()}</pubDate>`));
     }

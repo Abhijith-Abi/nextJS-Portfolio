@@ -38,8 +38,17 @@
 }
 .mini canvas { display: block; width: 100%; height: 100%; }
 .mini[data-drawn] { visibility: visible; }
-.mini[data-drawn] + svg { visibility: hidden; }
-.mini[data-drawn] + svg * { animation-play-state: paused !important; }
+.actor:has(.mini:not([data-drawn], [data-fallback])) {
+    animation-play-state: paused;
+    pointer-events: none;
+}
+.mini[data-fallback] {
+    visibility: visible;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    background: center bottom / contain no-repeat;
+}
 .stage:has(.mini[data-drawn]) {
     --stop: clamp(8px, 4vw, 76px);
     /* Leave the social links clear on wide, short laptop screens. */
@@ -124,35 +133,3 @@
 @media (prefers-reduced-motion: reduce) {
     .stage * { animation: none !important; }
 }
-
-.figure { transform-origin: 51px 115px; animation: breathe 2.5s ease-in-out alternate infinite; }
-.eyes { transform-origin: 65px 53px; animation: blink 4.9s infinite; }
-.head, .arm, .foot, .trunk, .ear, .wing { transform-box: fill-box; transform-origin: 50% 100%; }
-.arm, .foot, .trunk { transform-origin: 20% 5%; }
-.ear { transform-origin: right; animation: flap 2s ease-in-out infinite alternate; }
-.trunk { animation: sway 1.5s ease-in-out infinite alternate; }
-.wing { transform-origin: 90% 80%; animation: flap .42s ease-in-out infinite alternate; }
-.flight { animation: drift 1.6s ease-in-out infinite alternate; }
-.actor[data-pose="walk"] .figure { animation: step .38s ease-in-out infinite alternate; }
-.actor[data-pose="walk"] .foot { animation: stride .38s ease-in-out infinite alternate; }
-.actor[data-pose="walk"] .foot:nth-child(even) { animation-delay: -.38s; }
-.actor[data-pose="give"] .figure { animation: bow 1.85s ease-in-out both; }
-.actor[data-pose="give"] .item { animation: offer 1.85s ease-in-out both; }
-.actor[data-pose="wave"] .arm { animation: hi .32s ease-in-out alternate 4; }
-.actor[data-pose="wave"] .head { animation: sway .6s ease-in-out alternate 2; }
-.actor[data-pose="drag"] .figure { animation: swing .65s ease-in-out infinite alternate; transform-origin: 60px 0; }
-@keyframes breathe { to { transform: scaleY(.981); } }
-@keyframes blink { 0%, 49%, 53%, 100% { transform: scaleY(1); } 51% { transform: scaleY(.08); } }
-@keyframes flap { to { transform: rotate(-30deg); } }
-@keyframes drift { to { transform: translateY(-14px); } }
-@keyframes sway { to { transform: rotate(10deg); } }
-@keyframes step { to { transform: translateY(-4px) rotate(4deg); } }
-@keyframes stride { from { transform: rotate(28deg); } to { transform: rotate(-28deg); } }
-@keyframes bow { 54%, 65% { transform: translateY(4px) rotate(13deg) scaleY(.88); } }
-@keyframes offer {
-    0% { transform: none; }
-    64% { transform: translate(11px, 32px); opacity: 1; }
-    65%, 100% { transform: translate(11px, 32px); opacity: 0; }
-}
-@keyframes swing { from { transform: rotate(-10deg); } to { transform: rotate(10deg); } }
-@keyframes hi { from { transform: rotate(-12deg); } to { transform: rotate(-92deg); } }

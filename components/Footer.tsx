@@ -1,3 +1,4 @@
+import { AnalyticsSettings } from "./GoogleAnalytics";
 import Link from "next/link";
 import Image from "next/image";
 import {
@@ -252,7 +253,8 @@ export function Footer() {
                     reserved.
                 </p>
                 <nav aria-label="Legal">
-                    <ul className="flex items-center gap-4">
+                    <ul className="flex flex-wrap items-center justify-center gap-3">
+                        <li><AnalyticsSettings /></li>
                         <li>
                             <Link
                                 href="/privacy"

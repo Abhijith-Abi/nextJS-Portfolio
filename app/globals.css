@@ -404,3 +404,19 @@ html:has(dialog[open]) { overflow: hidden; }
         transition-duration: 0s !important;
     }
 }
+
+/* Let phone browsers skip layout of distant sections. Reserve the typical
+   content height (excluding padding) until each section has been measured. */
+@media screen and (max-width: 639px) {
+    main > article[aria-labelledby="hero-title"] > :is(#about, #skills, #experience, #contact, #faq),
+    footer[role="contentinfo"] {
+        content-visibility: auto;
+        contain-intrinsic-block-size: auto var(--section-height);
+    }
+    #about { --section-height: 55rem; }
+    #skills { --section-height: 60rem; }
+    #experience { --section-height: 30rem; }
+    #contact { --section-height: 64rem; }
+    #faq { --section-height: 41rem; }
+    footer[role="contentinfo"] { --section-height: 91rem; }
+}

@@ -9,7 +9,7 @@ const published = new URL(SITE_URL).origin;
 const port = Number(process.env.PORT || 3000);
 if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error("PORT must be a valid local TCP port");
 const local = `http://127.0.0.1:${port}`;
-const privatePath = /^\/(?:_|(?:api|admin|private|msg|animated-beam)(?:\/|$))/i;
+const privatePath = /^\/(?:_|(?:api|admin|private|msg|visitors|animated-beam)(?:\/|$))/i;
 const titles = new Map(), descriptions = new Map(), images = new Set();
 const issues = new Map();
 let errors = 0, warnings = 0, pages = 0, blocks = 0, excluded = 0;

@@ -18,7 +18,7 @@ test("sitemap covers each public page once and excludes aliases, demos and the i
         .map((file) => "/" + file.split(sep).join("/"))
         .filter((file) => file.endsWith("/page.tsx") && !file.includes("["))
         .map((file) => file.slice(0, -"/page.tsx".length))
-        .filter((path) => path !== "/animated-beam" && path !== "/msg");
+        .filter((path) => path !== "/animated-beam" && path !== "/msg" && path !== "/visitors");
 
     const expected = [
         ...staticPaths,

@@ -42,9 +42,20 @@ export default function PrivacyPage() {
                     </li>
                     <li>
                         <strong className="text-ink">Analytics.</strong> Google
-                        Analytics records pages viewed, device and browser type,
+                        Analytics only loads if you choose Allow. It records pages viewed, device and browser type,
                         approximate location, how you reached the site and which
                         contact options you click. It uses cookies to do this.
+                    </li>
+                    <li>
+                        <strong className="text-ink">Visitor counts.</strong> If
+                        you allow analytics, a random cookie identifies this
+                        browser across tabs. While a public page is visible, it
+                        reports activity about every 25 seconds. My private
+                        dashboard stores a hashed browser identifier, the last
+                        public page, device type, approximate city, region and
+                        country, and the time of the last update. It does not
+                        store IP addresses, names, search terms or form text.
+                        I count a browser as online for one minute after an update.
                     </li>
                 </ul>
             </section>
@@ -71,6 +82,10 @@ export default function PrivacyPage() {
                         send you an automatic confirmation.
                     </li>
                     <li>Google Analytics measures site usage.</li>
+                    <li>Neon stores the visitor counts for my private dashboard.
+                        Entries older than 30 days are removed on the next update
+                        or report. Withdrawing permission requests removal of
+                        this browser’s entry.</li>
                     <li>
                         WhatsApp, email and phone links open those services,
                         which follow their own privacy policies.
@@ -92,9 +107,12 @@ export default function PrivacyPage() {
                 <p>
                     You can ask to see, correct or delete the information you
                     sent by emailing{" "}
-                    <a href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a>. You
-                    can block or delete analytics cookies in your browser
-                    settings at any time.
+                    <a href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a>.
+                    Use Cookie settings in the footer to change your choice.
+                    We save your choice in this browser. This site skips
+                    Google Analytics when your browser sends
+                    Global Privacy Control or Do Not Track. You can also block or
+                    delete analytics cookies in your browser settings at any time.
                 </p>
             </section>
 

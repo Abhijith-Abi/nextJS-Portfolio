@@ -9,6 +9,7 @@ import {
 import { useModalDialog } from "./useModalDialog";
 import { scrollToId } from "./fx/scroll";
 import { CONTACT, whatsappUrl } from "../lib/site";
+import { recordEnquiry } from "../lib/visit";
 
 const actions = [
     { href: "/", title: "Home", description: "Portfolio overview", icon: Home },
@@ -67,6 +68,7 @@ export function CommandPalette() {
             requestAnimationFrame(() => window.dispatchEvent(new Event("festival-settings")));
         } else if (action.href === CONTACT.whatsapp) {
             window.open(whatsappUrl("Hi Abhijith, I'd like to discuss a project."), "_blank", "noopener,noreferrer");
+            recordEnquiry("whatsapp");
         } else if (window.location.pathname === "/" && (action.href === "/" || action.href === "/#faq")) {
             // Resume Lenis before scrolling to the selected section.
             requestAnimationFrame(() => scrollToId(action.href === "/" ? "home" : "faq"));

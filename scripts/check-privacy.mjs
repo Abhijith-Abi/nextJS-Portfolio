@@ -9,6 +9,13 @@ try {
     const page = await browser.newPage({ reducedMotion: "reduce", viewport: { width: 320, height: 568 } });
     const external = [];
     const actions = [];
+    const enquiries = [];
+    await page.addInitScript(() => {
+        window.open = () => null;
+        document.addEventListener("click", event => {
+            if (event.target.closest('a[href^="https://wa.me/"]')) event.preventDefault();
+        });
+    });
     await page.route("**/*", route => {
         const req = route.request();
         const url = new URL(req.url());
@@ -18,6 +25,7 @@ try {
         }
         if (url.pathname === "/api/presence") {
             actions.push([req.headers()["x-visitor-action"], req.headers()["x-visitor-page"]]);
+            if (req.headers()["x-enquiry-id"]) enquiries.push(req.headers());
             return route.fulfill({ status: 204 });
         }
         return route.continue();
@@ -29,12 +37,17 @@ try {
     assert.equal(await allow.count(), 0);
     assert.deepEqual(actions, [["visit", "/"]]);
     assert.deepEqual(external, []);
+    const whatsapp = page.locator('a[href^="https://wa.me/"]').first();
+    await Promise.all([page.waitForResponse("**/api/presence"), whatsapp.click()]);
+    assert.equal(enquiries[0]["x-enquiry-kind"], "whatsapp");
     await settings.click();
     await Promise.all([page.waitForResponse("**/api/presence"), decline.click()]);
-    assert.deepEqual(actions, [["visit", "/"], ["forget", "/"]]);
+    assert.deepEqual(actions, [["visit", "/"], ["visit", "/"], ["forget", "/"]]);
     actions.length = 0;
     await page.reload({ waitUntil: "networkidle" });
     assert.equal(await allow.count(), 0);
+    await whatsapp.click();
+    assert.equal(enquiries.length, 1);
     assert.deepEqual(actions, []);
     assert.deepEqual(external, []);
     await settings.click();
@@ -61,6 +74,36 @@ try {
     assert.deepEqual(actions, []);
     assert.equal(external.length, 1);
     console.log("Site-only measurement, Google opt-in, contact events, withdrawal and GPC passed");
+
+    const formPage = await browser.newPage({ reducedMotion: "reduce" });
+    await formPage.addInitScript(() => { window.open = () => null; });
+    const formEvents = [];
+    await formPage.route("**/*", route => {
+        const req = route.request();
+        const url = new URL(req.url());
+        if (url.origin !== base) return route.abort();
+        if (url.pathname !== "/api/presence") return route.continue();
+        if (req.headers()["x-enquiry-id"]) formEvents.push(req.headers());
+        return route.fulfill({ status: 204 });
+    });
+    await formPage.goto(base + "/services", { waitUntil: "networkidle" });
+    await formPage.locator('a[href="/contact"]').filter({ hasText: "Request a quote" }).first().click();
+    await formPage.waitForURL("**/contact");
+    const form = formPage.locator('form[name="contact"]');
+    const submit = form.locator('button[type="submit"]');
+    await submit.click();
+    assert.equal(formEvents.length, 0);
+    await form.locator('[name="name"]').fill("Private Fixture");
+    await form.locator('[name="email"]').fill("fixture@example.test");
+    await form.locator('[name="message"]').fill("Private test message");
+    await Promise.all([formPage.waitForResponse(r => !!r.request().headers()["x-enquiry-id"]), submit.click()]);
+    assert.equal(formEvents.length, 1);
+    assert.equal(formEvents[0]["x-enquiry-kind"], "form");
+    assert.equal(formEvents[0]["x-visitor-page"], "/contact");
+    assert.equal(formEvents[0]["x-enquiry-from"], "/services");
+    assert.doesNotMatch(JSON.stringify(formEvents), /private|fixture|example\.test|wa\.me/i);
+    await formPage.close();
+    console.log("WhatsApp, opt-out, validated form submission and attribution passed");
 
     for (const trusted of [true, false]) {
         const host = trusted ? preview : "https://untrusted.invalid";

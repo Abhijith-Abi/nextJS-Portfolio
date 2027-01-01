@@ -55,7 +55,10 @@ export default function PrivacyPage() {
                         dashboard stores a hashed browser identifier, public pages
                         visited in order, approximate visible time on each page,
                         visit times, referring domain or a recognised campaign source,
-                        device type and approximate city, region and country. It does not
+                        device type and approximate city, region and country.
+                        It also counts WhatsApp clicks and valid contact form submissions
+                        by page, including which page led to Contact. These counts do
+                        not confirm whether a WhatsApp message was sent. The dashboard does not
                         store IP addresses, names, search terms or form text.
                         I count a browser as online for one minute after an update.
                     </li>

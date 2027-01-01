@@ -3,7 +3,7 @@
 import { randomBytes, timingSafeEqual } from "node:crypto";
 import { cookies } from "next/headers";
 import { digest, visitorStore } from "@/lib/visitor-store";
-import { trafficQuery, trafficSeries, type TrafficRow } from "@/lib/traffic";
+import { enquiryQuery, enquirySummary, trafficQuery, trafficSeries, type TrafficRow } from "@/lib/traffic";
 
 const key = "visitor-admin";
 const lifetime = 8 * 3600;
@@ -51,9 +51,10 @@ export async function visitorReport(page = 0, days = 30) {
         WHERE token_hash = ${sessionHash(token)} AND expires_at > now()`;
     if (!session) return null;
 
-    const [, , [counts], active, history, traffic] = await sql.transaction([
+    const [, , , [counts], active, history, traffic, enquiries] = await sql.transaction([
         sql`DELETE FROM portfolio_visitors WHERE seen_at < now() - interval '30 days'`,
         sql`DELETE FROM portfolio_page_views WHERE updated_at < now() - interval '30 days'`,
+        sql`DELETE FROM portfolio_enquiries WHERE occurred_at < now() - interval '30 days'`,
         sql`SELECT count(*) FILTER (WHERE seen_at >=
                 (((now() AT TIME ZONE 'Asia/Kolkata')::date - 29)::timestamp AT TIME ZONE 'Asia/Kolkata'))::int AS month,
             count(*) FILTER (WHERE seen_at >=
@@ -85,6 +86,7 @@ export async function visitorReport(page = 0, days = 30) {
             FROM portfolio_page_views v WHERE v.visit_id = visits.visit_id
         ) AS views ORDER BY visits.last_seen DESC, visits.visit_id DESC`,
         trafficQuery(sql, days),
+        enquiryQuery(sql, days),
     ]);
     return {
         online: Number(counts.online), today: Number(counts.today),
@@ -95,6 +97,7 @@ export async function visitorReport(page = 0, days = 30) {
         })),
         hasOlder: history.length > 10,
         traffic: trafficSeries(traffic as TrafficRow[]),
+        enquiries: enquirySummary(enquiries),
         page, days,
         visits: history.slice(0, 10).map(row => ({
             id: String(row.visit_id), visitor: String(row.visitor), device: String(row.device),

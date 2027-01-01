@@ -31,6 +31,19 @@ await sql.transaction([
     )`,
     sql`CREATE INDEX IF NOT EXISTS portfolio_view_expiry ON portfolio_page_views (updated_at)`,
     sql`CREATE INDEX IF NOT EXISTS portfolio_visit_pages ON portfolio_page_views (visit_id, started_at)`,
+    sql`CREATE TABLE IF NOT EXISTS portfolio_enquiries (
+        browser_hash text NOT NULL,
+        event_id uuid NOT NULL,
+        view_id uuid NOT NULL,
+        occurred_at timestamptz NOT NULL DEFAULT now(),
+        kind text NOT NULL CHECK (kind IN ('whatsapp', 'form')),
+        action_page text NOT NULL,
+        source_page text NOT NULL,
+        PRIMARY KEY (browser_hash, event_id),
+        FOREIGN KEY (browser_hash, view_id) REFERENCES portfolio_page_views(browser_hash, view_id) ON DELETE CASCADE
+    )`,
+    sql`CREATE INDEX IF NOT EXISTS portfolio_enquiry_time ON portfolio_enquiries (occurred_at)`,
+    sql`CREATE INDEX IF NOT EXISTS portfolio_enquiry_view ON portfolio_enquiries (browser_hash, view_id)`,
     // Preserve the only observation available before page tracking. Never invent an arrival time or duration.
     sql`INSERT INTO portfolio_page_views
         (browser_hash, view_id, visit_id, started_at, updated_at, page, source, city, region, country, device)

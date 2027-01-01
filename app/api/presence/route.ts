@@ -2,7 +2,7 @@ import { randomBytes, randomUUID } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import sitemap from "@/app/sitemap";
 import { visitorDetails } from "@/lib/visitor-details";
-import { viewDetails } from "@/lib/visit";
+import { enquiryDetails, viewDetails } from "@/lib/visit";
 import { digest, visitorStore } from "@/lib/visitor-store";
 
 const pages = new Set(sitemap().map(entry => new URL(entry.url).pathname));
@@ -38,11 +38,13 @@ export async function POST(request: NextRequest) {
 
         const id = known ?? randomBytes(32).toString("hex");
         const browser = digest(id);
+        const enquiry = enquiryDetails(headers, path, pages);
         const { city, region, country, device } = visitorDetails(headers);
         const sql = visitorStore();
         await sql.transaction([
             sql`DELETE FROM portfolio_visitors WHERE seen_at < now() - interval '30 days'`,
             sql`DELETE FROM portfolio_page_views WHERE updated_at < now() - interval '30 days'`,
+            sql`DELETE FROM portfolio_enquiries WHERE occurred_at < now() - interval '30 days'`,
             // The visitor row serializes simultaneous tabs and assigns the session server-side.
             sql`INSERT INTO portfolio_visitors (browser_hash, page, city, region, country, device, current_visit)
                 VALUES (${browser}, ${path}, ${city}, ${region}, ${country}, ${device}, ${randomUUID()})
@@ -64,6 +66,16 @@ export async function POST(request: NextRequest) {
                             30000 + (1000 * extract(epoch FROM now() - portfolio_page_views.started_at))::bigint))
                 WHERE portfolio_page_views.page = excluded.page
                     AND portfolio_page_views.visit_id = excluded.visit_id`,
+            ...(enquiry ? [sql`INSERT INTO portfolio_enquiries
+                    (browser_hash, event_id, view_id, kind, action_page, source_page)
+                SELECT v.browser_hash, ${enquiry.id}::uuid, v.view_id, ${enquiry.kind}, v.page,
+                    CASE WHEN EXISTS (
+                        SELECT 1 FROM portfolio_page_views prior WHERE prior.visit_id = v.visit_id
+                          AND prior.page = ${enquiry.source} AND prior.started_at <= v.started_at
+                    ) THEN ${enquiry.source} ELSE v.page END
+                FROM portfolio_page_views v
+                WHERE v.browser_hash = ${browser} AND v.view_id = ${view.id}::uuid AND v.page = ${path}
+                ON CONFLICT (browser_hash, event_id) DO NOTHING`] : []),
         ]);
         response.cookies.set(cookie, id, { ...options, maxAge: month });
         return response;

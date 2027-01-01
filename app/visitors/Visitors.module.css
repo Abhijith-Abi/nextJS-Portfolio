@@ -181,3 +181,45 @@
     .brand span { width: 29px; height: 29px; }
     .numbers > div { padding: 15px 13px; }
 }
+.channels {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    background: var(--high);
+    border-block: 1px solid var(--rule);
+}
+.channels > div { padding: 21px 26px; }
+.channels > div + div { border-left: 1px solid var(--rule); }
+.channels h3, .enquiryPages h3 { font-size: 15px; letter-spacing: -.02em; font-weight: 700; }
+.channels h3, .channels p { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
+.channels svg { color: var(--mint); }
+.channels p { margin-top: 8px; color: var(--muted); align-items: baseline; gap: 4px 14px; font-size: 13px; }
+.channels strong { font-size: 23px; letter-spacing: -.04em; color: var(--text); }
+.enquiryPages { padding: 21px 26px 24px; }
+.enquiryPages p { font-size: 12px; color: var(--muted); line-height: 1.7; }
+.enquiryPages p:last-child { border-top: 1px solid var(--rule); margin-top: 22px; padding-top: 15px; }
+.enquiryPages .noEnquiries { text-align: center; margin: 26px auto; color: var(--text); font-size: 14px; }
+.enquiryPages li {
+    display: grid;
+    grid-template-columns: minmax(0,1fr) auto 110px;
+    gap: 8px 22px;
+    font-size: 13px;
+    margin-top: 19px;
+}
+.enquiryPages b { overflow-wrap: anywhere; font-weight: 600; }
+.enquiryPages li > span { color: var(--muted); }
+.enquiryPages strong { text-align: right; }
+.enquiryPages li > div { grid-column: 1/-1; background: var(--rule); border-radius: 4px; }
+.enquiryPages li > div > span { display: block; height: 5px; border-radius: inherit; background: var(--mint); opacity: .8; }
+@media (max-width: 800px) {
+    .channels > div, .enquiryPages { padding: 17px; }
+    .channels p { flex-direction: column; }
+    .channels h3 { font-size: 13px; gap: 6px; }
+    .channels strong { font-size: 19px; }
+    .enquiryPages li { grid-template-columns: minmax(0,1fr) auto; gap: 6px 12px; }
+    .enquiryPages li > span { grid-row: 2; grid-column: 1/-1; font-size: 12px; }
+}
+@media (max-width: 420px) {
+    .channels > div { padding-inline: 12px; }
+    .channels > div svg { display: none; }
+    .channels strong { font-size: 17px; }
+}

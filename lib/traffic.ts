@@ -69,3 +69,38 @@ export function trafficSeries(rows: TrafficRow[]) {
         pages: byMetric("pages"),
     };
 }
+
+// One row per interaction. A visitor can use both channels or act several times.
+export function enquiryQuery(sql: ReturnType<typeof visitorStore>, days: number) {
+    return sql`WITH grouped AS (
+        SELECT CASE WHEN grouping(source_page) = 0 THEN 'source'
+                    WHEN grouping(action_page) = 0 THEN 'action' ELSE 'total' END AS category,
+            coalesce(source_page, action_page, '') AS path,
+            count(DISTINCT browser_hash)::int AS visitors,
+            count(DISTINCT browser_hash) FILTER (WHERE kind = 'whatsapp')::int AS whatsapp,
+            count(DISTINCT browser_hash) FILTER (WHERE kind = 'form')::int AS forms,
+            count(*) FILTER (WHERE kind = 'whatsapp')::int AS clicks,
+            count(*) FILTER (WHERE kind = 'form')::int AS submissions
+        FROM portfolio_enquiries
+        WHERE occurred_at >= (((now() AT TIME ZONE 'Asia/Kolkata')::date - (${days}::int - 1))::timestamp AT TIME ZONE 'Asia/Kolkata')
+        GROUP BY GROUPING SETS ((), (source_page), (action_page))
+    ), ranked AS (
+        SELECT *, row_number() OVER (
+            PARTITION BY category ORDER BY visitors DESC, clicks + submissions DESC, path
+        ) AS position FROM grouped
+    )
+    SELECT * FROM ranked WHERE position <= 5 ORDER BY category, position`;
+}
+
+export function enquirySummary(rows: Record<string, unknown>[]) {
+    const metrics = (row: Record<string, unknown>) => ({
+        path: String(row.path), visitors: Number(row.visitors),
+        whatsapp: Number(row.whatsapp), forms: Number(row.forms),
+        clicks: Number(row.clicks), submissions: Number(row.submissions),
+    });
+    return {
+        total: metrics(rows.find(row => row.category === "total")!),
+        sources: rows.filter(row => row.category === "source").map(metrics),
+        actions: rows.filter(row => row.category === "action").map(metrics),
+    };
+}

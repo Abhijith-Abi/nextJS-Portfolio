@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { landingSource } from "@/lib/visit";
+import { enquirySignal, landingSource, type EnquiryKind } from "@/lib/visit";
+import { CONTACT } from "@/lib/site";
 import styles from "./GoogleAnalytics.module.css";
 
 type Choice = "site" | "allow" | "decline";
@@ -139,6 +140,7 @@ function ConsentPanel({ gaId, path }: { gaId: string; path: string }) {
     const [editing, setEditing] = useState(false);
     const panel = useRef<HTMLElement>(null);
     const trigger = useRef<HTMLElement | null>(null);
+    const previous = useRef<string | null>(null);
 
     useEffect(() => {
         function open() {
@@ -158,15 +160,21 @@ function ConsentPanel({ gaId, path }: { gaId: string; path: string }) {
 
     const measuring = consent === "site" || consent === "allow";
     useEffect(() => {
-        if (!measuring || !navigator.cookieEnabled || !crypto.randomUUID || window.self !== window.top) return;
+        if (!measuring || !navigator.cookieEnabled || !crypto.randomUUID || window.self !== window.top) {
+            previous.current = null;
+            return;
+        }
         const source = landingSource(document.referrer, new URL(location.href));
+        const referrer = document.referrer ? new URL(document.referrer) : null;
+        const from = previous.current ?? (referrer?.origin === location.origin ? referrer.pathname : "");
+        previous.current = path;
         let id = crypto.randomUUID();
         let visible = 0;
         let since: number | null = null;
         let lastUpdate = Date.now();
         let timer: number;
 
-        function send() {
+        function send(kind?: EnquiryKind) {
             const current = preference();
             if (since === null || current === "decline" || current === "blocked") return;
             const now = performance.now();
@@ -182,7 +190,20 @@ function ConsentPanel({ gaId, path }: { gaId: string; path: string }) {
                 "X-View-Id": id,
                 "X-Visible-Ms": String(Math.round(visible)),
                 "X-Visit-Source": source,
+                ...(kind && {
+                    "X-Enquiry-Id": crypto.randomUUID(),
+                    "X-Enquiry-Kind": kind,
+                    "X-Enquiry-From": path === "/contact" && /^\/[a-z0-9/-]*$/i.test(from) ? from : "",
+                }),
             });
+        }
+        function onLink(event: MouseEvent) {
+            const link = event.target instanceof Element ? event.target.closest("a") : null;
+            if (link && link.origin + link.pathname === CONTACT.whatsapp) send("whatsapp");
+        }
+        function onEnquiry(event: Event) {
+            const kind = (event as CustomEvent).detail;
+            if (kind === "form" || kind === "whatsapp") send(kind);
         }
         function pause() {
             window.clearInterval(timer);
@@ -200,11 +221,15 @@ function ConsentPanel({ gaId, path }: { gaId: string; path: string }) {
             else resume();
         }
         resume();
+        document.addEventListener("click", onLink, true);
+        window.addEventListener(enquirySignal, onEnquiry);
         document.addEventListener("visibilitychange", visibility);
         window.addEventListener("pagehide", pause);
         window.addEventListener("pageshow", resume);
         return () => {
             pause();
+            document.removeEventListener("click", onLink, true);
+            window.removeEventListener(enquirySignal, onEnquiry);
             document.removeEventListener("visibilitychange", visibility);
             window.removeEventListener("pagehide", pause);
             window.removeEventListener("pageshow", resume);
@@ -230,7 +255,7 @@ function ConsentPanel({ gaId, path }: { gaId: string; path: string }) {
             </div>
             <p>
                 {blocked ? "Your browser’s privacy setting keeps analytics off." :
-                    "Site analytics uses a cookie to measure visits, approximate location, traffic sources and time on each page for 30 days. Google Analytics is optional."}{" "}
+                    "Site analytics uses a cookie to measure visits, approximate location, traffic sources, page time, WhatsApp clicks and form submissions for 30 days. Google Analytics is optional."}{" "}
                 <Link href="/privacy" prefetch={false} onClick={() => close()}>Privacy</Link>
             </p>
             <div className={styles.actions}>

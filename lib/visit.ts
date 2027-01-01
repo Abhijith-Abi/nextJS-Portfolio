@@ -24,10 +24,32 @@ export function landingSource(referrer: string, landing: URL) {
     }
 }
 
+const uuid = /^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i;
+
+export type EnquiryKind = "whatsapp" | "form";
+export const enquirySignal = "portfolio-enquiry";
+
+// Carry no destination URL, draft text or form fields into the analytics channel.
+export function recordEnquiry(kind: EnquiryKind) {
+    window.dispatchEvent(new CustomEvent(enquirySignal, { detail: kind }));
+}
+
+export function enquiryDetails(headers: Headers, page: string, pages: ReadonlySet<string>) {
+    const id = headers.get("x-enquiry-id");
+    const kind = headers.get("x-enquiry-kind");
+    const from = headers.get("x-enquiry-from");
+    if (!id || !uuid.test(id) || !pages.has(page)) return null;
+    if (kind !== "whatsapp" && !(kind === "form" && (page === "/" || page === "/contact"))) return null;
+    return {
+        id, kind,
+        source: page === "/contact" && from && pages.has(from) ? from : page,
+    };
+}
+
 export function viewDetails(headers: Headers) {
     const id = headers.get("x-view-id");
     const elapsed = headers.get("x-visible-ms");
-    if (!id || !/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i.test(id) ||
+    if (!id || !uuid.test(id) ||
         !elapsed || !/^\d{1,10}$/.test(elapsed)) return null;
     return {
         id,

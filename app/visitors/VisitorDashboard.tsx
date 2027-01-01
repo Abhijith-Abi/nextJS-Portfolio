@@ -6,6 +6,7 @@ import { ArrowRight, CalendarDays, ChevronDown, ChevronLeft, ChevronRight, Clock
     Globe2, Layers, LockKeyhole, LogOut, Monitor, Moon, Smartphone, Sun, Tablet, Users } from "lucide-react";
 import { signIn, signOut, visitorReport } from "./actions";
 import { TrafficCharts } from "./TrafficCharts";
+import { EnquiryReport } from "./EnquiryReport";
 import styles from "./Visitors.module.css";
 
 type Report = NonNullable<Awaited<ReturnType<typeof visitorReport>>>;
@@ -218,6 +219,7 @@ export function VisitorDashboard() {
                     {days !== report.days ? <p>Loading traffic…</p> :
                         <TrafficCharts key={days} traffic={report.traffic} days={days} />}
                 </section>
+                {days === report.days && <EnquiryReport data={report.enquiries} days={days} />}
                 <section className={styles.history} aria-busy={switching}>
                     <header>
                         <h2>Visit history</h2>

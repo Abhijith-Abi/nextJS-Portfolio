@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { FormEvent, useState } from "react";
 import { prepareWhatsAppMessage } from "../lib/send-message";
+import { recordEnquiry } from "../lib/visit";
 import {
     Mail,
     Phone,
@@ -98,6 +99,7 @@ export function ContactSection({ standalone = false }: { standalone?: boolean })
             });
             setWhatsappLink(url);
             setForm(initialState);
+            recordEnquiry("form");
             return "Message prepared. Confirm sending in WhatsApp.";
         } catch (error) {
             console.error("Error launching WhatsApp:", error);

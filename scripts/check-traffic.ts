@@ -2,7 +2,7 @@
 // The transaction-local table shadows the real table and is removed at commit.
 import assert from "node:assert/strict";
 import { visitorStore } from "../lib/visitor-store";
-import { trafficQuery, trafficSeries, type TrafficRow } from "../lib/traffic";
+import { enquiryQuery, enquirySummary, trafficQuery, trafficSeries, type TrafficRow } from "../lib/traffic";
 
 async function checkTraffic() {
     const sql = visitorStore();
@@ -46,6 +46,30 @@ async function checkTraffic() {
     assert.equal(thirty.trend[0].count, 1);
     assert(thirty.pages.some(item => item.label === "/old"));
     assert(!thirty.pages.some(item => item.label === "/legacy"));
+    const [, initial, , thisDay, thisWeek] = await sql.transaction([
+        sql`CREATE TEMP TABLE portfolio_enquiries (
+            browser_hash text, occurred_at timestamptz, kind text, action_page text, source_page text
+        ) ON COMMIT DROP`,
+        enquiryQuery(sql, 7),
+        sql`INSERT INTO pg_temp.portfolio_enquiries VALUES
+            ('a', now(), 'whatsapp', '/services', '/services'),
+            ('a', now(), 'whatsapp', '/services', '/services'),
+            ('a', now(), 'form', '/contact', '/services'),
+            ('b', now(), 'form', '/contact', '/services'),
+            ('c', now(), 'whatsapp', '/', '/'),
+            ('d', now() - interval '1 day', 'form', '/', '/')`,
+        enquiryQuery(sql, 1),
+        enquiryQuery(sql, 7),
+    ]);
+    assert.equal(enquirySummary(initial).total.visitors, 0);
+    assert.deepEqual(enquirySummary(initial).sources, []);
+    const enquiries = enquirySummary(thisDay);
+    assert.deepEqual(enquiries.total, { path: "", visitors: 3, whatsapp: 2, forms: 2, clicks: 3, submissions: 2 });
+    assert.deepEqual(enquiries.sources[0], {
+        path: "/services", visitors: 2, whatsapp: 1, forms: 2, clicks: 2, submissions: 2,
+    });
+    assert.equal(enquiries.actions[0].path, "/contact");
+    assert.equal(enquirySummary(thisWeek).total.forms, 3);
     console.log("Analytics totals, repeat visits, IST boundaries and empty ranges passed");
 }
 

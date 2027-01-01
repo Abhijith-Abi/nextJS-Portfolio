@@ -21,6 +21,7 @@ import {
 import { SectionWrapper } from "./SectionWrapper";
 import { faqAnswerText, homeFaqs, searchFaqs } from "../lib/faq";
 import { prepareWhatsAppMessage } from "../lib/send-message";
+import { recordEnquiry } from "../lib/visit";
 import { SITE_URL } from "../lib/site";
 
 /** Extra SubmitEvent members added by WebMCP (Chrome early preview). */
@@ -129,6 +130,7 @@ export function FAQSection() {
                 subject: "New FAQ Question",
             });
             setWhatsappLink(url);
+            recordEnquiry("whatsapp");
             setAsk(emptyAsk);
             if (native.agentInvoked) {
                 native.respondWith?.(Promise.resolve("Question prepared. Confirm sending in WhatsApp."));

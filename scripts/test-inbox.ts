@@ -3,7 +3,21 @@ import test from "node:test";
 import { deleteMessage, loadMessages } from "../app/msg/actions";
 import { signIn } from "../app/visitors/actions";
 import { visitorDetails } from "../lib/visitor-details";
-import { landingSource, viewDetails } from "../lib/visit";
+import { enquiryDetails, landingSource, viewDetails } from "../lib/visit";
+
+test("enquiries accept only public pages, form routes and supported actions", () => {
+    const id = "dcedb875-1747-4a87-bb2d-e6253aa508bb";
+    const pages = new Set(["/", "/services", "/contact"]);
+    const h = new Headers({ "x-enquiry-id": id, "x-enquiry-kind": "form", "x-enquiry-from": "/services" });
+    assert.deepEqual(enquiryDetails(h, "/contact", pages), { id, kind: "form", source: "/services" });
+    assert.equal(enquiryDetails(h, "/services", pages), null);
+    h.set("x-enquiry-kind", "whatsapp");
+    assert.equal(enquiryDetails(h, "/visitors", pages), null);
+    h.set("x-enquiry-from", "/services?query=private");
+    assert.equal(enquiryDetails(h, "/contact", pages)?.source, "/contact");
+    h.set("x-enquiry-kind", "unknown");
+    assert.equal(enquiryDetails(h, "/", pages), null);
+});
 
 test("only a referring domain or recognised campaign label is collected", () => {
     const url = new URL("https://abisolutions.in/services?utm_source=person%40example.org");

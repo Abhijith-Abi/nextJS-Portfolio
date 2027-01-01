@@ -463,15 +463,6 @@ html[data-intro-pending] .intro-cover {
         #090f22 var(--intro-cover) 66% 52% / cover no-repeat;
 }
 html[data-intro-pending] { overflow: hidden; }
-@media screen and (max-width: 639px) {
-    /* The opaque opening covers the work gallery. Avoid decoding its lazy
-       thumbnails until Skip or the fade. Preserve deep links and replays. */
-    html[data-intro-pending]:not(:has(:target)) #projects,
-    body:has(dialog[data-festival-intro][open]:not([data-demo])[data-ending="false"]):not(:has(:target)) #projects {
-        content-visibility: hidden;
-        contain-intrinsic-block-size: auto 68rem;
-    }
-}
 .intro-cover span { line-height: 44px; font-weight: 800; letter-spacing: -.055em; text-shadow: 0 1px 6px #000a; }
 #skip-cover {
     min-height: 44px;

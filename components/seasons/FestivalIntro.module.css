@@ -178,3 +178,15 @@
     .caption h2 { font-size: 12px; }
     .caption p { font-size: clamp(13px, 3.55dvh, 18px); margin-top: .25em; }
 }
+
+@media (max-height: 400px) {
+    .start { top: 41%; min-height: 44px; }
+    .caption { bottom: max(2dvh, env(safe-area-inset-bottom)); }
+    .caption span { font-size: 1.15rem; }
+    .caption h2 { padding-block: .16em; }
+}
+@media (max-width: 360px) {
+    .toolbar { gap: 4px; }
+    .brand { font-size: 13px; white-space: nowrap; }
+    .toolbar > button { padding-inline: 8px; }
+}

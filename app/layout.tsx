@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Plus_Jakarta_Sans, JetBrains_Mono } from "next/font/google";
+import { Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import { GoogleAnalytics } from "../components/GoogleAnalytics";
 import { PreviewWidget } from "../components/PreviewWidget";
@@ -21,13 +21,6 @@ const festivalCover = openingScript(new Date().getUTCFullYear());
 const plusJakarta = Plus_Jakarta_Sans({
     subsets: ["latin"],
     variable: "--font-inter",
-    display: "swap",
-});
-
-const jetbrainsMono = JetBrains_Mono({
-    subsets: ["latin"],
-    variable: "--font-space",
-    preload: false,
     display: "swap",
 });
 
@@ -211,7 +204,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             lang="en-IN"
             data-scroll-behavior="smooth"
             suppressHydrationWarning
-            className={`light ${plusJakarta.variable} ${jetbrainsMono.variable}`}
+            className={`light ${plusJakarta.variable}`}
         >
             <head>
                 <link rel="sitemap" type="application/xml" title="Sitemap" href="/sitemap.xml" />
@@ -235,6 +228,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 >
                     Skip to main content
                 </a>
+                <div className="intro-cover" aria-hidden />
                 <PageFx />
                 <SwCleanup />
                 <CommandPalette />

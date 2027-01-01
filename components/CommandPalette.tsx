@@ -101,7 +101,7 @@ export function CommandPalette() {
             className="fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none bg-transparent p-3 pt-[6vh] text-ink backdrop:bg-black/60 backdrop:backdrop-blur-sm sm:px-6 sm:pt-[12vh]"
         >
             {open && (
-                <div className="command-panel mx-auto w-full max-w-2xl overflow-hidden rounded-2xl border border-line2 bg-surface shadow-2xl"
+                <div className="command-panel mx-auto flex max-h-full w-full flex-col max-w-2xl overflow-hidden rounded-2xl border border-line2 bg-surface shadow-2xl"
                 >
                     <div className="flex items-center border-b border-line px-4 py-3 sm:px-5 sm:py-4">
                         <Search className="h-5 w-5 shrink-0 text-accent" />
@@ -146,7 +146,7 @@ export function CommandPalette() {
                         role="listbox"
                         aria-label="Commands"
                         data-lenis-prevent
-                        className="max-h-[55dvh] space-y-1 overflow-y-auto overscroll-contain p-2 sm:max-h-[58dvh] sm:p-3"
+                        className="min-h-0 max-h-[55dvh] space-y-1 overflow-y-auto overscroll-contain p-2 sm:max-h-[58dvh] sm:p-3"
                     >
                         {filtered.map(({ href, title, icon: Icon, description }, index) => {
                             const selected = selectedIndex === index;
@@ -171,7 +171,7 @@ export function CommandPalette() {
                         })}
                     </div>
                     {!filtered.length && <p role="status" className="px-3 pb-10 pt-6 text-center text-sm text-ink-muted">No matching commands</p>}
-                    <div className="flex gap-4 border-t border-line bg-surface2 px-5 py-3 font-mono text-xs text-ink-muted">
+                    <div className="hidden flex-wrap gap-4 border-t border-line bg-surface2 sm:flex px-5 py-3 font-mono text-xs text-ink-muted">
                         <span>↑↓ Navigate</span><span>↵ Select</span><span>Esc Close</span>
                     </div>
                 </div>

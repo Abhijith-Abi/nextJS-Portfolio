@@ -1,14 +1,14 @@
 "use client";
 
 import { ReactNode, useEffect, useRef } from "react";
-import { useMotionPreference } from "./fx/motion";
+import { useDesktopMotion } from "./fx/motion";
 
 export function SmoothScroll({ children }: { children: ReactNode }) {
     const bar = useRef<HTMLDivElement>(null);
-    const prefersReduced = useMotionPreference();
+    const enabled = useDesktopMotion();
 
     useEffect(() => {
-        if (prefersReduced || window.matchMedia("(pointer: coarse)").matches) return;
+        if (!enabled) return;
         let active = true;
         let release: (() => void) | undefined;
         import("./fx/desktop").then(({ setupScroll }) => {
@@ -18,13 +18,13 @@ export function SmoothScroll({ children }: { children: ReactNode }) {
             active = false;
             release?.();
         };
-    }, [prefersReduced]);
+    }, [enabled]);
 
     return (
         <>
             <div
                 aria-hidden
-                hidden={prefersReduced}
+                hidden={!enabled}
                 className="pointer-events-none fixed inset-x-0 top-0 z-[90] h-[2px]"
             >
                 <div

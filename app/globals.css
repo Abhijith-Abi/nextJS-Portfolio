@@ -48,6 +48,7 @@ html.lenis body {
 }
 
 :root {
+    --font-space: ui-monospace, "SFMono-Regular", Consolas, "Liberation Mono", monospace;
     --font-display: var(--font-inter);
     background-color: rgb(var(--bg));
 }
@@ -392,7 +393,7 @@ main h1:not(#hero-title) {
     overflow-wrap: anywhere;
 }
 
-section[id] { scroll-margin-top: 56px; }
+section[id] { scroll-margin-top: 5rem; }
 html:has(dialog[open]) { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) {
     html, body { scroll-behavior: auto; }

@@ -37,6 +37,7 @@ function ProjectPreview({ project }: { project: Project }) {
             >
                 <span className="block overflow-hidden rounded-2xl border border-line bg-surface2 shadow-soft">
                     <Image
+                        fetchPriority="low"
                         key={project.image}
                         src={project.image}
                         alt={`${project.name} website preview`}
@@ -152,6 +153,7 @@ export function WorksSection() {
                                             }`}
                                         >
                                             <Image
+                                                fetchPriority="low"
                                                 src={project.image}
                                                 alt=""
                                                 fill

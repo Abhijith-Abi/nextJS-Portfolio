@@ -31,6 +31,10 @@ try {
         assert.equal(await page.evaluate(() => performance.getEntriesByType("resource")
             .some(entry => entry.name.includes("/painted-intros/"))), false);
         assert.equal(await page.locator('a[href="/services/web-development"]').first().isVisible(), true);
+        const prices = page.getByRole("table", { name: "Typical price ranges" });
+        assert.equal(await prices.getByRole("rowheader").count(), 3);
+        assert(await prices.evaluate(table => [...table.querySelectorAll("tbody td")].every(cell =>
+            cell.getBoundingClientRect().right <= innerWidth && cell.scrollWidth <= cell.clientWidth)));
         await page.goto(origin, { waitUntil: "domcontentloaded" });
         await page.locator('html[data-festival="christmas"]').waitFor({ state: "attached" });
         if (!mobile) await page.locator("[data-skip-intro]").click();
@@ -54,7 +58,7 @@ try {
             const image = page.locator(id ? ".festival-landscape img" : ".hero-scene img");
             await image.evaluate(img => img.decode());
             if (mobile) {
-                assert.equal(await image.evaluate(img => new URL(img.currentSrc).pathname), "/seasons/compact/" + file + ".webp");
+                assert.equal(await image.evaluate(img => new URL(img.currentSrc).pathname), "/seasons/compact/" + file + ".avif");
             }
             assert.equal(await image.getAttribute("src"), id ? "/seasons/landscapes/" + file + ".webp" : "/seasons/studio.webp");
             assert.equal(await page.locator("[data-visit], .atmosphere, .winter, [data-intro-pending], [data-festival-intro]").count(), 0);

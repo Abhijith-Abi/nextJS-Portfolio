@@ -16,21 +16,21 @@ export const PRICE_ROWS = [
 
 export function PriceTable() {
     return (
-        <div className="overflow-x-auto rounded-2xl border border-line bg-surface" tabIndex={0} role="region" aria-label="Typical price ranges">
-            <table className="w-full min-w-[34rem] text-left text-sm">
-                <thead>
-                    <tr className="border-b border-line text-ink">
-                        <th scope="col" className="p-4 font-bold">Project type</th>
-                        <th scope="col" className="p-4 font-bold">Typical range</th>
-                        <th scope="col" className="p-4 font-bold">What it covers</th>
+        <div className="rounded-2xl border border-line bg-surface">
+            <table role="table" aria-label="Typical price ranges" className="w-full text-left text-sm">
+                <thead role="rowgroup" className="max-sm:sr-only">
+                    <tr role="row" className="border-b border-line text-ink">
+                        <th role="columnheader" scope="col" className="p-4 font-bold">Project type</th>
+                        <th role="columnheader" scope="col" className="p-4 font-bold">Typical range</th>
+                        <th role="columnheader" scope="col" className="p-4 font-bold">What it covers</th>
                     </tr>
                 </thead>
-                <tbody>
+                <tbody role="rowgroup">
                     {PRICE_ROWS.map(([type, range, covers]) => (
-                        <tr key={type} className="border-b border-line last:border-0">
-                            <th scope="row" className="p-4 font-medium text-ink">{type}</th>
-                            <td className="p-4 text-ink">{range}</td>
-                            <td className="p-4 text-ink-muted">{covers}</td>
+                        <tr role="row" key={type} className="border-b border-line last:border-0 max-sm:grid max-sm:gap-1 max-sm:p-4">
+                            <th role="rowheader" scope="row" className="font-semibold text-ink sm:p-4">{type}</th>
+                            <td role="cell" className="max-sm:font-semibold max-sm:text-accent sm:p-4">{range}</td>
+                            <td role="cell" className="text-ink-muted sm:p-4">{covers}</td>
                         </tr>
                     ))}
                 </tbody>

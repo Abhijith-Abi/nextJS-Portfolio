@@ -2,13 +2,13 @@
 
 import { useEffect } from "react";
 import { usePathname } from "next/navigation";
-import { useMotionPreference } from "./motion";
+import { useDesktopMotion } from "./motion";
 
 export function PageFx() {
     const pathname = usePathname();
-    const reduced = useMotionPreference();
+    const enabled = useDesktopMotion();
     useEffect(() => {
-        if (reduced || window.matchMedia("(pointer: coarse)").matches) return;
+        if (!enabled) return;
         let active = true;
         let release: (() => void) | undefined;
         import("./desktop").then(({ setupScenes }) => {
@@ -18,6 +18,6 @@ export function PageFx() {
             active = false;
             release?.();
         };
-    }, [pathname, reduced]);
+    }, [pathname, enabled]);
     return null;
 }

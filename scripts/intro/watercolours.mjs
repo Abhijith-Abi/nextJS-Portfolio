@@ -54,7 +54,8 @@ const custom = {
 };
 const output = "public/painted-intros";
 const cache = mkdtempSync(join(tmpdir(), "watercolour-films-"));
-const ids = process.argv.slice(2);
+const postersOnly = process.argv.includes("--posters-only");
+const ids = process.argv.slice(2).filter(arg => arg !== "--posters-only");
 const ffmpeg = (...args) => execFileSync("ffmpeg", ["-hide_banner", "-loglevel", "error", "-y", ...args], { stdio: "inherit" });
 
 try {
@@ -64,6 +65,8 @@ try {
         const frames = custom[id] ?? sequences[scenes[id].art];
         if (new Set(frames).size !== 3) throw new Error("Expected three paintings for " + id);
         const pictures = frames.map(name => `public/seasons/landscapes/${name}.webp`);
+        await sharp(pictures[0]).resize(630).webp({ quality: 55, effort: 6 }).toFile(`${output}/${id}.webp`);
+        if (postersOnly) continue;
         const cues = script.dialogueCues(id);
         const [first, second] = cues.slice(id === "new-year" ? 2 : 1).map(cue => cue.at);
         const reel = join(cache, [...frames, first, second].join("_") + ".mp4");
@@ -76,7 +79,6 @@ try {
             ffmpeg(...inputs, "-filter_complex", filter, "-map", "[out]", "-t", "16",
                 "-c:v", "libx264", "-preset", "fast", "-crf", "26", "-g", "240", reel);
         }
-        await sharp(pictures[0]).resize(768).webp({ quality: 72 }).toFile(`${output}/${id}.webp`);
         // Copy the local Malayalam and English narration and timed subtitles losslessly.
         ffmpeg("-i", reel, "-i", `public/intros/${id}.mp4`, "-map", "0:v", "-map", "1:a", "-map", "1:s?",
             "-c", "copy", "-movflags", "+faststart", `${output}/${id}.mp4`);

@@ -8,11 +8,15 @@ import { useFestival } from "./FestivalProvider";
 import { scenes, greeting, landscapeUrl } from "./themes";
 
 export function FestivalLandscape({ festival }: { festival: FestivalId }) {
+    const art = scenes[festival].art;
     return (
         <div className="festival-landscape" aria-hidden>
             <picture>
-                <source media={compactMedia} srcSet={`/seasons/compact/${scenes[festival].art}.webp`} />
-                <source media={wideMedia} srcSet={`/seasons/wide/${scenes[festival].art}.webp`} />
+                <source type="image/avif" media={compactMedia} srcSet={`/seasons/compact/${art}.avif`} />
+                <source type="image/avif" media={wideMedia} srcSet={`/seasons/wide/${art}.avif`} />
+                <source type="image/avif" srcSet={`/seasons/landscapes/${art}.avif`} />
+                <source media={compactMedia} srcSet={`/seasons/compact/${art}.webp`} />
+                <source media={wideMedia} srcSet={`/seasons/wide/${art}.webp`} />
                 <Image unoptimized src={landscapeUrl(festival)} width={1536} height={1024}
                     alt="" loading="eager" fetchPriority="high" />
             </picture>
@@ -32,6 +36,8 @@ export function SeasonalPortrait() {
     if (!ready) return null;
     if (!festival) return (
         <picture>
+            <source type="image/avif" media={studioMedia} srcSet="/seasons/compact/studio.avif" />
+            <source type="image/avif" srcSet="/seasons/studio.avif" />
             <source media={studioMedia} srcSet="/seasons/compact/studio.webp" />
             <Image unoptimized src="/seasons/studio.webp" width={1080} height={1080} loading="eager" fetchPriority="high"
                 className="portrait" alt="Abhijith at his laptop with a little robot in the studio" />

@@ -9,6 +9,7 @@ export function ProfileSection() {
             <div className="container-width grid items-center gap-8 md:grid-cols-[2fr_3fr] md:gap-[6%]">
                 <div data-portrait className="aspect-square w-full max-w-lg justify-self-center overflow-hidden rounded-2xl bg-surface2">
                     <Image
+                        fetchPriority="low"
                         src="/photos/abhijith-pa-hero-hoodie.webp"
                         alt="Abhijith P A"
                         width={1400}

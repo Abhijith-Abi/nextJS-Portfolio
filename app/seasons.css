@@ -120,7 +120,7 @@ html.dark { --accent: var(--night-edition); --accent2: var(--night-edition); }
     overscroll-behavior: contain;
 }
 .command-panel, .theme-dialog[open], .mobile-menu[open] { animation: appear .35s cubic-bezier(.2,.75,.25,1) both; }
-.mobile-menu { margin-top: 12px; border-radius: 1.5rem; }
+.mobile-menu { margin-top: max(12px, env(safe-area-inset-top)); border-radius: 1.5rem; }
 .mobile-menu::backdrop { background: #0c12207a; backdrop-filter: blur(6px); }
 .mobile-menu .nav-link { font-size: 1.6rem; letter-spacing: -.045em; }
 .mobile-menu .nav-contact { margin-top: 1rem; }
@@ -179,11 +179,6 @@ html[data-festival] .hero .hero-scene::before { display: none; }
     min-height: clamp(675px, 87svh, 965px);
     padding-block: clamp(7.8rem, 15vh, 10rem) clamp(6rem, 11vh, 9rem);
 }
-.hero-copy > * { animation: introduce .68s cubic-bezier(.18,.75,.25,1) both; }
-@keyframes introduce {
-    from { opacity: .75; transform: translateY(10px); }
-    to { opacity: 1; transform: none; }
-}
 .availability {
     display: inline-flex;
     align-items: center;
@@ -207,7 +202,6 @@ html[data-festival] .hero .hero-scene::before { display: none; }
     font-weight: 780;
     letter-spacing: -.04em;
     line-height: 1.12;
-    animation-delay: .055s;
 }
 .hero-role {
     display: block;
@@ -218,7 +212,6 @@ html[data-festival] .hero .hero-scene::before { display: none; }
     font-weight: 650;
     line-height: 1.25;
     letter-spacing: -.032em;
-    animation-delay: .1s;
 }
 #hero-summary {
     max-width: 29em;
@@ -228,12 +221,11 @@ html[data-festival] .hero .hero-scene::before { display: none; }
     font-weight: 450;
     color: rgb(var(--ink-muted));
     letter-spacing: -.01em;
-    animation-delay: .15s;
     text-wrap: pretty;
 }
 #hero-summary a { font-weight: 650; color: rgb(var(--ink)); }
 #hero-summary a:hover { color: rgb(var(--accent)); }
-.hero-actions { margin-top: 2rem; animation-delay: .2s; }
+.hero-actions { margin-top: 2rem; }
 .hero-actions a {
     gap: 14px;
     padding: 0 1.55rem;
@@ -243,7 +235,7 @@ html[data-festival] .hero .hero-scene::before { display: none; }
     transition: transform .25s, box-shadow .25s, background-color .25s;
 }
 .hero-actions a:hover { transform: translateY(-3px); box-shadow: 0 8px 24px -10px rgb(var(--ink) / .32); }
-.hero-social { gap: .4rem; margin: 2rem 0 0 -.55rem; animation-delay: .25s; }
+.hero-social { gap: .4rem; margin: 2rem 0 0 -.55rem; }
 .hero-social a {
     padding: .55rem;
     color: rgb(var(--ink) / .85);
@@ -316,11 +308,11 @@ html[data-festival] .hero .hero-scene::before { display: none; }
     .wordmark img { width: 30px; }
     .site-header nav { width: 91%; }
     .hero-layout { grid-template-columns: minmax(0,1fr); text-align: center; gap: 1.25rem; padding-block: 5.65rem 4.75rem; }
-    .hero-copy { max-width: 30rem; margin-inline: auto; }
+    .hero-copy { width: min(100%, 30rem); margin-inline: auto; }
     #hero-title { font-size: min(14.4vw, 4.35rem); }
     .hero-role { font-size: min(4.94vw, 1.35rem); }
     #hero-summary { max-width: 27em; margin-inline: auto; text-wrap: balance; line-height: 1.6; }
-    .hero-actions, .hero-social { justify-content: center; }
+    .hero-actions, .hero-social { justify-content: center; flex-wrap: wrap; }
     .hero-social { margin: 1rem 0 0; gap: .15rem; }
     .hero-location { font-size: .78rem; padding-left: .85rem; }
     .hero-scene { width: min(80vw, clamp(15rem, 100svh - 34.4rem, 23rem)); }
@@ -345,6 +337,35 @@ html[data-festival] .hero .hero-scene::before { display: none; }
     .hero-actions a { padding-inline: .75rem; gap: 6px; font-size: .82rem; }
     .nav-icon { width: 40px; height: 44px; }
     .wordmark img { width: 26px; }
+}
+
+/* Keep both actions in reach when a phone is rotated or a laptop is short. */
+@media (min-width: 768px) and (max-height: 740px) {
+    .hero-layout { min-height: 100svh; padding-block: 6.5rem 3rem; }
+    .hero-scene { width: min(100%, 65svh); }
+    .hero-actions, .hero-social { margin-top: 1.25rem; }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+    .site-header, .site-header.is-scrolled { padding-block: max(.25rem, env(safe-area-inset-top)) .25rem; }
+    .hero-layout { min-height: 0; padding-block: 4.25rem 1rem; }
+    #hero-title { font-size: clamp(2rem, 9svh, 3rem); margin-top: .12em; }
+    .hero-role { font-size: 1rem; }
+    #hero-summary { margin-top: .6rem; line-height: 1.45; font-size: .9rem; }
+    .hero-actions, .hero-social { margin-top: .85rem; }
+    .hero-actions a { min-height: 44px; padding-inline: .85rem; gap: .4rem; }
+    .mobile-menu nav { display: grid; grid-template-columns: 1fr 1fr; column-gap: 1.25rem; }
+    .mobile-menu .nav-link { font-size: 1.1rem; }
+    .mobile-menu .nav-contact { margin-top: 0; justify-self: start; }
+    .command-panel > :last-child { display: none; }
+}
+@media (min-width: 768px) and (max-width: 1023px) {
+    .festival-landscape :is(img, span) { width: 77%; }
+    .hero-actions { gap: .7rem; }
+    .hero-actions a { padding-inline: 1rem; }
+}
+@media (max-width: 370px) {
+    .hero-social { column-gap: 0; }
+    .hero-location { margin-left: .3rem; padding-left: .65rem; }
 }
 
 .tech-band {
@@ -420,13 +441,27 @@ html[data-festival="may-day"] {
     --night-edition: 255 132 110;
 }
 
+/* Keep the artwork ready for Skip without painting a second masked,
+   full-size landscape under the opaque film. Restore it before the fade. */
+html[data-intro-pending] .festival-landscape,
+body:has(dialog[data-festival-intro][open][data-ending="false"]) .festival-landscape {
+    content-visibility: hidden;
+}
+
 /* Cover the gap between the cached page and the first painted frame. */
-html[data-intro-pending]::after {
-    content: "";
+html[data-intro-pending] .intro-cover {
     position: fixed;
     inset: 0;
     z-index: 1000;
     background: linear-gradient(#08140f8f, transparent 20%, transparent 60%, #0a1418b8 86%, #081217ed),
         #090f22 var(--intro-cover) 66% 52% / cover no-repeat;
     pointer-events: none;
+}
+
+@media (max-aspect-ratio: 1/1) {
+    html[data-intro-pending] .intro-cover {
+        background-image: linear-gradient(#08140f91, transparent 19%, transparent 54%, #0b161bc9 82%, #081217ed),
+            var(--intro-cover);
+    }
+    html[data-festival="new-year"][data-intro-pending] .intro-cover { background-position: 60% center; }
 }

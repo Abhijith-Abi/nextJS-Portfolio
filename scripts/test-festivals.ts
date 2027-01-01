@@ -37,7 +37,9 @@ test("the pre-paint cover matches the active film and never runs on regular days
                     style: { setProperty(name: string, value: string) { if (name === "--intro-cover") cover = value; } }, setAttribute() {},
                 } },
             });
-            assert.equal(preloads.length, expected ? 2 : 1);
+            assert.equal(preloads.length, 1);
+            if (expected) assert.equal(preloads[0], "/painted-intros/" + expected + ".webp");
+            else assert.equal(preloads[0], "/seasons/studio.avif");
             assert.ok(preloads.every(url => existsSync("public" + url)), preloads.join(", "));
             assert.equal(cover, expected ? "url(/painted-intros/" + expected + ".webp)" : undefined, day);
         }

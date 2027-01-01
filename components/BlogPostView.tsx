@@ -63,6 +63,7 @@ function GeneratedCover({ post }: { post: BlogPost }) {
 
 export function BlogPostView({ post }: { post: BlogPost }) {
     const extras = postExtras[post.slug];
+    const comparison = extras?.table;
     const sources = post.sources ?? extras?.sources ?? [];
     return (
         <article>
@@ -136,23 +137,28 @@ export function BlogPostView({ post }: { post: BlogPost }) {
                         <section className="mb-12 rounded-2xl border border-line bg-surface p-6 sm:p-8">
                             <h2 className="font-display text-2xl font-bold tracking-tight">{extras.question}</h2>
                             <p className="mt-3 text-[17px] leading-[1.75]">{extras.answer}</p>
-                            {extras.table && (
-                                <div className="mt-6 overflow-x-auto" tabIndex={0} role="region" aria-label={extras.table.caption}>
-                                    <table className="w-full min-w-[28rem] text-left text-sm [overflow-wrap:normal]">
-                                        <caption className="sr-only">{extras.table.caption}</caption>
-                                        <thead>
-                                            <tr className="border-b border-line">
-                                                {extras.table.head.map((h) => (
-                                                    <th key={h} scope="col" className="py-3 pr-4 font-bold">{h}</th>
+                            {comparison && (
+                                <div className="mt-6">
+                                    <table role="table" className="w-full text-left text-sm">
+                                        <caption className="sr-only">{comparison.caption}</caption>
+                                        <thead role="rowgroup" className="max-sm:sr-only">
+                                            <tr role="row" className="border-b border-line">
+                                                {comparison.head.map((h) => (
+                                                    <th role="columnheader" key={h} scope="col" className="py-3 pr-4 font-bold">{h}</th>
                                                 ))}
                                             </tr>
                                         </thead>
-                                        <tbody>
-                                            {extras.table.rows.map(([first, ...rest]) => (
-                                                <tr key={first} className="border-b border-line last:border-0">
-                                                    <th scope="row" className="py-3 pr-4 font-medium">{first}</th>
+                                        <tbody role="rowgroup">
+                                            {comparison.rows.map(([first, ...rest]) => (
+                                                <tr role="row" key={first} className="border-b border-line last:border-0 max-sm:grid max-sm:gap-2 max-sm:py-4">
+                                                    <th role="rowheader" scope="row" className="font-semibold sm:py-3 sm:pr-4">{first}</th>
                                                     {rest.map((c, i) => (
-                                                        <td key={i} className="py-3 pr-4 text-ink-muted">{c}</td>
+                                                        <td role="cell" key={i} className="text-ink-muted sm:py-3 sm:pr-4">
+                                                            <span aria-hidden className="block text-xs font-semibold text-accent sm:hidden">
+                                                                {comparison.head[i + 1]}
+                                                            </span>
+                                                            {c}
+                                                        </td>
                                                     ))}
                                                 </tr>
                                             ))}

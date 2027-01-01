@@ -25,6 +25,12 @@ try {
         await page.route("**/*", route => route.request().url().startsWith(origin + "/")
             ? route.continue() : route.fulfill({ status: 200, body: "" }));
         await page.clock.install({time: new Date("2026-12-25T03:00:00Z")});
+        // A service enquiry should never have to pass through a festival film.
+        await page.goto(origin + "/services", { waitUntil: "networkidle" });
+        assert.equal(await page.locator("[data-festival-intro], [data-intro-pending]").count(), 0);
+        assert.equal(await page.evaluate(() => performance.getEntriesByType("resource")
+            .some(entry => entry.name.includes("/painted-intros/"))), false);
+        assert.equal(await page.locator('a[href="/services/web-development"]').first().isVisible(), true);
         await page.goto(origin, { waitUntil: "domcontentloaded" });
         await page.locator('html[data-festival="christmas"]').waitFor({ state: "attached" });
         if (!mobile) await page.locator("[data-skip-intro]").click();
@@ -57,6 +63,8 @@ try {
         };
         assert.equal(await page.locator("body").evaluate(el => getComputedStyle(el).backgroundColor), "rgb(255, 255, 255)");
         await verify("christmas", "christmas");
+        const quote = page.locator("#home").getByRole("link", { name: "Get a quote" });
+        assert.equal(await quote.getAttribute("href"), "#contact");
         await page.locator("button.festival-greeting").click();
         await page.getByText("Merry Christmas!").waitFor();
         if (!mobile) {

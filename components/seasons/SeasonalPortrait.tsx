@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useEffect, useState } from "react";
-import { studioMedia } from "../../lib/festival-opening";
+import { studioMedia, compactMedia, wideMedia } from "../../lib/hero-media";
 import type { FestivalId } from "../../lib/festivals";
 import { useFestival } from "./FestivalProvider";
 import { scenes, greeting, landscapeUrl } from "./themes";
@@ -11,7 +11,8 @@ export function FestivalLandscape({ festival }: { festival: FestivalId }) {
     return (
         <div className="festival-landscape" aria-hidden>
             <picture>
-                <source media="(max-width: 767px)" srcSet={`/seasons/compact/${scenes[festival].art}.webp`} />
+                <source media={compactMedia} srcSet={`/seasons/compact/${scenes[festival].art}.webp`} />
+                <source media={wideMedia} srcSet={`/seasons/wide/${scenes[festival].art}.webp`} />
                 <Image unoptimized src={landscapeUrl(festival)} width={1536} height={1024}
                     alt="" loading="eager" fetchPriority="high" />
             </picture>

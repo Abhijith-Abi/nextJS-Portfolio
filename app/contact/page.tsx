@@ -8,9 +8,9 @@ import { Footer } from "../../components/Footer";
 
 const page = pageMetadata({
     path: "/contact",
-    title: "Contact",
+    title: "Request a freelance project quote",
     description:
-        "Discuss a website, business application or AI project with Abhijith P A at Abi Solutions. Get in touch by email, phone, WhatsApp or the contact form.",
+        "Tell Abhijith P A about your website, software or AI project. Request a quote by WhatsApp, phone or email in English or Malayalam.",
     schema: { "@type": "ContactPage", mainEntity: { "@id": SCHEMA_IDS.person } },
 });
 

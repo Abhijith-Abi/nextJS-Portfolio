@@ -1,106 +1,11 @@
-"use client";
-
-import { Fragment, type ReactNode, useRef } from "react";
-import { gsap, useIsoLayoutEffect } from "./gsap";
-
-type Scene = "projects" | "about" | "skills" | "experience";
-
-/** Drive each reveal from a stationary frame, never the node being transformed. */
-function enter(frame: Element, end = 68) {
-    return gsap.timeline({
-        defaults: { duration: 1, ease: "power2.out" },
-        scrollTrigger: {
-            trigger: frame,
-            start: "clamp(top 98%)",
-            end: `clamp(top ${end}%)`,
-            scrub: true,
-        },
-    });
-}
-
-function animate(scene: Scene, section: HTMLElement) {
-    const title = section.querySelector("h2")!;
-    if (scene === "projects") {
-        enter(title, 74).from(title.querySelectorAll("[data-word]"), {
-            yPercent: 102, rotation: -3, transformOrigin: "left bottom", stagger: 0.09,
-        });
-        const screen = section.querySelector("[data-screen]")!;
-        // The link stays in place while its screen opens toward the visitor.
-        enter(screen, 50).from(screen.firstElementChild, {
-            transformOrigin: "center bottom",
-            transformPerspective: 1400,
-            rotationX: 23,
-            scale: 0.88,
-        });
-        const caption = section.querySelector("article p")!;
-        enter(caption).from(section.querySelectorAll("article p"), {
-            opacity: 0.7, y: 18, stagger: 0.18,
-        });
-    } else {
-        enter(title, 78).from(title.querySelectorAll("[data-word]"), {
-            yPercent: 18, opacity: .62, stagger: .07,
-        });
-    }
-
-    if (scene === "about") {
-        const frame = section.querySelector("[data-portrait]")!;
-        enter(frame, 48).fromTo(frame,
-            { clipPath: "inset(4% 20% 4% 20% round 50%)" },
-            { clipPath: "inset(0% 0% 0% 0% round 0%)" });
-        // Keep the top edge of the photo anchored so hair stays in frame.
-        gsap.from(frame.querySelector("img"), {
-            scale: 1.18, transformOrigin: "50% 0%", ease: "none",
-            scrollTrigger: { trigger: frame, start: "top bottom", end: "bottom 20%", scrub: true },
-        });
-        section.querySelectorAll("p, ul").forEach((line) => {
-            enter(line).from(line, { x: 42, opacity: 0.7 });
-        });
-    }
-
-    if (scene === "skills") {
-        section.querySelectorAll("dl > div").forEach((row) => {
-            enter(row, 62)
-                .from(row.querySelector("svg"), { scale: 0.35, rotation: -58 }, 0)
-                .from(row.querySelectorAll("dd"), { y: 24, opacity: 0.7, stagger: 0.18 }, 0.06)
-                .fromTo(row.querySelector("[data-sweep]"),
-                    { scaleX: 0, opacity: 0.8 },
-                    { scaleX: 1, opacity: 0, ease: "power1.inOut" }, 0);
-        });
-    }
-
-    if (scene === "experience") {
-        const history = section.querySelector("[data-history]")!;
-        enter(history, 60)
-            .from(history.querySelectorAll("[data-employer]"), {
-                x: -24, opacity: 0.4, stagger: 0.12,
-            })
-            .from(history.querySelector("[data-art] svg"), { xPercent: 18, opacity: 0 }, 0);
-    }
-
-}
+import { Fragment, type ReactNode } from "react";
+import type { Scene } from "./desktop";
 
 type SceneProps = { id: Scene; className: string; children: ReactNode };
 
-/** Server-rendered children stay readable before hydration and without JS. */
 export function ScrollScene({ id, className, children }: SceneProps) {
-    const ref = useRef<HTMLElement>(null);
-    useIsoLayoutEffect(() => {
-        const section = ref.current;
-        if (!section) return;
-        const media = gsap.matchMedia(section);
-        media.add({
-            motion: "(prefers-reduced-motion: no-preference)",
-            wide: "(min-width: 1024px)",
-        }, ({ conditions }) => {
-            if (conditions?.motion && conditions.wide && section.getBoundingClientRect().top >= innerHeight) {
-                animate(id, section);
-            }
-        });
-        return () => media.revert();
-    }, [id]);
-
     return (
-        <section ref={ref} id={id} aria-labelledby={`${id}-heading`} data-nofx className={className}>
+        <section id={id} aria-labelledby={`${id}-heading`} data-scroll-scene={id} className={className}>
             {children}
         </section>
     );

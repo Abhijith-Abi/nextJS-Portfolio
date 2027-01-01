@@ -27,6 +27,7 @@ const plusJakarta = Plus_Jakarta_Sans({
 const jetbrainsMono = JetBrains_Mono({
     subsets: ["latin"],
     variable: "--font-space",
+    preload: false,
     display: "swap",
 });
 

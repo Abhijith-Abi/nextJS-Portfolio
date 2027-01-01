@@ -28,34 +28,36 @@ function SocialLinks() {
 }
 
 export function Hero() {
-    const { festival } = useFestival();
+    const { festival, ready } = useFestival();
     return (
         <section id="home" className="hero relative isolate overflow-hidden">
+            {!ready && <div className="festival-landscape first-landscape" aria-hidden><span /></div>}
             {festival && <FestivalLandscape festival={festival} />}
             <div className="container-width hero-layout">
                 <div className="hero-copy">
                     <a href="#contact" className="availability" onClick={(e) => { e.preventDefault(); scrollToId("contact"); }}>
-                        <span aria-hidden /> Available for work
+                        <span aria-hidden /> Available for freelance projects
                     </a>
                     <h1 id="hero-title">
                         Abhijith P A<span className="text-accent">.</span>{" "}
-                        <span className="hero-role">Full Stack Developer &amp; AI Engineer in Wayanad, Kerala</span>
+                        <span className="hero-role">Freelance Web Developer &amp; AI Engineer in Wayanad, Kerala</span>
                     </h1>
                     <p id="hero-summary">
-                        I build web platforms, native Mac apps and AI tools.
-                        {" "}Founder of <Link prefetch={false} href="/abi-solutions">Abi Solutions</Link> and Senior Front-End Developer at <Link prefetch={false} href="/resume">AlgoBiz</Link>.
+                        I build <Link prefetch={false} href="/services/web-development">business websites</Link>,{" "}
+                        <Link prefetch={false} href="/services/ecommerce-development">online stores</Link> and custom apps.
+                        Work directly with me from the first call to launch, in Kerala or remotely.
                     </p>
                     <div className="hero-actions flex items-center gap-3 sm:gap-4">
-                        <a href="#projects" className="group btn-primary" onClick={(e) => { e.preventDefault(); scrollToId("projects"); }}>
+                        <a href="#contact" className="group btn-primary" onClick={(e) => { e.preventDefault(); scrollToId("contact"); }}>
+                            Get a quote <ArrowUpRight size={17} aria-hidden />
+                        </a>
+                        <a href="#projects" className="group btn-ghost" onClick={(e) => { e.preventDefault(); scrollToId("projects"); }}>
                             View my work <ArrowDown size={17} className="transition-transform group-hover:translate-y-0.5" />
                         </a>
-                        <Link prefetch={false} href="/resume" className="group btn-ghost">
-                            Résumé <ArrowUpRight size={17} className="transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
-                        </Link>
                     </div>
                     <SocialLinks />
                 </div>
-                <div className="hero-scene">
+                <div className={ready ? "hero-scene" : "hero-scene first-portrait"}>
                     <SeasonalPortrait key={festival ?? "studio"} />
                     <noscript><Image unoptimized src="/seasons/studio.webp" width={1080} height={1080} alt="Abhijith at his laptop" /></noscript>
                 </div>

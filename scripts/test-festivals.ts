@@ -1,4 +1,5 @@
 // Run with npm test
+import { existsSync } from "node:fs";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { calendarForYear, festivalIds, festivalTitles, getFestival, nextFestivalCheck, type FestivalId } from "../lib/festivals";
@@ -26,14 +27,18 @@ test("the pre-paint cover matches the active film and never runs on regular days
         for (const now of [at(day), at(day) + 12 * 3_600_000, at(day) + dayMs - 1]) {
             const expected = getFestival(new Date(now));
             let cover: string | undefined;
+            const preloads: string[] = [];
             const storage = { getItem: () => null };
             script.runInNewContext({
                 Date: { now: () => now }, location: { pathname: "/" }, matchMedia: () => ({ matches: false }),
                 localStorage: storage, sessionStorage: storage, setTimeout() {},
-                document: { hidden: false, cookie: "", documentElement: {
-                    style: { setProperty(_: string, value: string) { cover = value; } }, setAttribute() {},
+                document: { hidden: false, cookie: "", createElement: () => ({}),
+                    head: { append(link: { href: string }) { preloads.push(link.href); } }, documentElement: {
+                    style: { setProperty(name: string, value: string) { if (name === "--intro-cover") cover = value; } }, setAttribute() {},
                 } },
             });
+            assert.equal(preloads.length, expected ? 2 : 1);
+            assert.ok(preloads.every(url => existsSync("public" + url)), preloads.join(", "));
             assert.equal(cover, expected ? "url(/painted-intros/" + expected + ".webp)" : undefined, day);
         }
     }
@@ -156,7 +161,7 @@ test("festival guests vary without repeats and reserve quiet entrances for vigil
 });
 
 test("the shipped Blender cast can pose, switch gestures and replay without broken joints", async (t) => {
-    const { readFileSync, readdirSync, existsSync } = await import("node:fs");
+    const { readFileSync, readdirSync } = await import("node:fs");
     const { casting } = await import("../components/seasons/characters/actors");
     const { scenes } = await import("../components/seasons/themes");
     const { visits } = await import("../components/seasons/characters/plan");

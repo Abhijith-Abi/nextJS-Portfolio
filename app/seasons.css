@@ -129,9 +129,11 @@ html.dark { --accent: var(--night-edition); --accent2: var(--night-edition); }
 }
 /* The painting sits outside the scrolling portrait layer. Reserve a light
    paper margin for the copy and keep the navigation on clear sky. */
-.hero:has(.festival-landscape) {
+html[data-festival] .hero {
     background: linear-gradient(120deg, rgb(var(--wash) / .05), rgb(var(--wash) / .16));
 }
+.first-portrait { background: var(--first-portrait, none) center / contain no-repeat; }
+.first-landscape span { background-image: var(--first-landscape); background-size: cover; }
 .festival-landscape {
     position: absolute;
     inset: 0;
@@ -139,29 +141,31 @@ html.dark { --accent: var(--night-edition); --accent2: var(--night-edition); }
     user-select: none;
     mask-image: linear-gradient(to bottom, #0001, #0003 85px, #000 32%);
 }
-.festival-landscape img {
+.festival-landscape :is(img, span) {
     position: absolute;
     right: 0;
     width: 86%;
     height: 100%;
     object-fit: cover;
+    background-position: 71% 55%;
     object-position: 71% 55%;
     mask-image: linear-gradient(to right, transparent 12%, #0001 32%, #0003 42%, #000b 56%, #000 72%);
 }
-html.dark .festival-landscape img {
+html.dark .festival-landscape :is(img, span) {
     filter: brightness(.8) saturate(.9);
 }
-.hero:has(.festival-landscape) .hero-scene::before { display: none; }
+html[data-festival] .hero .hero-scene::before { display: none; }
 /* Keep high focal points (fireworks, spires and stars) below the header. */
 @media (min-width: 768px) {
     html:is([data-festival="new-year"], [data-festival="christmas"], [data-art="church"], [data-art="eid"]) .festival-landscape {
         top: 4rem;
         mask-image: linear-gradient(transparent, #000 24%);
     }
-    html:is([data-festival="new-year"], [data-festival="christmas"], [data-art="church"], [data-art="eid"]) .festival-landscape img {
+    html:is([data-festival="new-year"], [data-festival="christmas"], [data-art="church"], [data-art="eid"]) .festival-landscape :is(img, span) {
+        background-position: 80% top;
         object-position: 80% top;
     }
-    [data-festival="new-year"] .festival-landscape img {
+    [data-festival="new-year"] .festival-landscape :is(img, span) {
         width: 75%;
         mask-image: linear-gradient(to right, transparent 8%, #0001 25%, #000a 46%, #000 62%);
     }
@@ -320,8 +324,8 @@ html.dark .festival-landscape img {
     .hero-social { margin: 1rem 0 0; gap: .15rem; }
     .hero-location { font-size: .78rem; padding-left: .85rem; }
     .hero-scene { width: min(80vw, clamp(15rem, 100svh - 34.4rem, 23rem)); }
-    .hero:has(.festival-landscape) .hero-layout { padding-bottom: 0; gap: 0; }
-    .hero:has(.festival-landscape) .hero-scene {
+    html[data-festival] .hero .hero-layout { padding-bottom: 0; gap: 0; }
+    html[data-festival] .hero .hero-scene {
         width: 100%;
         aspect-ratio: auto;
         height: clamp(17rem, 80vw, 26rem);
@@ -331,13 +335,14 @@ html.dark .festival-landscape img {
         height: calc(clamp(17rem, 80vw, 26rem) + 3rem);
         mask-image: linear-gradient(transparent, #0001 11%, #000 40%);
     }
-    .festival-landscape img { width: 100%; mask-image: none; object-position: 76% center; }
-    [data-festival="new-year"] .festival-landscape img { object-position: 54% top; }
-    [data-festival="christmas"] .festival-landscape img { object-position: 88% top; }
+    .festival-landscape :is(img, span) { width: 100%; mask-image: none; background-position: 76% center; object-position: 76% center; }
+    [data-festival="new-year"] .festival-landscape :is(img, span) { background-position: 54% top; object-position: 54% top; }
+    [data-festival="christmas"] .festival-landscape :is(img, span) { background-position: 88% top; object-position: 88% top; }
     .festival-greeting .greeting { bottom: 10%; }
 }
 @media (max-width: 370px) {
-    .hero-actions a { padding-inline: .8rem; gap: 6px; }
+    .hero-actions { gap: .5rem; }
+    .hero-actions a { padding-inline: .75rem; gap: 6px; font-size: .82rem; }
     .nav-icon { width: 40px; height: 44px; }
     .wordmark img { width: 26px; }
 }
@@ -419,9 +424,9 @@ html[data-festival="may-day"] {
 html[data-intro-pending]::after {
     content: "";
     position: fixed;
-    inset: -5%;
+    inset: 0;
     z-index: 1000;
-    background: #090f22 var(--intro-cover) center / cover no-repeat;
-    filter: blur(24px) brightness(.5);
+    background: linear-gradient(#08140f8f, transparent 20%, transparent 60%, #0a1418b8 86%, #081217ed),
+        #090f22 var(--intro-cover) 66% 52% / cover no-repeat;
     pointer-events: none;
 }

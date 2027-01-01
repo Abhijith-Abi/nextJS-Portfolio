@@ -3,7 +3,7 @@ import { pageMetadata } from "../../lib/page-metadata";
 import { CONTACT, SCHEMA_IDS } from "../../lib/site";
 import { LegalPage } from "../../components/LegalPage";
 
-const UPDATED = "2026-10-28";
+const UPDATED = "2027-01-01";
 
 const page = pageMetadata({
     path: "/privacy",
@@ -43,8 +43,8 @@ export default function PrivacyPage() {
                     <li>
                         <strong className="text-ink">Analytics.</strong> Google
                         Analytics records pages viewed, device and browser type,
-                        approximate location and how you reached the site. It
-                        uses cookies to do this.
+                        approximate location, how you reached the site and which
+                        contact options you click. It uses cookies to do this.
                     </li>
                 </ul>
             </section>

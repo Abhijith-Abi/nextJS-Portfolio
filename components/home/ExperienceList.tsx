@@ -91,6 +91,7 @@ export function ExperienceList() {
                 <div className="mb-6 flex items-center justify-between gap-3 sm:mb-8">
                     <SceneTitle id="experience">Experience</SceneTitle>
                     <Link
+                        prefetch={false}
                         href="/resume"
                         className="group inline-flex items-center gap-1.5 py-2 text-sm font-semibold hover:underline"
                     >

@@ -1,6 +1,6 @@
 import { JsonLd } from "../../components/JsonLd";
 import { pageMetadata } from "../../lib/page-metadata";
-import { SCHEMA_IDS } from "../../lib/site";
+import { SCHEMA_IDS, whatsappUrl } from "../../lib/site";
 import { Navbar } from "../../components/Navbar";
 import { SectionWrapper } from "../../components/SectionWrapper";
 import { Footer } from "../../components/Footer";
@@ -8,7 +8,7 @@ import Link from "next/link";
 
 const page = pageMetadata({
     path: "/web-developer-wayanad",
-    title: "Web Developer in Wayanad, Kerala",
+    title: "Freelance Web Developer in Wayanad, Kerala",
     description:
         "Abhijith P A builds websites, online stores and booking systems for businesses in Kalpetta, Sulthan Bathery and across Wayanad through Abi Solutions.",
     schema: {
@@ -33,32 +33,29 @@ export default function WebDeveloperWayanadPage() {
                 <SectionWrapper id="web-developer-wayanad">
                     <article className="mx-auto max-w-3xl">
                         <h1 className="font-display text-[clamp(1.8rem,5vw,3.5rem)] font-bold leading-[0.95] tracking-tight text-ink">
-                            Web Developer in Wayanad
+                            Freelance web developer in Wayanad
                         </h1>
-                        <p className="mt-3 font-mono text-sm uppercase tracking-wide text-accent">
-                            Custom Websites, ERP, SaaS, AI & Ecommerce — Kalpetta, Sulthan Bathery, Mananthavady
+                        <p className="mt-5 text-lg leading-relaxed text-ink-muted">
+                            Need a booking site for a homestay, an online store or a better way to manage enquiries?
+                            I’m Abhijith, a local developer working with businesses across Wayanad.
                         </p>
+                        <div className="mt-6 flex flex-wrap items-center gap-5">
+                            <a href={whatsappUrl("Hi Abhijith, I need a website for my business in Wayanad.")}
+                                className="btn-primary px-5 py-3" target="_blank" rel="noopener noreferrer">
+                                Discuss on WhatsApp
+                            </a>
+                            <Link href="/services#pricing" className="link-underline py-2 font-semibold">See typical prices</Link>
+                        </div>
 
                         <div className="mt-8 space-y-5 text-base leading-relaxed text-ink/80 lg:text-lg">
                             <p>
-                                <Link href="/abhijith-pa" className="text-accent link-underline">
-                                    Abhijith P A
-                                </Link>{" "}
-                                is a full stack developer and AI engineer based in Wayanad, Kerala.
-                                He builds websites and software for businesses in <strong>Kalpetta</strong>,{" "}
-                                <strong>Sulthan Bathery</strong>, and <strong>Mananthavady</strong>.
+                                For a homestay, I can set up a room gallery, a map and a WhatsApp enquiry
+                                that includes dates and the number of guests. For a shop, I can connect
+                                product pages to stock levels so customers see what’s available.
                             </p>
                             <p>
-                                As the founder of{" "}
-                                <Link href="/abi-solutions" className="text-accent link-underline">
-                                    Abi Solutions
-                                </Link>, he works directly with clients from the first project
-                                discussion through launch and maintenance.
-                            </p>
-                            <p>
-                                A local shop can connect an online store to its inventory.
-                                A homestay can take bookings through its website and answer
-                                common guest questions on WhatsApp.
+                                I run <Link href="/abi-solutions" className="link-underline text-accent">Abi Solutions</Link>.
+                                We can meet in Kalpetta, Sulthan Bathery or Mananthavady, or plan the project online.
                             </p>
                         </div>
 
@@ -69,21 +66,21 @@ export default function WebDeveloperWayanadPage() {
                             <li className="flex items-start gap-3">
                                 <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-accent" />
                                 <span>
-                                    <strong>Custom Website Development</strong> — Business websites,
+                                    <Link href="/services/web-development" className="link-underline font-bold text-accent">Custom Website Development</Link> — Business websites,
                                     portfolios, corporate sites, landing pages
                                 </span>
                             </li>
                             <li className="flex items-start gap-3">
                                 <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-accent" />
                                 <span>
-                                    <strong>Ecommerce Development</strong> — Online stores with
+                                    <Link href="/services/ecommerce-development" className="link-underline font-bold text-accent">Ecommerce Development</Link> — Online stores with
                                     payment gateway, inventory management, and order tracking
                                 </span>
                             </li>
                             <li className="flex items-start gap-3">
                                 <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-accent" />
                                 <span>
-                                    <strong>ERP & Business Software</strong> — Inventory, finance, HR,
+                                    <Link href="/services/erp-development" className="link-underline font-bold text-accent">ERP & Business Software</Link> — Inventory, finance, HR,
                                     CRM, and payroll management systems
                                 </span>
                             </li>
@@ -97,7 +94,7 @@ export default function WebDeveloperWayanadPage() {
                             <li className="flex items-start gap-3">
                                 <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-accent" />
                                 <span>
-                                    <strong>AI Automation</strong> — WhatsApp bots, Telegram bots,
+                                    <Link href="/services/ai-development" className="link-underline font-bold text-accent">AI Automation</Link> — WhatsApp bots, Telegram bots,
                                     chatbots, workflow automation for local businesses
                                 </span>
                             </li>
@@ -193,8 +190,7 @@ export default function WebDeveloperWayanadPage() {
                                 deployment and maintenance. One developer handles everything.
                             </p>
                             <p>
-                                <strong>Affordable pricing</strong> — Competitive rates for Wayanad
-                                businesses. Quality development without Bangalore/Kochi pricing.
+                                <strong>Affordable pricing</strong> — Business websites typically cost ₹20,000–₹50,000. I confirm the scope and price before work starts.
                             </p>
                         </div>
 
@@ -216,14 +212,14 @@ export default function WebDeveloperWayanadPage() {
                             </h3>
                             <p className="mt-2 text-sm text-ink/70">
                                 Get a free consultation for your web development project in Wayanad.
-                                Call or WhatsApp for immediate response.
+                                I usually reply within 24 hours.
                             </p>
                             <div className="mt-4 flex flex-col sm:flex-row items-stretch sm:items-center gap-3 sm:gap-4">
                                 <a
                                     href="tel:+919961316468"
                                     className="btn-primary px-5 py-2.5 text-sm font-semibold text-center"
                                 >
-                                    Call: +91 99613 16468
+                                    Call +91 99613 16468
                                 </a>
                                 <Link
                                     href="/contact"

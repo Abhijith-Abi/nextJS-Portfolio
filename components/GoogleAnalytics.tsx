@@ -14,7 +14,16 @@ export function GoogleAnalytics({ gaId }: { gaId: string }) {
                 async
             />
             <Script id="ga-init" strategy="afterInteractive">
-                {`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','${gaId}');`}
+                {`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','${gaId}');
+                // Measure contact intent without attaching names, draft text, or destinations.
+                document.addEventListener('click',function(event){
+                    const link=event.target.closest?.('a[href]');
+                    if(!link)return;
+                    const method=link.hostname==='wa.me'?'whatsapp':link.protocol==='tel:'?'phone':
+                        link.protocol==='mailto:'?'email':link.origin===location.origin&&
+                        (link.pathname==='/contact'||link.hash==='#contact')?'contact_form':null;
+                    if(method)gtag('event','contact_click',{method});
+                });`}
             </Script>
         </>
     );

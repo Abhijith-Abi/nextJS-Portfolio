@@ -183,7 +183,7 @@ function Stage({ id, target, now, close, controls, preview }: StageProps) {
             <div className={styles.toolbar}>
                 {controls ?? <span className={styles.brand}>Abhijith P A<span>.</span></span>}
                 {!counting && <button type="button" onClick={() => setEnglish(!english)}
-                    aria-label={english ? "Show Malayalam subtitles" : "Show English subtitles"}>
+                    aria-label={english ? "മ · Show Malayalam subtitles" : "EN · Show English subtitles"}>
                     {english ? "മ" : "EN"}
                 </button>}
                 {!counting &&

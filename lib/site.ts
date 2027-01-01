@@ -4,14 +4,14 @@
  */
 export const SITE_URL = "https://abisolutions.in";
 
-export const HOME_TITLE = "Abhijith P A | Full Stack Developer & AI Engineer in Kerala";
+export const HOME_TITLE = "Freelance Web Developer in Kerala | Abhijith P A";
 export const HOME_DESCRIPTION =
-    "Abhijith P A is a full stack developer and AI engineer in Wayanad, Kerala. Explore his work on web platforms, Mac apps and AI tools at Abi Solutions.";
+    "Hire Abhijith P A in Wayanad, Kerala for business websites, online stores, custom web apps and AI automation. See live projects, pricing and request a quote.";
 
 /** First public release of the site (first commit). */
 export const SITE_PUBLISHED = "2025-12-01T00:00:00+05:30";
 /** Last meaningful homepage content update. */
-export const SITE_UPDATED = "2026-12-22T00:00:00+05:30";
+export const SITE_UPDATED = "2027-01-01T00:00:00+05:30";
 
 export const CONTACT = {
     email: "abi@abisolutions.in",

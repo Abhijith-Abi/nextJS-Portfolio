@@ -12,7 +12,7 @@ const pages: Record<string, string> = {
     "/about": "2026-12-20",
     "/abhijith-pa": "2026-12-20",
     "/abi-solutions": "2026-12-22",
-    "/contact": "2026-12-20",
+    "/contact": SITE_UPDATED,
     "/projects": "2026-12-20",
     "/projects/clear": "2026-12-22",
     "/projects/drift": "2026-12-22",
@@ -22,8 +22,8 @@ const pages: Record<string, string> = {
     "/projects/steyp": "2026-12-22",
     "/projects/tegain": "2026-12-22",
     "/resume": "2026-12-20",
-    "/services": "2026-12-20",
-    "/web-developer-wayanad": "2026-12-22",
+    "/services": SITE_UPDATED,
+    "/web-developer-wayanad": SITE_UPDATED,
 };
 
 export default function sitemap(): MetadataRoute.Sitemap {
@@ -31,11 +31,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
         { url: SITE_URL, lastModified: SITE_UPDATED },
         { url: `${SITE_URL}/blog`, lastModified: blogPosts[0]?.date },
         ...Object.entries(pages).map(([path, lastModified]) => ({ url: SITE_URL + path, lastModified })),
-        { url: `${SITE_URL}/privacy`, lastModified: "2026-10-28" },
+        { url: `${SITE_URL}/privacy`, lastModified: SITE_UPDATED },
         { url: `${SITE_URL}/terms`, lastModified: "2026-10-28" },
         ...Object.keys(serviceAliases).map((slug) => ({
             url: `${SITE_URL}/services/${slug}`,
-            lastModified: "2026-12-22",
+            lastModified: slug === "web-development" ? SITE_UPDATED : "2026-12-22",
         })),
         ...Object.values(locationsData).map(({ slug }) => ({
             url: `${SITE_URL}/locations/${slug}`,

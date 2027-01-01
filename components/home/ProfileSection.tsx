@@ -21,7 +21,7 @@ export function ProfileSection() {
                     <SceneTitle id="about">Most people call me Abi.</SceneTitle>
                     <p className="mt-6 text-lg font-medium leading-relaxed tracking-tight lg:text-xl">
                         I’m Abhijith P A, a developer from Wayanad, Kerala. I work as a Senior Front-End
-                        Developer at AlgoBiz Innovations LLP and run my own studio, Abi Solutions.
+                        Developer at AlgoBiz Innovations LLP and run my own studio, <Link prefetch={false} href="/abi-solutions" className="link-underline text-accent">Abi Solutions</Link>.
                     </p>
                     <p className="mt-4 text-base leading-relaxed text-ink-muted">
                         I started building interfaces in 2022. Once I connected my first screens to
@@ -39,6 +39,7 @@ export function ProfileSection() {
                         </li>
                     </ul>
                     <Link
+                        prefetch={false}
                         href="/abhijith-pa"
                         className="group mt-5 inline-flex items-center gap-2 py-3 text-sm font-semibold hover:text-accent"
                     >

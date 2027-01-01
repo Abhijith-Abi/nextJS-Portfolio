@@ -6,7 +6,7 @@ import { type FestivalId, getFestival, nextFestivalCheck } from "../../lib/festi
 import { scenes } from "./themes";
 import { FestivalIntro } from "./FestivalIntro";
 import { usePathname } from "next/navigation";
-import { useMotionPreference } from "../fx/gsap";
+import { useMotionPreference } from "../fx/motion";
 
 
 export type Choice = "auto" | "off" | FestivalId;
@@ -82,11 +82,14 @@ export function FestivalProvider({ children }: { children: ReactNode }) {
     const paused = ready && pauseIntros;
     const choice = ready ? preference : "auto";
     const midnight = choice === "auto" && typeof day === "number" ? day : null;
-    const opening = choice === "auto" && !paused && !reduced && !path.startsWith("/msg")
+    const opening = choice === "auto" && !paused && !reduced && path === "/"
         ? (midnight ? "new-year" : today) : null;
     const festival = choice === "auto" ? today : choice === "off" ? null : choice;
     useEffect(() => {
+        if (!ready) return;
         const root = document.documentElement;
+        root.style.removeProperty("--first-landscape");
+        root.style.removeProperty("--first-portrait");
         if (festival) {
             root.dataset.festival = festival;
             root.dataset.art = scenes[festival].art;
@@ -96,7 +99,7 @@ export function FestivalProvider({ children }: { children: ReactNode }) {
             delete root.dataset.festival;
             delete root.dataset.art;
         };
-    }, [festival]);
+    }, [festival, ready]);
 
     function setPaused(value: boolean) {
         pause(value);

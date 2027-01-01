@@ -58,7 +58,7 @@ function ProjectPreview({ project }: { project: Project }) {
                 </h3>
                 <div className="flex items-center gap-5 text-sm font-semibold">
                     {details && (
-                        <Link href={details} className="link-underline py-2">
+                        <Link prefetch={false} href={details} className="link-underline py-2">
                             Case study
                         </Link>
                     )}
@@ -95,6 +95,7 @@ export function WorksSection() {
                 <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
                     <SceneTitle id="projects">Selected work</SceneTitle>
                     <Link
+                        prefetch={false}
                         href="/projects"
                         className="group inline-flex items-center gap-2 py-2 text-sm font-semibold hover:text-accent"
                     >

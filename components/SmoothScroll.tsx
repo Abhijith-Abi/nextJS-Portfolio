@@ -1,57 +1,22 @@
 "use client";
 
 import { ReactNode, useEffect, useRef } from "react";
-import Lenis from "lenis";
-import { gsap, ScrollTrigger, useMotionPreference } from "./fx/gsap";
+import { useMotionPreference } from "./fx/motion";
 
 export function SmoothScroll({ children }: { children: ReactNode }) {
     const bar = useRef<HTMLDivElement>(null);
     const prefersReduced = useMotionPreference();
 
     useEffect(() => {
-        // Touch scrolling is native. Avoid a permanent animation loop for it.
         if (prefersReduced || window.matchMedia("(pointer: coarse)").matches) return;
-
-        const lenis = new Lenis({
-            duration: 1.05,
-            easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-            smoothWheel: true,
-            wheelMultiplier: 0.95,
-            touchMultiplier: 1.4,
-        });
-        window.__lenis = lenis;
-
-        const onScroll = () => {
-            ScrollTrigger.update();
-            const max = document.documentElement.scrollHeight - window.innerHeight;
-            if (bar.current && max > 0) {
-                bar.current.style.transform = `scaleX(${Math.min(1, window.scrollY / max)})`;
-            }
-        };
-        lenis.on("scroll", onScroll);
-        const tickerCb = (time: number) => lenis.raf(time * 1000);
-        gsap.ticker.add(tickerCb);
-        gsap.ticker.lagSmoothing(0);
-
-        // The gallery, expandable experience, and FAQ can all change the page
-        // height after hydration. Batch remeasurement until the resize settles.
-        let timer: number;
-        const observer = new ResizeObserver(() => {
-            window.clearTimeout(timer);
-            timer = window.setTimeout(() => {
-                lenis.resize();
-                ScrollTrigger.refresh();
-                onScroll();
-            }, 120);
-        });
-        observer.observe(document.body);
-
+        let active = true;
+        let release: (() => void) | undefined;
+        import("./fx/desktop").then(({ setupScroll }) => {
+            if (active && bar.current) release = setupScroll(bar.current);
+        }).catch(() => { /* Keep native scrolling if the optional chunk is unavailable. */ });
         return () => {
-            observer.disconnect();
-            window.clearTimeout(timer);
-            gsap.ticker.remove(tickerCb);
-            lenis.destroy();
-            delete window.__lenis;
+            active = false;
+            release?.();
         };
     }, [prefersReduced]);
 

@@ -24,15 +24,15 @@ export const servicesSEOData: Record<string, ServiceSEOInfo> = {
     "web-development-company-kerala": {
         "slug": "web-development-company-kerala",
         "serviceName": "Web development in Kerala",
-        "h1": "Web development in Kerala by Abi Solutions",
-        "metaDescription": "Websites and web apps for Kerala businesses, built with Next.js and React by Abi Solutions in Wayanad. Price ranges and process included.",
-        "summary": "Websites and web apps for Kerala businesses, built with Next.js and React by Abi Solutions in Wayanad. Price ranges and process included.",
+        "h1": "Business websites and web apps in Kerala",
+        "metaDescription": "Work directly with Abhijith P A on a website or web app for your business in Kerala. Business websites typically cost ₹20,000–₹50,000. Request a written quote.",
+        "summary": "Work directly with Abhijith P A on a website or web app for your business in Kerala. Business websites typically cost ₹20,000–₹50,000. Request a written quote.",
         "question": "What does Abi Solutions build for the web?",
         "answer": "Abi Solutions builds business websites, online stores and web applications with React and Next.js, with Django or Node.js behind them where the product needs a server. Abhijith P A, the founder, does the work directly from Wayanad, Kerala, for clients in Kerala and remotely elsewhere.",
         "body": "A typical project covers page structure, design on real content, responsive frontend, contact or payment flows, search basics such as titles, sitemaps and structured data, and deployment.",
-        "approach": "Pages are pre-rendered where possible so they load quickly and search engines can read them. Code is typed with TypeScript and kept in Git.",
+        "approach": "Send a link to your current site, the pages you need and the action visitors should take. I’ll confirm the scope and price in writing, then share designs for review. Before launch, I test the forms, mobile layout and redirects from your old URLs.",
         "proof": {
-            "label": "See live projects",
+            "label": "See websites I’ve built, including Start Visa and House of Vaz",
             "href": "/projects"
         },
         "schemaServiceType": [

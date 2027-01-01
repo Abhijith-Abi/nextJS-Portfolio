@@ -228,7 +228,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 >
                     Skip to main content
                 </a>
-                <div className="intro-cover" aria-hidden />
+                <div className="intro-cover">
+                    <span>Abhijith P A.</span>
+                    <button id="skip-cover" type="button">Skip →</button>
+                </div>
                 <PageFx />
                 <SwCleanup />
                 <CommandPalette />

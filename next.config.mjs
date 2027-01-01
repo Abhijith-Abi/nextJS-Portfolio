@@ -66,6 +66,8 @@ const retiredDistrictPaths = [
 
 const nextConfig = {
     reactStrictMode: true,
+    // Deliver the small Tailwind styles with the page on high-latency connections.
+    experimental: { inlineCss: true },
     devIndicators: false,
     trailingSlash: false,
     images: {

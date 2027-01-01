@@ -449,15 +449,34 @@ body:has(dialog[data-festival-intro][open][data-ending="false"]) .festival-lands
 }
 
 /* Cover the gap between the cached page and the first painted frame. */
+.intro-cover { display: none; }
 html[data-intro-pending] .intro-cover {
+    display: flex;
+    align-items: start;
+    justify-content: space-between;
+    padding: max(20px, env(safe-area-inset-top)) 3vw;
+    color: #fff9ee;
     position: fixed;
     inset: 0;
     z-index: 1000;
     background: linear-gradient(#08140f8f, transparent 20%, transparent 60%, #0a1418b8 86%, #081217ed),
         #090f22 var(--intro-cover) 66% 52% / cover no-repeat;
-    pointer-events: none;
 }
-
+html[data-intro-pending] { overflow: hidden; }
+.intro-cover span { line-height: 44px; font-weight: 800; letter-spacing: -.055em; text-shadow: 0 1px 6px #000a; }
+#skip-cover {
+    min-height: 44px;
+    padding: 0 16px;
+    border: 1px solid #fff5dd50;
+    border-radius: 2rem;
+    background: #081329ba;
+    font-size: 14px;
+    font-weight: 600;
+}
+@media (max-width: 550px), (max-height: 480px) {
+    html[data-intro-pending] .intro-cover { padding-top: max(14px, env(safe-area-inset-top)); }
+    #skip-cover { font-size: 12px; padding-inline: 12px; }
+}
 @media (max-aspect-ratio: 1/1) {
     html[data-intro-pending] .intro-cover {
         background-image: linear-gradient(#08140f91, transparent 19%, transparent 54%, #0b161bc9 82%, #081217ed),

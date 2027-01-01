@@ -25,7 +25,7 @@ export function openingScript(year: number) {
         }
         const ids=slot?slot.split("/"):[], index=ids[Math.floor((elapsed%${day})*ids.length/${day})];
         const id=${JSON.stringify(festivalIds)}[index];
-        let off=false;
+        let off=false, landscape;
         try {off=localStorage.getItem("festivals-off")==="1"} catch {}
         if(id && !off){
             const art=${JSON.stringify(festivalIds.map(id => scenes[id].art))}[index];
@@ -38,10 +38,10 @@ export function openingScript(year: number) {
                     || Number(sessionStorage.getItem("festival-intro-"+id))>Date.now())intro=false;
             } catch {}
             // The picture behind the film can wait for hydration. Only preload the visible art.
+            landscape="/seasons/"+folder+"/"+art+".avif";
             if(!intro){
-                const url="/seasons/"+folder+"/"+art+".avif";
-                preload(url);
-                root.style.setProperty("--first-landscape","url("+url+")");
+                preload(landscape);
+                root.style.setProperty("--first-landscape","url("+landscape+")");
                 return;
             }
         }else{
@@ -53,6 +53,23 @@ export function openingScript(year: number) {
         preload("/painted-intros/"+id+".webp");
         root.style.setProperty("--intro-cover","url(/painted-intros/"+id+".webp)");
         root.setAttribute("data-intro-pending","");
-        setTimeout(()=>root.removeAttribute("data-intro-pending"),2400);
+        // Let visitors skip immediately, even while the app is still downloading.
+        function release(){
+            document.removeEventListener("click",skip);
+            document.removeEventListener("keydown",skip);
+            if(!root.hasAttribute("data-intro-pending"))return;
+            root.removeAttribute("data-intro-pending");
+            root.setAttribute("data-intro-skipped",id);
+            root.style.setProperty("--first-landscape","url("+landscape+")");
+        }
+        function skip(event){
+            if(event.target?.id!=="skip-cover" && event.key!=="Escape")return;
+            if(!root.hasAttribute("data-intro-pending"))return;
+            release();
+            try { sessionStorage.setItem("festival-intro-"+id,String(Date.now()+7200000)); } catch {}
+        }
+        setTimeout(release,12000);
+        document.addEventListener("click",skip);
+        document.addEventListener("keydown",skip);
     }catch{}})()`;
 }

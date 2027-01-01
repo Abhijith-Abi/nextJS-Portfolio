@@ -76,8 +76,10 @@ try {
             const inputs = pictures.flatMap(file => ["-framerate", "15", "-i", file]);
             const filter = [0,1,2].map(i => `[${i}:v]scale=1296:864,setsar=1,format=yuv444p,loop=loop=260:size=1:start=0,setpts=N/(15*TB)[p${i}]`).join(";")
                 + `;[p0][p1]xfade=duration=0.8:offset=${offsets[0]}[ab];[ab][p2]xfade=duration=0.8:offset=${offsets[1]},format=yuv420p[out]`;
+            // Bound the initial keyframe and dissolve bursts for mobile streaming.
             ffmpeg(...inputs, "-filter_complex", filter, "-map", "[out]", "-t", "16",
-                "-c:v", "libx264", "-preset", "fast", "-crf", "26", "-g", "240", reel);
+                "-c:v", "libx264", "-preset", "medium", "-crf", "26", "-g", "240",
+                "-maxrate", "1200k", "-bufsize", "1100k", reel);
         }
         // Copy the local Malayalam and English narration and timed subtitles losslessly.
         ffmpeg("-i", reel, "-i", `public/intros/${id}.mp4`, "-map", "0:v", "-map", "1:a", "-map", "1:s?",

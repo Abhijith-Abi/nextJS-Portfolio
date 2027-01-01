@@ -123,6 +123,29 @@ async function bypass(page, expectedFestival) {
 }
 
 try {
+    // Hold Next.js bundles to exercise Skip on the server-rendered cover.
+    const slow = await browser.newPage({ viewport: { width: 320, height: 568 } });
+    await slow.clock.install({ time: new Date(Date.UTC(new Date().getUTCFullYear(), 11, 25, 6)) });
+    let resume;
+    const ready = new Promise(resolve => { resume = resolve; });
+    await slow.route("**/*", async route => {
+        const request = route.request();
+        if (new URL(request.url()).origin !== origin) return route.fulfill({ status: 200, body: "" });
+        if (request.resourceType() === "script") await ready;
+        return route.continue();
+    });
+    await slow.goto(origin, { waitUntil: "commit" });
+    try {
+        await slow.locator("#skip-cover").click({ timeout: 6000 });
+        assert.equal(await slow.locator("html").getAttribute("data-intro-skipped"), "christmas");
+    } finally {
+        resume();
+    }
+    await slow.locator(".festival-landscape img").waitFor();
+    assert.equal(await slow.locator(selector).count(), 0);
+    await slow.close();
+    console.log("Skipping before hydration passed");
+
     const page = await visit();
     const first = await intro(page, "christmas");
     assert.equal(await page.locator("[data-film-preview]").count(), 0, "Preview controls must be hidden by default");

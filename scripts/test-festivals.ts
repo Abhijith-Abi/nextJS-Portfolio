@@ -32,7 +32,7 @@ test("the pre-paint cover matches the active film and never runs on regular days
             script.runInNewContext({
                 Date: { now: () => now }, location: { pathname: "/" }, matchMedia: () => ({ matches: false }),
                 localStorage: storage, sessionStorage: storage, setTimeout() {},
-                document: { hidden: false, cookie: "", createElement: () => ({}),
+                document: { hidden: false, cookie: "", addEventListener() {}, createElement: () => ({}),
                     head: { append(link: { href: string }) { preloads.push(link.href); } }, documentElement: {
                     style: { setProperty(name: string, value: string) { if (name === "--intro-cover") cover = value; } }, setAttribute() {},
                 } },

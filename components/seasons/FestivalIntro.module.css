@@ -94,6 +94,19 @@
     color: #191629;
     box-shadow: 0 5px 24px #03061450;
 }
+.buffering {
+    position: absolute;
+    z-index: 1;
+    left: 50%;
+    top: 43%;
+    transform: translate(-50%, -50%);
+    border-radius: 2rem;
+    padding: .55rem 1rem;
+    color: #fff9ee;
+    background: #081329cf;
+    font-size: .875rem;
+    white-space: nowrap;
+}
 .start:hover { background: #fff2d3; }
 
 .caption {

@@ -15,6 +15,7 @@ const lifetime = 7200;
 const previewsEnabled = process.env.NODE_ENV === "development"
     && process.env.NEXT_PUBLIC_FESTIVAL_PREVIEWS === "1";
 function seen(id: FestivalId) {
+    if (document.documentElement.dataset.introSkipped === id) return true;
     try {
         if (document.cookie.split("; ").includes(key + "=" + id)) return true;
         const expiry = Number(sessionStorage.getItem(key + "-" + id));
@@ -69,6 +70,7 @@ function Stage({ id, target, now, close, controls, preview }: StageProps) {
     const [english, setEnglish] = useState(false);
     const [muted, setMuted] = useState(false);
     const [blocked, setBlocked] = useState(false);
+    const [buffering, setBuffering] = useState(false);
     const [time, setTime] = useState(0);
     const [ending, setEnding] = useState(false);
     const counting = target !== null && target > now;
@@ -136,14 +138,25 @@ function Stage({ id, target, now, close, controls, preview }: StageProps) {
         // A stalled media request must release the page. Don't interrupt a
         // healthy 16-second story or the visitor's decision to start playback.
         let lastTime = video.currentTime;
-        let lastProgress = performance.now();
+        let lastFrame = performance.now();
+        let lastData = lastFrame;
+        const progress = () => { lastData = performance.now(); };
+        video.addEventListener("progress", progress);
         const check = window.setInterval(() => {
+            const now = performance.now();
             if (video.currentTime !== lastTime) {
                 lastTime = video.currentTime;
-                lastProgress = performance.now();
-            } else if (performance.now() - lastProgress > 5200) close();
+                lastFrame = lastData = now;
+            }
+            // Slow links can take several seconds to buffer the first keyframe.
+            // Keep Skip available, but never leave visitors on a frozen player.
+            setBuffering(now - lastFrame > 1200);
+            if (now - lastData > 6500 || now - lastFrame > 18000) close();
         }, 500);
-        return () => clearInterval(check);
+        return () => {
+            video.removeEventListener("progress", progress);
+            clearInterval(check);
+        };
     }, [counting, blocked, close]);
 
     function play(silent: boolean) {
@@ -172,6 +185,7 @@ function Stage({ id, target, now, close, controls, preview }: StageProps) {
                         for (const track of currentTarget.textTracks) track.mode = "disabled";
                     }}
                     onEnded={() => setEnding(true)} onError={counting ? undefined : close} />
+                {buffering && !blocked && <span role="status" className={styles.buffering}>Loading film…</span>}
                 {blocked && (
                     <button type="button" data-start-intro className={styles.start} onClick={() => play(false)}>
                         <Volume2 size={20} aria-hidden /> Play with sound

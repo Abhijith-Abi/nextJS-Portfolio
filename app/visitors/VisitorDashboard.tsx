@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { ArrowRight, CalendarDays, ChevronDown, ChevronLeft, ChevronRight, Clock3, Eye, EyeOff,
-    Globe2, Layers, Link2, LockKeyhole, LogOut, Monitor, Moon, Smartphone, Sun, Tablet, Users } from "lucide-react";
+    Globe2, Layers, Link2, LockKeyhole, LogOut, Monitor, Moon, Smartphone, Sun, Tablet, Trash2, Users } from "lucide-react";
+import { ClearHistoryDialog, type Selection } from "./ClearHistoryDialog";
 import { signIn, signOut, visitorReport } from "./actions";
 import { TrafficCharts } from "./TrafficCharts";
 import { EnquiryReport } from "./EnquiryReport";
@@ -29,7 +30,7 @@ function Device({ name }: { name: string }) {
     return <span className={styles.device}><Icon size={15} aria-hidden /> {name}</span>;
 }
 
-function VisitRow({ visit }: { visit: Visit }) {
+function VisitRow({ visit, onClear }: { visit: Visit; onClear: (selection: Selection) => void }) {
     const { views } = visit;
     const first = views[0];
     const legacy = first.ms === null;
@@ -74,6 +75,9 @@ function VisitRow({ visit }: { visit: Visit }) {
                         </li>
                     ))}
                 </ol>
+                <button type="button" className={styles.clearButton} onClick={() => onClear({
+                    id: visit.id, label: date.format(first.started) + " · " + time.format(first.started) + " IST · Browser #" + visit.visitor,
+                })}><Trash2 size={15} aria-hidden /> Delete visit</button>
             </div>
         </details>
     );
@@ -95,8 +99,12 @@ export function VisitorDashboard({ initialReport }: { initialReport: Report | nu
     const [page, setPage] = useState(0);
     const [light, setLight] = useState(false);
     const [reveal, setReveal] = useState(false);
+    const [selection, setSelection] = useState<Selection | null>(null);
+    const [notice, setNotice] = useState("");
+    const clearButton = useRef<HTMLButtonElement>(null);
 
     useEffect(() => {
+        if (selection) return;
         let active = true;
         let timer: number;
         let pending = false;
@@ -132,7 +140,13 @@ export function VisitorDashboard({ initialReport }: { initialReport: Report | nu
             window.clearTimeout(timer);
             document.removeEventListener("visibilitychange", sync);
         };
-    }, [revision, page, days, initialReport]);
+    }, [revision, page, days, initialReport, selection]);
+
+    useEffect(() => {
+        if (!notice) return;
+        const timer = window.setTimeout(() => setNotice(""), 6000);
+        return () => window.clearTimeout(timer);
+    }, [notice]);
 
     if (report === undefined) return (
         <main id="main-content" className={styles.dashboard}>
@@ -247,14 +261,19 @@ export function VisitorDashboard({ initialReport }: { initialReport: Report | nu
                 {days === report.days && <EnquiryReport data={report.enquiries} days={days} />}
                 <section className={styles.history} aria-busy={switching}>
                     <header>
-                        <h2>Visit history</h2>
-                        <span className={styles.range}>{days === 1 ? "Today" : "Last " + days + " days"} · IST</span>
+                        <div>
+                            <h2>Visit history</h2>
+                            <span className={styles.range}>{days === 1 ? "Today" : "Last " + days + " days"} · IST</span>
+                        </div>
+                        <button type="button" ref={clearButton} className={styles.clearButton} disabled={switching}
+                            onClick={() => setSelection("bulk")}><Trash2 size={15} aria-hidden /> Clear history</button>
                     </header>
+                    {notice && <div role="status" className={styles.notice}>{notice}</div>}
                     {switching ? <p>Loading visits…</p> : !report.visits.length ? <p>No visits in this period.</p> : <>
                         <div className={styles.columns}>
                             <span>Visit time (IST)</span><span>Location &amp; device</span><span>Source &amp; entry</span><span>Pages</span><span>Visible time</span>
                         </div>
-                        {report.visits.map(visit => <VisitRow key={visit.id} visit={visit} />)}
+                        {report.visits.map(visit => <VisitRow key={visit.id} visit={visit} onClear={setSelection} />)}
                     </>}
                     {(report.hasOlder || page > 0) && <nav aria-label="Visit history">
                         <button disabled={!page || switching} onClick={() => setPage(page - 1)}><ChevronLeft size={16} /> Newer</button>
@@ -267,6 +286,20 @@ export function VisitorDashboard({ initialReport }: { initialReport: Report | nu
                     Time counts visible tabs and can overlap across windows. Locations are approximate.
                     Live activity refreshes every 15 seconds and shows up to 100 browsers.</p>
             </div>
+            {selection && <ClearHistoryDialog selection={selection}
+                onExpired={() => {
+                    setSelection(null);
+                    setReport(null);
+                    setError("Session expired. Please sign in again.");
+                }}
+                onClose={count => {
+                    setSelection(null);
+                    if (count) {
+                        setNotice(count + (count === 1 ? " visit deleted." : " visits deleted."));
+                        setPage(0);
+                        clearButton.current?.focus();
+                    }
+                }} />}
         </main>
     );
 }

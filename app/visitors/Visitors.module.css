@@ -228,3 +228,58 @@
     .channels > div svg { display: none; }
     .channels strong { font-size: 17px; }
 }
+
+.clearButton, .clearDialog footer button {
+    padding: 0 13px;
+    border-radius: 10px;
+    border: 1px solid var(--rule);
+    font-size: 13px;
+    color: var(--text);
+}
+.clearButton:hover, .clearDialog footer button:first-child:hover { background: var(--high); }
+.detail .clearButton { margin-top: 14px; }
+.notice { padding: 12px 20px; background: var(--high); color: var(--mint); }
+.clearDialog {
+    margin: auto;
+    padding: clamp(16px, 4vw, 26px);
+    width: min(430px, 100% - 24px);
+    max-height: calc(100dvh - 32px);
+    overscroll-behavior: contain;
+    background: var(--panel);
+    color: var(--text);
+    border-radius: 18px;
+    border: 1px solid var(--rule);
+    box-shadow: 0 18px 64px #0004;
+    color-scheme: dark;
+}
+.dashboard[data-light="true"] .clearDialog { color-scheme: light; }
+.clearDialog::backdrop { background: #061011ae; }
+.clearDialog header, .clearDialog footer, .preview dl > div {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+}
+.clearDialog h2 { font-size: 20px; font-weight: 700; letter-spacing: -.03em; }
+.clearDialog header button { width: 40px; margin-right: -8px; }
+.clearDialog p { margin-top: 12px; font-size: 13px; color: var(--muted); }
+.clearDialog label { display: block; font-weight: 600; margin-top: 14px; font-size: 13px; }
+.clearDialog select, .clearDialog input[type="datetime-local"] {
+    display: block;
+    margin-top: 6px;
+    width: 100%;
+    min-width: 0;
+    height: 44px;
+    padding: 0 10px;
+    border-radius: 9px;
+    color: var(--text);
+    background: var(--high);
+    border: 1px solid var(--rule);
+    font-size: 16px;
+    font-weight: 450;
+    opacity: 1;
+}
+.preview dl { margin-top: 16px; padding: 12px 16px; border-radius: 10px; background: var(--high); line-height: 1.9; }
+.preview dt { color: var(--muted); }
+.preview dd { font-weight: 700; }
+.preview label { display: flex; align-items: center; gap: 9px; cursor: pointer; }
+.preview input { width: 17px; height: 17px; accent-color: var(--mint); }
+.clearDialog footer { margin-top: 22px; flex-wrap: wrap; }
+.clearDialog footer button:last-child { background: var(--text); color: var(--base); border-color: transparent; }

@@ -3,6 +3,7 @@
 import { randomBytes, timingSafeEqual } from "node:crypto";
 import { cookies } from "next/headers";
 import { digest, visitorStore } from "@/lib/visitor-store";
+import { deleteQuery, previewQuery, type HistoryScope } from "@/lib/visit-history";
 import { sourceName } from "@/lib/source-names";
 import { enquiryQuery, enquirySummary, trafficQuery, trafficSeries, type TrafficRow } from "@/lib/traffic";
 
@@ -43,14 +44,40 @@ export async function signOut() {
 
 type PageView = { page: string; started: number; ms: number | null };
 
-export async function visitorReport(page = 0, days = 30) {
-    if (!Number.isSafeInteger(page) || page < 0 || page > 100000 || ![1, 7, 30].includes(days)) return null;
+async function authorizedStore() {
     const token = (await cookies()).get(key)?.value;
     if (!process.env.VISITOR_ADMIN_HASH || !token || !/^[a-f0-9]{64}$/.test(token)) return null;
     const sql = visitorStore();
     const [session] = await sql`SELECT 1 FROM portfolio_admin_sessions
         WHERE token_hash = ${sessionHash(token)} AND expires_at > now()`;
-    if (!session) return null;
+    return session ? sql : null;
+}
+
+export async function previewHistory(scope: HistoryScope) {
+    const sql = await authorizedStore();
+    if (!sql) return null;
+    const [row] = await previewQuery(sql, scope);
+    return { visits: Number(row.visits), views: Number(row.views), enquiries: Number(row.enquiries),
+        version: String(row.version ?? "") };
+}
+
+export async function deleteHistory(scope: HistoryScope, version: string) {
+    const sql = await authorizedStore();
+    if (!sql) return null;
+    if (typeof version !== "string" || !/^[a-f0-9]{64}$/.test(version)) return 0;
+    try {
+        const [[result]] = await sql.transaction([deleteQuery(sql, scope, version)], { isolationLevel: "RepeatableRead" });
+        return Number(result?.visits ?? 0);
+    } catch (error) {
+        if (error && typeof error === "object" && "code" in error && error.code === "40001") return 0;
+        throw error;
+    }
+}
+
+export async function visitorReport(page = 0, days = 30) {
+    if (!Number.isSafeInteger(page) || page < 0 || page > 100000 || ![1, 7, 30].includes(days)) return null;
+    const sql = await authorizedStore();
+    if (!sql) return null;
 
     const [, , , [counts], active, history, traffic, enquiries] = await sql.transaction([
         sql`DELETE FROM portfolio_visitors WHERE seen_at < now() - interval '30 days'`,

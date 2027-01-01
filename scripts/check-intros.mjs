@@ -41,7 +41,7 @@ async function visit({ date = christmas, reduced, off, paused, secondsToMidnight
         await page.clock.install({ time: date });
     }
     if (broken) {
-        const clip = "**/intros/christmas.mp4*";
+        const clip = "**/painted-intros/christmas.mp4*";
         await page.route(clip, async (route) => {
             // Only return the corrupt response after verifying the player opened.
             await page.locator(`${selector}[open] video`).waitFor();
@@ -77,7 +77,7 @@ async function playing(dialog) {
         const film = document.querySelector("dialog[data-festival-intro][open] video");
         return film && !film.paused && !film.error && film.currentTime > 0;
     });
-    assert(await video.evaluate(node => !node.muted && node.volume === 1 && node.videoWidth === 1920));
+    assert(await video.evaluate(node => !node.muted && node.volume === 1 && node.videoWidth === 1296));
     return video;
 }
 
@@ -110,7 +110,7 @@ async function bypass(page, expectedFestival) {
         await page.locator('.hero-scene img[src="/seasons/studio.webp"]').waitFor();
         assert.equal(await page.locator("[data-visit], .atmosphere, html[data-art], html[data-intro-pending]").count(), 0);
         const media = await page.evaluate(() => performance.getEntriesByType("resource")
-            .map(entry => new URL(entry.name).pathname).filter(path => path.startsWith("/intros/")));
+            .map(entry => new URL(entry.name).pathname).filter(path => path.startsWith("/painted-intros/")));
         assert.deepEqual(media, [], "Ordinary visits should not download festival media");
     }
 }
@@ -148,6 +148,7 @@ try {
     const automatic = await visit();
     const autoFilm = await playing(await intro(automatic, "christmas"));
     await autoFilm.evaluate(m => { m.currentTime = 10.9; });
+    await automatic.getByRole("button", { name: "Show English subtitles" }).click();
     await automatic.locator("dialog[open]").getByText("Merry Christmas, everyone!").waitFor();
     await autoFilm.evaluate(m => { m.currentTime = 15.4; });
     await dismissed(automatic);
@@ -195,7 +196,7 @@ try {
     await countdown.waitFor({ state: "hidden" });
     const newYear = await intro(eve, "new-year");
     await newYear.locator("video").waitFor();
-    await newYear.getByText("Happy New Year!").waitFor();
+    await newYear.getByText("പുതുവത്സരാശംസകൾ!").waitFor();
     await newYear.getByText("2027").waitFor();
     await eve.locator('html[data-festival="new-year"]').waitFor({ state: "attached" });
     await eve.clock.resume();
@@ -220,7 +221,7 @@ try {
         const phone = await visit({ date: new Date(day + "T12:00:00+05:30"), mobile: true });
         const modal = await intro(phone, id);
         const clip = await playing(modal);
-        assert.equal(await clip.evaluate((video) => new URL(video.currentSrc).pathname), `/intros/${id}.mp4`);
+        assert.equal(await clip.evaluate((video) => new URL(video.currentSrc).pathname), `/painted-intros/${id}.mp4`);
         assert(await phone.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
         await modal.locator("[data-skip-intro]").tap();
         await modal.waitFor({ state: "hidden" });

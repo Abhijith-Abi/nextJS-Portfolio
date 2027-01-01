@@ -18,7 +18,7 @@ export function openingScript(year: number) {
         if(localStorage.getItem("festivals-off")==="1"||localStorage.getItem("festivals-paused")==="1"
             ||document.cookie.split("; ").includes("festival-intro="+id)||Number(sessionStorage.getItem("festival-intro-"+id))>Date.now())return;
         const root=document.documentElement;
-        root.style.setProperty("--intro-cover","url(/intros/"+id+".webp)");
+        root.style.setProperty("--intro-cover","url(/painted-intros/"+id+".webp)");
         root.setAttribute("data-intro-pending","");
         setTimeout(()=>root.removeAttribute("data-intro-pending"),2400);
     }catch{}})()`;

@@ -25,16 +25,11 @@ try {
             ? route.continue() : route.fulfill({ status: 200, body: "" }));
         await page.clock.install({time: new Date("2026-12-25T03:00:00Z")});
         await page.goto(origin, { waitUntil: "domcontentloaded" });
-        // Streaming the opening film can keep the network busy. Wait for the
-        // actual entry state, including the reduced-motion path on mobile.
         await page.locator('html[data-festival="christmas"]').waitFor({ state: "attached" });
         if (!mobile) await page.locator("[data-skip-intro]").click();
-        await page.locator("[data-visit]").waitFor({ state: "attached" });
         assert.equal(await page.locator("[data-film-preview], dialog[data-festival-intro]").count(), 0);
         assert.equal(await page.locator("header .festival-trigger, header button:has-text('Christmas'), header select[aria-label='Preview festival']").count(), 0);
         assert.equal(await page.locator("#home video, #festival-story, [data-film], button:has-text('Play story')").count(), 0);
-        const webgl = await page.evaluate(() => Boolean(document.createElement("canvas").getContext("webgl2")));
-        const floating = page.locator("[data-visit] [data-drawn] canvas");
         const settings = async () => {
             await page.keyboard.press("Control+k");
             await page.getByRole("combobox", { name: "Search commands" }).fill("festival themes");
@@ -49,61 +44,18 @@ try {
         };
         const verify = async (id, file) => {
             await page.waitForFunction(expected => (document.documentElement.dataset.festival ?? null) === expected, id);
-            const image = page.locator(".hero-scene img");
+            const image = page.locator(id ? ".festival-landscape img" : ".hero-scene img");
             await image.evaluate(img => img.decode());
-            assert.equal(await image.getAttribute("src"), "/seasons/" + file + ".webp");
+            assert.equal(await image.getAttribute("src"), id ? "/seasons/landscapes/" + file + ".webp" : "/seasons/studio.webp");
+            assert.equal(await page.locator("[data-visit], .atmosphere, .winter, [data-intro-pending], [data-festival-intro]").count(), 0);
+            assert.equal(await page.locator(".festival-landscape").count(), id ? 1 : 0);
             assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
         };
         await verify("christmas", "christmas");
-        assert.equal(await page.locator(".atmosphere").isVisible(), !mobile);
-        await page.locator("button.portrait").click();
+        await page.locator("button.festival-greeting").click();
         await page.getByText("Merry Christmas!").waitFor();
-        const character = page.locator("[data-visit] button[data-pose]");
-        await page.locator("[data-visit]").scrollIntoViewIfNeeded();
-        if (webgl) await floating.waitFor();
-        await page.getByRole("button", {name:"Open festival gift"}).waitFor();
-        await page.locator('[data-pose="idle"]').waitFor();
-        await page.getByRole("button", {name:"Open festival gift"}).click();
-        await page.locator("[data-visit] [role=status]").waitFor();
-        const rect = await character.boundingBox();
-        const x = rect.x + rect.width / 2, y = rect.y + rect.height / 2;
-        if (mobile) {
-            const session = await page.context().newCDPSession(page);
-            for (const [type, offset] of [["touchStart", 0], ["touchMove", 50], ["touchMove", 100], ["touchEnd", null]]) {
-                await session.send("Input.dispatchTouchEvent", {
-                    type, touchPoints: offset === null ? [] : [{x: x + offset, y: y - offset}],
-                });
-            }
-            await session.detach();
-        } else {
-            await page.mouse.move(x, y);
-            await page.mouse.down();
-            await page.mouse.move(x + 100, y - 100, { steps: 8 });
-            await page.mouse.up();
-        }
-        await page.waitForFunction(([x, y]) => {
-            const rect = document.querySelector("[data-pose]").getBoundingClientRect();
-            return Math.abs(rect.x - x) <= 2 && Math.abs(rect.y - y) <= 2;
-        }, [rect.x + 100, rect.y - 100]);
-        const moved = await character.boundingBox();
-        assert.equal(moved.width, rect.width);
-        assert.equal(moved.height, rect.height);
-        assert(Math.abs(moved.x - rect.x - 100) <= 2 && Math.abs(moved.y - rect.y + 100) <= 2);
-        await page.evaluate(() => window.scrollTo({top: 2400, behavior: "instant"}));
-        await page.waitForFunction(() => {
-            const rect = document.querySelector("[data-pose]").getBoundingClientRect();
-            return document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2)?.matches("[data-pose]");
-        });
-        await page.evaluate(() => window.scrollTo({top: 0, behavior: "instant"}));
-        await character.press("Home");
-        const reset = await character.boundingBox();
-        assert(Math.abs(reset.x - rect.x) <= 2);
         if (!mobile) {
-            await page.getByRole("button", {name:"Replay festival visit"}).click();
-            await page.locator('[data-pose="walk"]').waitFor();
             await page.emulateMedia({ reducedMotion: "reduce" });
-            await page.locator('[data-pose="idle"]').waitFor();
-            await page.getByRole("button", {name:"Open festival gift"}).waitFor();
             await page.waitForFunction(() => !window.__lenis);
             await page.emulateMedia({ reducedMotion: "no-preference" });
             await page.waitForFunction(() => !!window.__lenis);
@@ -111,18 +63,18 @@ try {
         for (const id of festivalIds) {
             await choose(festivalTitles[id]);
             await verify(id, scenes[id].art);
-            assert.equal(await page.locator("[data-visit]").getAttribute("data-visit"), scenes[id].visitor);
-            if (webgl) await floating.waitFor();
         }
+        assert.deepEqual(await page.evaluate(() => performance.getEntriesByType("resource")
+            .map(entry => new URL(entry.name).pathname).filter(path => /^\/(cast|intros)\//.test(path))), []);
         await settings();
-        await dialog.getByLabel("Pause effects").check();
-        await page.keyboard.press("Escape");
-        await dialog.waitFor({state: "hidden"});
-        await choose("Christmas");
-        assert(await page.locator(".sleigh").evaluate(el => {
-            const style = getComputedStyle(el);
-            return style.animationName === "none" || style.animationPlayState === "paused";
-        }));
+        await dialog.getByLabel("Play the intro when I select a festival").check();
+        await dialog.getByLabel("Find a festival").fill("Onam");
+        await dialog.getByRole("button", {name: "Onam", exact: true}).click();
+        const intro = page.locator('[data-festival-intro="onam"][open]');
+        await intro.locator('p[lang="ml"]').waitFor();
+        assert.equal(await intro.locator("video").getAttribute("src"), "/painted-intros/onam.mp4");
+        await intro.locator("[data-skip-intro]").click();
+        await verify("onam", "onam");
         await choose("Off");
         await verify(null, "studio");
         assert.equal(await page.locator("[data-visit]").count(), 0);

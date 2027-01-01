@@ -10,12 +10,14 @@ import { scenes } from "./themes";
 
 export function FestivalPicker() {
     const [open, setOpen] = useState(false);
+    const [preview, setPreview] = useState(false);
     const [filter, setFilter] = useState("");
     const dialog = useModalDialog(open);
     const { choice, choose, today, paused, setPaused } = useFestival();
     useEffect(() => {
         const show = () => {
             setFilter("");
+            setPreview(false);
             setOpen(true);
         };
         window.addEventListener("festival-settings", show);
@@ -39,6 +41,11 @@ export function FestivalPicker() {
                     <p className="mb-3 mt-1 text-sm leading-relaxed text-ink-muted">
                         Auto follows the Kerala calendar. Preview any festival until you reload.
                     </p>
+                    <label className="mb-4 flex items-center gap-2 text-sm font-medium">
+                        <input type="checkbox" className="h-4 w-4 accent-accent" checked={preview}
+                            onChange={event => setPreview(event.target.checked)} />
+                        Play the intro when I select a festival
+                    </label>
                     <input type="search" value={filter} onChange={e => setFilter(e.target.value)}
                         aria-label="Find a festival" placeholder="Find a festival"
                         className="mb-2 w-full rounded-xl border border-line bg-surface px-3 py-2" />
@@ -50,7 +57,7 @@ export function FestivalPicker() {
                             return (
                                 <button key={id} type="button" aria-pressed={selected}
                                     onClick={() => {
-                                        choose(id);
+                                        choose(id, preview);
                                         setOpen(false);
                                         if (document.getElementById("home")) {
                                             requestAnimationFrame(() => scrollToId("home"));
@@ -66,9 +73,10 @@ export function FestivalPicker() {
                     </div>
                     <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4 text-xs font-medium text-ink-muted">
                         <span>Today in Kerala · {today ? festivalTitles[today] : "Regular theme"}</span>
-                        <label className="flex cursor-pointer items-center gap-2">
-                            <input className="h-4 w-4 accent-accent" type="checkbox" checked={paused} onChange={(e) => setPaused(e.target.checked)} />
-                            Pause effects
+                        <label className="flex items-center gap-2">
+                            <input className="h-4 w-4 accent-accent" type="checkbox" checked={paused}
+                                onChange={event => setPaused(event.target.checked)} />
+                            Skip automatic intros
                         </label>
                     </div>
                 </div>

@@ -23,26 +23,29 @@ const palettes = {
 };
 
 const artwork = {
-    christmas: "Santa, his sleigh and a reindeer by a Christmas tree",
-    onam: "Mahabali and an Onam pookkalam",
-    vishu: "Krishna, golden konna flowers and a Vishukkani",
-    eid: "a golden crescent, lanterns and a mosque",
-    easter: "a bunny and painted Easter eggs",
-    diwali: "glowing diyas and sparklers",
-    holi: "bright Holi colours",
-    "new-year": "balloons and fireworks at midnight",
+    christmas: "a Christmas star and a hillside church",
+    onam: "an Onam pookkalam in a traditional courtyard",
+    vishu: "golden konna flowers and a brass lamp",
+    eid: "a crescent and a lantern over a mosque",
+    diwali: "a hillside home lit by rows of diyas",
+    holi: "a Holi celebration in the hills",
+    "new-year": "fireworks reflected in a lake at dusk",
     "kerala-piravi": "a houseboat in the Kerala backwaters",
-    india: "India Gate and the Taj Mahal",
-    pooram: "an elephant in festival finery and chenda drums",
+    india: "the Indian flag over the hills",
+    pooram: "an elephant in festival finery with a chenda drum",
     vallamkali: "a traditional snake boat race",
-    harvest: "a clay pot, rice and fresh produce",
-    church: "a church, candles and lilies",
+    harvest: "a pot of rice by golden paddy fields",
+    church: "a white hillside church in the morning mist",
     temple: "a Kerala temple and glowing lamps",
-    ratholsavam: "a wooden temple chariot and flower garlands",
-    literature: "books and a sailing boat off Kozhikode beach",
-    pulikali: "a Pulikali dancer, a chenda drum and a red parasol",
-    studio: "a little robot in the studio",
+    ratholsavam: "a wooden temple chariot",
+    literature: "books overlooking the coast",
+    pulikali: "a Pulikali performance",
+    "may-day": "workers in the tea gardens of Wayanad",
 };
+
+export function landscapeUrl(id: FestivalId) {
+    return `/seasons/landscapes/${scenes[id].art}.webp`;
+}
 
 function scene(art: keyof typeof artwork, visitor: Visitor, icon: LucideIcon,
     palette: keyof typeof palettes, effect: "snow" | "petals" | "confetti" | "stars" = "petals") {
@@ -54,7 +57,7 @@ export const scenes = {
     "republic-day": scene("india", "student", Landmark, "india", "confetti"),
     holi: scene("holi", "girl", Palette, "holi", "confetti"),
     eid: scene("eid", "boy", MoonStar, "lantern", "stars"),
-    easter: scene("easter", "bunny", Egg, "lotus"),
+    easter: scene("church", "bunny", Egg, "lotus"),
     vishu: scene("vishu", "krishna", Sun, "konna"),
     bakrid: scene("eid", "girl", MoonStar, "lantern", "stars"),
     "independence-day": scene("india", "girl", Sun, "india", "confetti"),
@@ -72,7 +75,7 @@ export const scenes = {
     "good-friday": scene("church", "dove", Cross, "jasmine"),
     "thrissur-pooram": scene("pooram", "elephant", Drum, "pookkalam", "confetti"),
     "st-george": scene("church", "boy", Church, "konna", "stars"),
-    "may-day": scene("studio", "farmer", HardHat, "lotus"),
+    "may-day": scene("may-day", "farmer", HardHat, "lotus"),
     pentecost: scene("church", "dove", Flame, "konna", "stars"),
     champakkulam: scene("vallamkali", "rower", Sailboat, "water", "stars"),
     "nehru-trophy": scene("vallamkali", "rower", Sailboat, "water", "stars"),

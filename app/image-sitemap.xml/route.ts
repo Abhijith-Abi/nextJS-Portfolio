@@ -1,4 +1,5 @@
-import { scenes } from "../../components/seasons/themes";
+import { festivalIds } from "../../lib/festivals";
+import { landscapeUrl } from "../../components/seasons/themes";
 import { blogPosts } from "../../lib/blog";
 import { portfolioPhotos } from "../../lib/photos";
 import { projects } from "../../lib/projects-data";
@@ -8,12 +9,12 @@ export const dynamic = "force-static";
 
 const profile = "/photos/abhijith-pa-hero-hoodie.webp";
 const screenshots = projects.map(({ image }) => image);
-const portraits = Object.values(scenes).map(({ art }) => `/seasons/${art}.webp`);
+const landscapes = festivalIds.map(landscapeUrl);
 
-// Associate images with the pages that display them, including all portraits
+// Associate images with the pages that display them, including all illustrations
 // visitors can choose from the festival picker on the homepage.
 const images: Record<string, string[]> = {
-    "": [profile, "/seasons/studio.webp", ...portraits, ...screenshots],
+    "": [profile, "/seasons/studio.webp", ...landscapes, ...screenshots],
     "/about": [profile],
     "/abhijith-pa": portfolioPhotos.map(({ src }) => src),
     "/projects": screenshots,

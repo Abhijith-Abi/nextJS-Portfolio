@@ -34,7 +34,7 @@ test("the pre-paint cover matches the active film and never runs on regular days
                     style: { setProperty(_: string, value: string) { cover = value; } }, setAttribute() {},
                 } },
             });
-            assert.equal(cover, expected ? "url(/intros/" + expected + ".webp)" : undefined, day);
+            assert.equal(cover, expected ? "url(/painted-intros/" + expected + ".webp)" : undefined, day);
         }
     }
 });
@@ -214,10 +214,10 @@ test("every festival ships a caption, poster and fast-start film with a voice tr
             assert.equal(stories[id].length, 2);
             assert.ok(stories[id].every(sentence => sentence.length > 15 && sentence.length <= 72));
         }
-        const file = readFileSync(`public/intros/${id}.mp4`);
+        const file = readFileSync(`public/painted-intros/${id}.mp4`);
         assert.ok(file.indexOf("moov") > 0 && file.indexOf("moov") < file.indexOf("mdat"), id);
         assert.ok(file.includes("avc1") && file.includes("mp4a"), id);
-        assert.equal(readFileSync(`public/intros/${id}.webp`).toString("ascii", 8, 12), "WEBP", id);
+        assert.equal(readFileSync(`public/painted-intros/${id}.webp`).toString("ascii", 8, 12), "WEBP", id);
     }
 });
 

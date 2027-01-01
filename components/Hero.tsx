@@ -5,9 +5,7 @@ import Image from "next/image";
 import { ArrowDown, ArrowUpRight, Mail, MapPin } from "lucide-react";
 import { SAME_AS, CONTACT } from "../lib/site";
 import { useFestival } from "./seasons/FestivalProvider";
-import { SeasonalPortrait } from "./seasons/SeasonalPortrait";
-import { Visit } from "./seasons/Visit";
-import { WinterLandscape } from "./seasons/WinterLandscape";
+import { SeasonalPortrait, FestivalLandscape } from "./seasons/SeasonalPortrait";
 import { scrollToId } from "./fx/scroll";
 
 function SocialLinks() {
@@ -30,10 +28,10 @@ function SocialLinks() {
 }
 
 export function Hero() {
-    const { festival, introActive } = useFestival();
+    const { festival } = useFestival();
     return (
         <section id="home" className="hero relative isolate overflow-hidden">
-            {festival === "christmas" && <WinterLandscape />}
+            {festival && <FestivalLandscape festival={festival} />}
             <div className="container-width hero-layout">
                 <div className="hero-copy">
                     <a href="#contact" className="availability" onClick={(e) => { e.preventDefault(); scrollToId("contact"); }}>
@@ -62,7 +60,6 @@ export function Hero() {
                     <noscript><Image unoptimized src="/seasons/studio.webp" width={1080} height={1080} alt="Abhijith at his laptop" /></noscript>
                 </div>
             </div>
-            {festival && !introActive && <Visit key={festival} festival={festival} />}
         </section>
     );
 }

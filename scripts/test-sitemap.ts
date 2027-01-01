@@ -82,7 +82,7 @@ test("image sitemap associates existing public files with canonical pages", asyn
         images.set(page, sources);
     }
 
-    assert.ok(images.get(SITE_URL)?.includes(SITE_URL + "/seasons/onam.webp"));
+    assert.ok(images.get(SITE_URL)?.includes(SITE_URL + "/seasons/landscapes/onam.webp"));
     assert.ok(images.get(SITE_URL + "/projects")?.includes(SITE_URL + "/projects/drift.webp"));
     assert.ok(images.get(SITE_URL + "/abhijith-pa")?.includes(SITE_URL + "/photos/abhijith-pa-workspace.jpg"));
     for (const { slug, coverImage } of articles) {

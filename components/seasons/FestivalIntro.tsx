@@ -1,14 +1,13 @@
 "use client";
 
 import { ArrowRight, Volume2, VolumeX } from "lucide-react";
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { countdownTarget, dialogueCues, englishCaption } from "../../lib/festival-intros";
 import { festivalTitles, istOffsetMs, type FestivalId } from "../../lib/festivals";
 import { useModalDialog } from "../useModalDialog";
 import { NewYearClock, NewYearCountdown } from "./NewYearCountdown";
 import { FilmPreview, type Preview } from "./FilmPreview";
-import { filmLight } from "./film-light";
-import { visits } from "./characters/plan";
+import malayalam from "../../scripts/intro/malayalam.json";
 import styles from "./FestivalIntro.module.css";
 
 const key = "festival-intro";
@@ -44,40 +43,43 @@ type StageProps = {
     target: number | null;
     now: number;
     close: () => void;
-    setActive: (active: boolean) => void;
     controls?: ReactNode;
     preview?: boolean;
 };
 
-function Caption({ id, time, year }: { id: FestivalId; time: number; year: number }) {
-    const { heading, line, large } = englishCaption(id, time, year);
+function Caption({ id, time, year, english }: { id: FestivalId; time: number; year: number; english: boolean }) {
+    const caption = englishCaption(id, time, year);
+    const cue = dialogueCues(id).findLastIndex(item => time >= item.at);
+    // Midnight starts with the wish, while Santa's last line spans two English cues.
+    const index = id === "new-year" ? [2, 0, 1, 2][cue] : Math.min(cue, 2);
+    const heading = english ? caption.heading : festivalTitles[id];
+    const line = english ? caption.line : malayalam[id][index];
     return (
-        <div lang="en" className={styles.caption} data-wish={large} aria-live="polite" aria-atomic="true">
-            <h2 key={heading}>{heading}</h2>
-            {line && <p key={line} data-year={line === String(year)}>{line}</p>}
+        <div className={styles.caption} aria-live="polite" aria-atomic="true">
+            <h2>{heading}</h2>
+            {line && <p key={line} lang={english ? "en" : "ml"}>{line}</p>}
+            {!english && id === "new-year" && index === 2 && <span>{year}</span>}
         </div>
     );
 }
 
-function Stage({ id, target, now, close, setActive, controls, preview }: StageProps) {
+function Stage({ id, target, now, close, controls, preview }: StageProps) {
     const modal = useModalDialog(true);
     const movie = useRef<HTMLVideoElement>(null);
-    const light = useRef<HTMLCanvasElement>(null);
+    const [english, setEnglish] = useState(false);
     const [muted, setMuted] = useState(false);
     const [blocked, setBlocked] = useState(false);
     const [time, setTime] = useState(0);
     const [ending, setEnding] = useState(false);
     const counting = target !== null && target > now;
     const year = new Date((target ?? now) + istOffsetMs).getUTCFullYear();
-    const poster = "/intros/" + id + ".webp";
-    const closeUp = time >= 6.7 && time < 12.7;
+    const poster = "/painted-intros/" + id + ".webp";
 
     useEffect(() => {
         const video = movie.current;
         if (counting || !video) return;
         // Match caption changes to the presented frame, including after a seek.
-        // Only re-render at a cue or when the mobile camera crop changes.
-        const times = [...dialogueCues(id).map(cue => cue.at), 6.7, 12.7].sort((a, b) => a - b);
+        const times = dialogueCues(id).map(cue => cue.at);
         let last = 0;
         const update = (seconds: number) => {
             const current = times.findLast(at => at <= seconds) ?? 0;
@@ -102,17 +104,6 @@ function Stage({ id, target, now, close, setActive, controls, preview }: StagePr
             video.removeEventListener("seeked", follow);
         };
     }, [counting, id]);
-
-    useEffect(() => {
-        if (!counting && light.current && movie.current) {
-            return filmLight(light.current, movie.current, id, visits[id]);
-        }
-    }, [counting, id]);
-
-    useLayoutEffect(() => {
-        setActive(true);
-        return () => setActive(false);
-    }, [setActive]);
 
     useEffect(() => {
         if (!ending) return;
@@ -173,7 +164,7 @@ function Stage({ id, target, now, close, setActive, controls, preview }: StagePr
             {!counting && <div className={styles.cinema}>
                 <div className={styles.bleed} style={{ backgroundImage: 'url("' + poster + '")' }} />
                 <video ref={movie} lang="ml" className={styles.video} playsInline preload="auto" disablePictureInPicture
-                    aria-hidden="true" data-closeup={closeUp} poster={poster} src={"/intros/" + id + ".mp4"}
+                    aria-hidden="true" poster={poster} src={"/painted-intros/" + id + ".mp4"}
                     onPlaying={() => { if (!preview) remember(id); }}
                     onLoadedMetadata={({ currentTarget }) => {
                         // The bilingual file also carries subtitles for standalone players.
@@ -181,17 +172,20 @@ function Stage({ id, target, now, close, setActive, controls, preview }: StagePr
                         for (const track of currentTarget.textTracks) track.mode = "disabled";
                     }}
                     onEnded={() => setEnding(true)} onError={counting ? undefined : close} />
-                <canvas ref={light} className={styles.video} aria-hidden="true" data-closeup={closeUp} />
                 {blocked && (
                     <button type="button" data-start-intro className={styles.start} onClick={() => play(false)}>
                         <Volume2 size={20} aria-hidden /> Play with sound
                     </button>
                 )}
-                <Caption id={id} time={time} year={year} />
+                <Caption id={id} time={time} year={year} english={english} />
             </div>}
             {counting && <NewYearCountdown now={now} target={target} reduced={false} />}
             <div className={styles.toolbar}>
                 {controls ?? <span className={styles.brand}>Abhijith P A<span>.</span></span>}
+                {!counting && <button type="button" onClick={() => setEnglish(!english)}
+                    aria-label={english ? "Show Malayalam subtitles" : "Show English subtitles"}>
+                    {english ? "മ" : "EN"}
+                </button>}
                 {!counting &&
                     <button type="button" data-intro-audio onClick={() => play(!muted)}
                         aria-label={blocked ? "Play without sound" : muted ? "Enable greeting audio" : "Mute greeting"}>
@@ -207,7 +201,7 @@ function Stage({ id, target, now, close, setActive, controls, preview }: StagePr
 
 // This component mounts only after the cached page has resolved the Kerala date.
 // Keep the one-second clock local, so the rest of the portfolio never ticks.
-function Occasion({ id, setActive, controls }: Pick<StageProps, "id" | "setActive" | "controls">) {
+function Occasion({ id, controls }: Pick<StageProps, "id" | "controls">) {
     const [now, setNow] = useState(Date.now);
     const [target] = useState(() => id === "new-year" ? countdownTarget(now) : null);
     const [dismissed, dismiss] = useState(() => seen(id));
@@ -247,11 +241,11 @@ function Occasion({ id, setActive, controls }: Pick<StageProps, "id" | "setActiv
         return <>{controls}<NewYearClock target={target} now={now} reduced={false} onExpand={() => expand(true)} /></>;
     }
     if (dismissed && !expanded) return controls;
-    return <Stage id={id} now={now} target={target} close={close} setActive={setActive} controls={controls} />;
+    return <Stage id={id} now={now} target={target} close={close} controls={controls} />;
 }
 
 // No test query strings, cookie changes or date overrides on production sites.
-function Demo({ selected, close, setActive, controls }: Pick<StageProps, "close" | "setActive" | "controls"> & { selected: Preview }) {
+function Demo({ selected, close, controls }: Pick<StageProps, "close" | "controls"> & { selected: Preview }) {
     const [midnight] = useState(() => {
         const date = new Date(Date.now() + istOffsetMs);
         return Date.UTC(date.getUTCFullYear() + Number(date.getUTCMonth() !== 0), 0, 1) - istOffsetMs;
@@ -269,10 +263,14 @@ function Demo({ selected, close, setActive, controls }: Pick<StageProps, "close"
         return () => clearInterval(timer);
     }, [target]);
     return <Stage id={selected === "countdown" ? "new-year" : selected} target={target}
-        now={now} close={close} setActive={setActive} controls={controls} preview />;
+        now={now} close={close} controls={controls} preview />;
 }
 
-export function FestivalIntro({ id, setActive }: { id: FestivalId | null; setActive: StageProps["setActive"] }) {
+export function FestivalIntro({ id, preview, onPreviewEnd }: {
+    id: FestivalId | null;
+    preview: FestivalId | null;
+    onPreviewEnd: () => void;
+}) {
     const [initial] = useState(id);
     const [demo, setDemo] = useState<{ selection: Preview; take: number } | null>(null);
     const [last, setLast] = useState<Preview>(id ?? "christmas");
@@ -289,9 +287,10 @@ export function FestivalIntro({ id, setActive }: { id: FestivalId | null; setAct
             setDemo(old => ({ selection, take: (old?.take ?? 0) + 1 }));
         }} />
     ) : null;
+    if (preview) return <Demo key={preview} selected={preview} close={onPreviewEnd} />;
     if (previewsEnabled && demo) {
-        return <Demo key={demo.take} selected={demo.selection} setActive={setActive} close={exitDemo} controls={controls} />;
+        return <Demo key={demo.take} selected={demo.selection} close={exitDemo} controls={controls} />;
     }
     if (!id || (id !== initial && id !== "new-year") || previewed) return controls;
-    return <Occasion key={id} id={id} setActive={setActive} controls={controls} />;
+    return <Occasion key={id} id={id} controls={controls} />;
 }

@@ -49,7 +49,7 @@ try {
         await page.locator('dialog[open][data-festival-intro="' + id + '"]').waitFor();
         await running();
         const info = await film.evaluate(v => [v.videoWidth, v.videoHeight, v.duration, new URL(v.currentSrc).pathname]);
-        assert.deepEqual(info, [1920, 1080, 16, "/intros/" + id + ".mp4"]);
+        assert.deepEqual(info, [1296, 864, 16, "/painted-intros/" + id + ".mp4"]);
         assert(await page.locator("dialog[open] h2").evaluate(el => {
             const rect = el.getBoundingClientRect();
             return rect.bottom <= innerHeight && rect.left >= 0 && rect.right <= innerWidth;

@@ -1,10 +1,20 @@
 # Festival openings
 
-The site only requests the active festival's MP4 and poster. The assets in `public/intros` are ready to deploy. Next.js builds do not run the animation tools.
+The public player uses three watercolours and the original Malayalam narration for each festival. The paintings in `public/seasons/landscapes` are shared by the hero and films. The 16-second H.264 videos and matching posters in `public/painted-intros` are served directly. The build does not render them.
 
-Every clip lasts 16 seconds with 480 full HD frames at 30 fps. The renderer moves the camera through the festival cast's Three.js performance and composites the scene with a moving landscape. Christmas has its own flight path, hitch, sleigh and gesture animation. The live New Year countdown, calendar year and captions are drawn by the site so the film stays current.
+## Rebuild the painted films
 
-## Render a change
+Run with Node 22+, installed dependencies, FFmpeg with libx264 and the local bilingual masters in `public/intros`.
+
+```sh
+node --import tsx scripts/intro/watercolours.mjs onam christmas new-year
+```
+
+Omit the IDs to rebuild every film. The script selects three paintings, dissolves between them at the narration cues, and copies the local voice and subtitle streams. The player displays the [Malayalam script](malayalam.json) by default and can switch to English. Repeat the export after changing the original audio or replacing a painting.
+
+## Original narration masters
+
+The following workflow is only needed to recreate the source masters. The site plays the painted exports above.
 
 The video selector and replay control are hidden by default. To enable them for a single local session, run `NEXT_PUBLIC_FESTIVAL_PREVIEWS=1 npm run dev`. Production builds always omit these controls. Preview playback ignores the calendar and does not write the intro cookie.
 
@@ -58,4 +68,4 @@ PORT=3137 CHROME_CHANNEL=chrome npm run test:ui
 
 To test the optional selector, start `NEXT_PUBLIC_FESTIVAL_PREVIEWS=1 npm run dev` and run `PORT=3000 node --import tsx scripts/check-film-preview.mjs`.
 
-The entry tests use a simulated clock outside India. The regular portfolio stays visible on December 31 until the countdown starts at 23:59 IST. The New Year theme and film start on January 1. Minimising the countdown or seeing the greeting starts a two-hour cooldown. Clearing the festival-intro cookie allows another visit. Browsers can require a tap to hear sound. The film is skipped when the theme is disabled or paused, when reduced motion is preferred, or for the private inbox.
+The entry tests use a simulated clock outside India. They verify playback, skipping, mute, language switching, the two-hour cookie, the New Year countdown and the mobile layout.

@@ -1,65 +1,45 @@
 "use client";
 
 import Image from "next/image";
-import { Beer, Sparkle } from "lucide-react";
-import { useEffect, useState, type CSSProperties } from "react";
+import { useEffect, useState } from "react";
+import type { FestivalId } from "../../lib/festivals";
 import { useFestival } from "./FestivalProvider";
-import { scenes, greeting } from "./themes";
+import { scenes, greeting, landscapeUrl } from "./themes";
 
-const lights = [[79.6, 6.2], [83, 18], [73, 21], [77, 34], [91, 35], [84, 45], [95, 53]];
+export function FestivalLandscape({ festival }: { festival: FestivalId }) {
+    return (
+        <div className="festival-landscape" aria-hidden>
+            <Image unoptimized src={landscapeUrl(festival)} width={1536} height={1024}
+                alt="" loading="eager" fetchPriority="high" />
+        </div>
+    );
+}
 
 export function SeasonalPortrait() {
-    const { festival, paused, ready } = useFestival();
-    const [celebrating, setCelebrating] = useState(false);
+    const { festival, ready } = useFestival();
+    const [show, setShow] = useState(false);
     useEffect(() => {
-        if (!celebrating) return;
-        const timer = window.setTimeout(() => setCelebrating(false), 3000);
+        if (!show) return;
+        const timer = window.setTimeout(() => setShow(false), 3000);
         return () => window.clearTimeout(timer);
-    }, [celebrating]);
+    }, [show]);
 
     if (!ready) return null;
-    if (!festival) return <Image unoptimized src="/seasons/studio.webp" width={1080} height={1080} loading="eager" fetchPriority="high"
-        className="portrait" alt="Abhijith at his laptop with a little robot in the studio" />;
+    if (!festival) return (
+        <Image unoptimized src="/seasons/studio.webp" width={1080} height={1080} loading="eager" fetchPriority="high"
+            className="portrait" alt="Abhijith at his laptop with a little robot in the studio" />
+    );
 
-    const { art, icon: Icon, description, particles } = scenes[festival];
-    const christmas = festival === "christmas";
+    const { icon: Icon, description } = scenes[festival];
     return (
-        <button type="button" className="portrait block w-full rounded-3xl"
-            aria-label={`Abhijith with ${description}. Show greeting`}
-            onClick={() => setCelebrating(!celebrating)}>
-            <Image unoptimized src={`/seasons/${art}.webp`} width={1080} height={1080} loading="eager" fetchPriority="high"
-                alt={`Abhijith working on his laptop with ${description}`} />
-            <span aria-hidden className="scene-glints">
-                <Icon strokeWidth={1.4} />
-                <Sparkle fill="currentColor" />
-                <Icon strokeWidth={1.5} />
-                <Sparkle fill="currentColor" />
-            </span>
-            {christmas && lights.map(([x, y], i) => (
-                <i key={i} aria-hidden className="tree-light"
-                    style={{ left: x + "%", top: y + "%", animationDelay: -i * 0.63 + "s" }} />
-            ))}
-            {celebrating && !paused && festival !== "good-friday" && (
-                <span className="burst" aria-hidden>
-                    {Array.from({ length: 20 }, (_, i) => (
-                        <i key={i} style={{
-                            "--angle": i * 18 + "deg",
-                            "--radius": 42 + (i * 13) % 20 + "%",
-                            animationDelay: i % 4 * 0.04 + "s",
-                            color: particles[i % particles.length],
-                        } as CSSProperties} />
-                    ))}
-                </span>
-            )}
+        <button type="button" className="festival-greeting absolute inset-0 rounded-3xl"
+            aria-label={`Show greeting. Watercolour of ${description}`}
+            onClick={() => setShow(!show)}>
             <span role="status">
-                {celebrating && (
-                    <span className="greeting">
-                        {christmas
-                            ? <span className="toast" aria-hidden><Beer size={20} /><Beer size={20} /></span>
-                            : <Icon aria-hidden size={21} className="text-accent" />}
-                        {greeting(festival)}
-                    </span>
-                )}
+                {show && <span className="greeting">
+                    <Icon aria-hidden size={21} className="text-accent" />
+                    {greeting(festival)}
+                </span>}
             </span>
         </button>
     );

@@ -4,10 +4,10 @@ import { createContext, useContext, useEffect, useState, useSyncExternalStore, t
 import { countdownTarget } from "../../lib/festival-intros";
 import { type FestivalId, getFestival, nextFestivalCheck } from "../../lib/festivals";
 import { scenes } from "./themes";
+import { FestivalIntro } from "./FestivalIntro";
 import { usePathname } from "next/navigation";
 import { useMotionPreference } from "../fx/gsap";
-import { FestivalIntro } from "./FestivalIntro";
-import { Atmosphere } from "./Atmosphere";
+
 
 export type Choice = "auto" | "off" | FestivalId;
 type Settings = {
@@ -15,10 +15,9 @@ type Settings = {
     today: FestivalId | null;
     choice: Choice;
     ready: boolean;
-    introActive: boolean;
+    choose: (choice: Choice, preview?: boolean) => void;
     paused: boolean;
-    choose: (choice: Choice) => void;
-    setPaused: (paused: boolean) => void;
+    setPaused: (value: boolean) => void;
 };
 
 const Context = createContext<Settings | null>(null);
@@ -40,7 +39,7 @@ function save(key: string, enabled: boolean) {
 
 function currentOccasion() {
     const now = Date.now();
-    return countdownTarget(now) ? "new-year-eve" : getFestival(new Date(now));
+    return countdownTarget(now) ?? getFestival(new Date(now));
 }
 
 // Static pages can be cached for months. Read the local clock on hydration,
@@ -73,16 +72,18 @@ function saved(key: string) {
 
 export function FestivalProvider({ children }: { children: ReactNode }) {
     const day = useSyncExternalStore(subscribeToDay, currentOccasion, () => undefined);
-    const ready = day !== undefined;
-    const [introActive, setActive] = useState(false);
-    const reduced = useMotionPreference();
     const path = usePathname();
-    const today = day === "new-year-eve" ? null : day ?? null;
+    const reduced = useMotionPreference();
+    const [preview, setPreview] = useState<FestivalId | null>(null);
+    const [pauseIntros, pause] = useState(() => saved("festivals-paused"));
+    const ready = day !== undefined;
+    const today = typeof day === "number" ? null : day ?? null;
     const [preference, setChoice] = useState<Choice>(() => saved("festivals-off") ? "off" : "auto");
-    const [pauseEffects, pause] = useState(() => saved("festivals-paused"));
+    const paused = ready && pauseIntros;
     const choice = ready ? preference : "auto";
-    const paused = ready && pauseEffects;
-    const opening = day === "new-year-eve" ? "new-year" : today;
+    const midnight = choice === "auto" && typeof day === "number" ? day : null;
+    const opening = choice === "auto" && !paused && !reduced && !path.startsWith("/msg")
+        ? (midnight ? "new-year" : today) : null;
     const festival = choice === "auto" ? today : choice === "off" ? null : choice;
     useEffect(() => {
         const root = document.documentElement;
@@ -91,31 +92,29 @@ export function FestivalProvider({ children }: { children: ReactNode }) {
             root.dataset.art = scenes[festival].art;
         }
         else delete root.dataset.festival;
-        root.toggleAttribute("data-pause-festival", paused);
         return () => {
             delete root.dataset.festival;
             delete root.dataset.art;
-            root.removeAttribute("data-pause-festival");
         };
-    }, [festival, paused]);
-
-    function choose(value: Choice) {
-        // A preview lasts until reload. Only an explicit opt-out persists.
-        setChoice(value);
-        if (value === "off" || value === "auto") save("festivals-off", value === "off");
-    }
+    }, [festival]);
 
     function setPaused(value: boolean) {
         pause(value);
         save("festivals-paused", value);
     }
 
+    function choose(value: Choice, play = false) {
+        if (play && value !== "off" && value !== "auto") setPreview(value);
+        // A preview lasts until reload. Only an explicit opt-out persists.
+        setChoice(value);
+        if (value === "off" || value === "auto") save("festivals-off", value === "off");
+    }
+
     return (
-        <Context.Provider value={{ festival, today, choice, paused, ready, introActive, choose, setPaused }}>
-            {ready && <FestivalIntro setActive={setActive}
-                id={choice === "auto" && !paused && !reduced && !path.startsWith("/msg") ? opening : null} />}
+        <Context.Provider value={{ festival, today, choice, ready, choose, paused, setPaused }}>
+            {ready && <FestivalIntro id={opening}
+                preview={preview} onPreviewEnd={() => setPreview(null)} />}
             {children}
-            {festival && !introActive && <Atmosphere festival={festival} />}
         </Context.Provider>
     );
 }

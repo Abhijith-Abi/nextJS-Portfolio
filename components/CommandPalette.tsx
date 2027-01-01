@@ -13,7 +13,7 @@ import { CONTACT, whatsappUrl } from "../lib/site";
 
 const actions = [
     { href: "/", title: "Home", description: "Portfolio overview", icon: Home },
-    { href: "#festivals", title: "Festival themes", description: "Preview Kerala festivals, pause effects or turn them off", icon: Sparkles },
+    { href: "#festivals", title: "Festival themes", description: "Preview festival illustrations or turn them off", icon: Sparkles },
     { href: "/abhijith-pa", title: "Profile", description: "Abhijith P A, photos and milestones", icon: User },
     { href: "/about", title: "About", description: "Engineering experience and background", icon: Briefcase },
     { href: "/services", title: "Services", description: "Enterprise software, AI automation and cloud infrastructure", icon: CodeXml },

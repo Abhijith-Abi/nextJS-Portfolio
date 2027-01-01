@@ -9,7 +9,7 @@ const config: Config = {
     theme: {
         extend: {
             colors: {
-                // Theme-aware tokens driven by CSS variables (:root dark, html.light light)
+                // Theme-aware tokens driven by CSS variables (light by default, html.dark for an explicit preference)
                 background: "rgb(var(--bg) / <alpha-value>)",
                 surface: "rgb(var(--surface) / <alpha-value>)",
                 surface2: "rgb(var(--surface2) / <alpha-value>)",

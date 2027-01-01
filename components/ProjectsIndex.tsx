@@ -1,11 +1,7 @@
-"use client";
-
-import Image from "next/image";
 import { ArrowUpRight } from "lucide-react";
 import { projects } from "../lib/projects-data";
 import { MaskImage } from "./fx/MaskImage";
 import { Reveal } from "./fx/Reveal";
-import { Parallax } from "./fx/Parallax";
 
 /** Full project index: alternating image/text rows with mask-revealed shots. */
 export function ProjectsIndex() {
@@ -26,9 +22,10 @@ export function ProjectsIndex() {
                                 <MaskImage
                                     src={p.image}
                                     alt={`${p.name} website screenshot`}
-                                    className="aspect-[16/10] w-full bg-ink/5"
+                                    priority={i === 0}
+                                    className="aspect-[16/10] w-full rounded-2xl border border-line bg-surface"
                                     imgClassName="object-cover object-top transition-transform duration-[1200ms] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-105"
-                                    sizes="(max-width: 1024px) 100vw, 58vw"
+                                    sizes="(min-width: 1500px) 750px, (min-width: 1024px) 50vw, 90vw"
                                 />
                             </a>
                             <div className={`lg:col-span-5 ${i % 2 ? "lg:order-1" : ""}`}>
@@ -36,7 +33,7 @@ export function ProjectsIndex() {
                                     <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-accent">
                                         {String(i + 1).padStart(2, "0")} — {p.domain}
                                     </p>
-                                    <h2 className="mt-4 font-display text-[clamp(2rem,4.4vw,4rem)] font-extrabold uppercase leading-[0.95] tracking-tight">
+                                    <h2 className="mt-4 font-display text-[clamp(2rem,4.4vw,4rem)] font-bold leading-[1.08] tracking-[-0.04em]">
                                         {p.name}
                                     </h2>
                                     <p className="mt-2 font-mono text-[11px] uppercase tracking-[0.14em] text-ink-muted">
@@ -49,7 +46,7 @@ export function ProjectsIndex() {
                                         {[...p.metrics, ...p.tech].map((t) => (
                                             <li
                                                 key={t}
-                                                className="border border-line2 px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.1em]"
+                                                className="rounded-full border border-line bg-surface px-3 py-1 font-mono text-[10px] uppercase tracking-[0.1em]"
                                             >
                                                 {t}
                                             </li>

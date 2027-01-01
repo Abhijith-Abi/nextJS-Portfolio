@@ -16,7 +16,7 @@ export function PreviewWidget({
             id="preview-widget"
             src="https://preview.abisolutions.online/widget.js"
             data-project-key={projectKey}
-            strategy="afterInteractive"
+            strategy="lazyOnload"
         />
     );
 }

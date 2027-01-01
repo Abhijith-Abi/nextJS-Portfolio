@@ -34,10 +34,10 @@ export function MaskImage({
     useIsoLayoutEffect(() => {
         const w = wrap.current;
         const i = img.current;
-        if (!w || !i || hidden || reducedMotion()) return;
+        if (!w || !i || hidden || priority || reducedMotion() || w.getBoundingClientRect().top < innerHeight) return;
         const ctx = gsap.context(() => {
-            gsap.set(w, { clipPath: "inset(100% 0% 0% 0%)" });
-            gsap.set(i, { scale: 1.35 });
+            gsap.set(w, { clipPath: "inset(0% 0% 10% 0% round 1rem)" });
+            gsap.set(i, { scale: 1.06 });
             const tl = gsap.timeline({
                 delay,
                 scrollTrigger:
@@ -47,14 +47,14 @@ export function MaskImage({
             });
             tl.to(w, {
                 clipPath: "inset(0% 0% 0% 0%)",
-                duration: 1.5,
+                duration: .45,
                 ease: "expo.inOut",
-            }).to(i, { scale: 1, duration: 1.8, ease: "expo.out" }, "<");
+            }).to(i, { scale: 1, duration: .55, ease: "expo.out" }, "<");
         }, wrap);
         return () => {
             ctx.revert();
         };
-    }, [mode, delay, hidden]);
+    }, [mode, delay, hidden, priority]);
 
     if (hidden) return null;
     return (
@@ -64,7 +64,6 @@ export function MaskImage({
                     src={src}
                     alt={alt}
                     fill
-                    unoptimized
                     preload={priority}
                     sizes={sizes}
                     className={imgClassName}

@@ -43,13 +43,13 @@ export function Hero() {
                     </h1>
                     <p id="hero-summary">
                         I build web platforms, native Mac apps and AI tools.
-                        {" "}Founder of <Link href="/abi-solutions">Abi Solutions</Link> and Senior Front-End Developer at <Link href="/resume">AlgoBiz</Link>.
+                        {" "}Founder of <Link prefetch={false} href="/abi-solutions">Abi Solutions</Link> and Senior Front-End Developer at <Link prefetch={false} href="/resume">AlgoBiz</Link>.
                     </p>
                     <div className="hero-actions flex items-center gap-3 sm:gap-4">
                         <a href="#projects" className="group btn-primary" onClick={(e) => { e.preventDefault(); scrollToId("projects"); }}>
                             View my work <ArrowDown size={17} className="transition-transform group-hover:translate-y-0.5" />
                         </a>
-                        <Link href="/resume" className="group btn-ghost">
+                        <Link prefetch={false} href="/resume" className="group btn-ghost">
                             Résumé <ArrowUpRight size={17} className="transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
                         </Link>
                     </div>

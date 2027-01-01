@@ -13,7 +13,7 @@ export function ProfileSection() {
                         alt="Abhijith P A"
                         width={1400}
                         height={1400}
-                        unoptimized
+                        sizes="(min-width: 1500px) 500px, (min-width: 768px) 34vw, (min-width: 570px) 512px, 90vw"
                         className="w-full object-cover"
                     />
                 </div>

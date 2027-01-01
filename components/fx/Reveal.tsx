@@ -23,12 +23,12 @@ export function Reveal({
 
     useIsoLayoutEffect(() => {
         const el = ref.current;
-        if (!el || reducedMotion()) return;
+        if (!el || reducedMotion() || el.getBoundingClientRect().top < window.innerHeight) return;
         const ctx = gsap.context(() => {
             gsap.from(el, {
                 y,
-                opacity: 0,
-                duration: 1.1,
+                opacity: .55,
+                duration: .5,
                 ease: "power3.out",
                 delay,
                 scrollTrigger:

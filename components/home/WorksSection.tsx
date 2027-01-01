@@ -42,7 +42,7 @@ function ProjectPreview({ project }: { project: Project }) {
                         alt={`${project.name} website preview`}
                         width={2160}
                         height={1350}
-                        unoptimized
+                        sizes="(min-width: 1500px) 753px, (min-width: 1024px) 51vw, 90vw"
                         className="w-full motion-safe:animate-[spotlight_350ms_ease-out] motion-safe:transition-transform motion-safe:duration-500 motion-safe:group-hover:scale-[1.025]"
                     />
                 </span>

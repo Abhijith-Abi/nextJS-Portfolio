@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { FormEvent, useState } from "react";
 import { prepareWhatsAppMessage } from "../lib/send-message";
-import { FadeIn } from "./motion/RevealText";
 import {
     Mail,
     Phone,
@@ -41,7 +40,7 @@ const formToolAttrs = {
 const paramAttr = (description: string) =>
     ({ toolparamdescription: description }) as Record<string, string>;
 
-export function ContactSection() {
+export function ContactSection({ standalone = false }: { standalone?: boolean }) {
     const [form, setForm] = useState<FormState>(initialState);
     const [errors, setErrors] = useState<Partial<FormState>>({});
     const [submitError, setSubmitError] = useState<string | null>(null);
@@ -117,35 +116,35 @@ export function ContactSection() {
     };
 
     const inputClasses =
-        "mt-2 w-full rounded-md border border-line bg-surface px-3.5 py-2.5 text-base sm:text-sm text-ink outline-none transition placeholder:text-ink-muted/70 focus:border-accent";
+        "mt-2 w-full rounded-md border border-line bg-surface px-3.5 py-2.5 text-base sm:text-sm text-ink outline-none transition placeholder:text-ink-muted focus:border-accent";
 
     return (
         <section
             id="contact"
             aria-labelledby="contact-heading"
-            className="relative bg-background text-ink py-10 sm:py-14 lg:py-20"
+            className={`relative bg-background text-ink pb-10 sm:pb-14 lg:pb-20 ${standalone ? "" : "pt-10 sm:pt-14 lg:pt-20"}`}
         >
             <div className="container-width relative">
                 <div className="grid gap-10 lg:grid-cols-[1fr_1fr] lg:gap-16 items-start">
                     {/* Left Info Column */}
                     <div className="min-w-0 space-y-6 sm:space-y-8">
-                        <div>
+                        <div className={standalone ? "sr-only" : undefined}>
                             <h2
                                 id="contact-heading"
                                 className="font-display text-[clamp(1.6rem,4.2vw,3.2rem)] font-bold leading-[1.08] tracking-tight text-ink"
                             >
                                 Let’s talk about your project.
                             </h2>
-                            <FadeIn className="mt-4 max-w-md text-sm leading-relaxed text-ink-muted sm:text-base">
-                                <p>
+                            {!standalone && (
+                                <p className="mt-4 max-w-md text-sm leading-relaxed text-ink-muted sm:text-base">
                                     Tell me what you’re building, who it’s for and
                                     when you’d like to launch.
                                 </p>
-                            </FadeIn>
+                            )}
                         </div>
 
                         {/* Quick WhatsApp Action Card */}
-                        <FadeIn>
+                        <div>
                             <a
                                 href="https://wa.me/919961316468?text=Hi%20Abhijith,%20I%20would%20like%20to%20discuss%20a%20project"
                                 target="_blank"
@@ -169,7 +168,7 @@ export function ContactSection() {
                                     <ArrowUpRight className="h-3.5 w-3.5" />
                                 </span>
                             </a>
-                        </FadeIn>
+                        </div>
 
                         {/* Contact Methods List */}
                         <div className="rounded-xl border border-line bg-surface p-4 sm:p-5">
@@ -228,7 +227,7 @@ export function ContactSection() {
                     </div>
 
                     {/* Right Form Column */}
-                    <FadeIn>
+                    <div>
                         <form
                             id="contact-form"
                             name="contact"
@@ -378,7 +377,7 @@ export function ContactSection() {
                                 </p>
                             )}
                         </form>
-                    </FadeIn>
+                    </div>
                 </div>
             </div>
         </section>

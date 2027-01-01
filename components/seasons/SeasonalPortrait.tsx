@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { useEffect, useState } from "react";
+import { studioMedia } from "../../lib/festival-opening";
 import type { FestivalId } from "../../lib/festivals";
 import { useFestival } from "./FestivalProvider";
 import { scenes, greeting, landscapeUrl } from "./themes";
@@ -9,8 +10,11 @@ import { scenes, greeting, landscapeUrl } from "./themes";
 export function FestivalLandscape({ festival }: { festival: FestivalId }) {
     return (
         <div className="festival-landscape" aria-hidden>
-            <Image unoptimized src={landscapeUrl(festival)} width={1536} height={1024}
-                alt="" loading="eager" fetchPriority="high" />
+            <picture>
+                <source media="(max-width: 767px)" srcSet={`/seasons/compact/${scenes[festival].art}.webp`} />
+                <Image unoptimized src={landscapeUrl(festival)} width={1536} height={1024}
+                    alt="" loading="eager" fetchPriority="high" />
+            </picture>
         </div>
     );
 }
@@ -26,8 +30,11 @@ export function SeasonalPortrait() {
 
     if (!ready) return null;
     if (!festival) return (
-        <Image unoptimized src="/seasons/studio.webp" width={1080} height={1080} loading="eager" fetchPriority="high"
-            className="portrait" alt="Abhijith at his laptop with a little robot in the studio" />
+        <picture>
+            <source media={studioMedia} srcSet="/seasons/compact/studio.webp" />
+            <Image unoptimized src="/seasons/studio.webp" width={1080} height={1080} loading="eager" fetchPriority="high"
+                className="portrait" alt="Abhijith at his laptop with a little robot in the studio" />
+        </picture>
     );
 
     const { icon: Icon, description } = scenes[festival];

@@ -73,6 +73,12 @@ const nextConfig = {
         formats: ["image/avif", "image/webp"],
         minimumCacheTTL: 31536000,
     },
+    async headers() {
+        return ["/seasons/:path*", "/painted-intros/:path*"].map(source => ({
+            source,
+            headers: [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" }],
+        }));
+    },
     async redirects() {
         return [
             // Old domain 301 redirects for Google Search Console migration

@@ -122,25 +122,24 @@ export default function AbhijithPAPage() {
             <Navbar />
 
             {/* HERO SECTION */}
-            <section className="relative pt-24 pb-10 sm:pt-32 sm:pb-14 border-b border-line">
+            <section className="page-hero relative pt-24 pb-10 sm:pt-32 sm:pb-14 border-b border-line">
                 <div className="container-width">
                     <div className="grid gap-12 lg:grid-cols-[1.1fr_0.9fr] items-center">
                         {/* Left Intro */}
                         <div>
-                            <div className="inline-flex items-center gap-2.5 rounded-full border border-line bg-surface-card px-3.5 py-1.5 font-mono text-[10px] uppercase tracking-[0.3em] text-accent mb-6 shadow-card">
+                            <div className="inline-flex items-center gap-2.5 rounded-full border border-line bg-surface-card px-3.5 py-1.5 font-mono text-[10px] uppercase tracking-[0.14em] text-accent mb-6 shadow-card">
                                 <span className="relative flex h-2 w-2">
                                     <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-accent-emerald opacity-75" />
                                     <span className="relative inline-flex h-2 w-2 rounded-full bg-accent-emerald" />
                                 </span>
-                                Available for Projects · 2026
+                                Available for projects
                             </div>
 
-                            <h1 className="font-display text-[clamp(2.5rem,7vw,5.5rem)] font-bold uppercase leading-[0.95] tracking-tight text-ink">
-                                <span className="block">ABHIJITH</span>
-                                <span className="display-serif-italic block text-accent">P A.</span>
+                            <h1 className="font-display text-[clamp(2.5rem,6vw,5.25rem)] text-ink">
+                                Abhijith P A<span className="text-accent">.</span>
                             </h1>
 
-                            <p className="mt-4 font-mono text-[11px] uppercase tracking-[0.3em] text-ink-muted">
+                            <p className="mt-4 font-mono text-[11px] uppercase tracking-[0.14em] text-ink-muted">
                                 Founder of Abi Solutions · Full Stack & AI Engineer
                             </p>
 
@@ -179,16 +178,16 @@ export default function AbhijithPAPage() {
                                         className="object-cover object-center scale-105 transition-transform duration-700 hover:scale-100"
                                         loading="eager" fetchPriority="high"
                                     />
-                                    <div className="absolute inset-0 bg-gradient-to-t from-background/80 via-background/25 to-transparent" />
+                                    <div className="absolute inset-0 bg-gradient-to-t from-slate-950/95 via-slate-950/55 to-transparent" />
                                     <div className="absolute inset-x-0 bottom-0 p-6">
-                                        <span className="font-mono text-[10px] uppercase tracking-[0.3em] text-paper/70">
+                                        <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-white/90">
                                             Executive Profile
                                         </span>
-                                        <h2 className="mt-1 font-display text-2xl font-bold text-paper">
+                                        <h2 className="mt-1 font-display text-2xl font-bold text-white">
                                             Abhijith P A
                                         </h2>
-                                        <p className="mt-1 font-mono text-xs text-paper/80 flex items-center gap-1.5">
-                                            <MapPin className="h-3.5 w-3.5 text-accent2" />
+                                        <p className="mt-1 font-mono text-xs text-white/90 flex items-center gap-1.5">
+                                            <MapPin className="h-3.5 w-3.5 shrink-0 text-white" />
                                             Wayanad, Kerala, India · Remote Worldwide
                                         </p>
                                     </div>
@@ -196,11 +195,11 @@ export default function AbhijithPAPage() {
 
                                 <div className="mt-6 grid grid-cols-2 gap-3">
                                     <div className="rounded-2xl border border-line bg-surface-card p-3.5">
-                                        <p className="font-mono text-[9px] uppercase tracking-wider text-ink/50">Organization</p>
+                                        <p className="font-mono text-[9px] uppercase tracking-wider text-ink-muted">Organization</p>
                                         <p className="mt-1 font-display text-sm font-bold text-ink">Abi Solutions</p>
                                     </div>
                                     <div className="rounded-2xl border border-line bg-surface-card p-3.5">
-                                        <p className="font-mono text-[9px] uppercase tracking-wider text-ink/50">Specialty</p>
+                                        <p className="font-mono text-[9px] uppercase tracking-wider text-ink-muted">Specialty</p>
                                         <p className="mt-1 font-display text-sm font-bold text-accent">Full Stack & AI</p>
                                     </div>
                                 </div>
@@ -219,10 +218,10 @@ export default function AbhijithPAPage() {
                                         </p>
                                         <Flame className="h-5 w-5 text-accent" />
                                     </div>
-                                    <p className="mt-2 font-mono text-[10px] uppercase tracking-[0.3em] text-accent font-semibold">
+                                    <p className="mt-2 font-mono text-[10px] uppercase tracking-[0.08em] text-accent font-semibold">
                                         {stat.label}
                                     </p>
-                                    <p className="font-mono text-[9px] text-ink/50 mt-0.5">
+                                    <p className="font-mono text-[9px] text-ink-muted mt-0.5">
                                         {stat.sub}
                                     </p>
                                 </div>
@@ -236,13 +235,12 @@ export default function AbhijithPAPage() {
             <section className="py-12 sm:py-16 lg:py-20 border-b border-line">
                 <div className="container-width">
                     <div className="mb-12">
-                        <div className="section-eyebrow mb-4 flex items-center gap-2 text-[10px] tracking-[0.3em]">
+                        <div className="section-eyebrow mb-4 flex items-center gap-2 text-[10px] tracking-[0.14em]">
                             <Sparkles className="h-3 w-3" />
                             Core Competencies
                         </div>
-                        <h2 className="font-display text-[clamp(2.2rem,6vw,3.8rem)] font-bold uppercase leading-[0.95] tracking-tight text-ink">
-                            <span className="block">ENGINEERED FOR</span>
-                            <span className="display-serif-italic block text-accent">SCALE & RELIABILITY.</span>
+                        <h2 className="font-display text-[clamp(2.2rem,6vw,3.8rem)] font-bold leading-[1.08] tracking-[-0.04em] text-ink">
+                            Technical specialties
                         </h2>
                     </div>
 
@@ -282,13 +280,12 @@ export default function AbhijithPAPage() {
             <section className="py-12 sm:py-16 lg:py-20 border-b border-line">
                 <div className="container-width">
                     <div className="mb-12">
-                        <div className="section-eyebrow mb-4 flex items-center gap-2 text-[10px] tracking-[0.3em]">
+                        <div className="section-eyebrow mb-4 flex items-center gap-2 text-[10px] tracking-[0.14em]">
                             <Briefcase className="h-3 w-3" />
                             Work Track Record
                         </div>
-                        <h2 className="font-display text-[clamp(2.2rem,6vw,3.8rem)] font-bold uppercase leading-[0.95] tracking-tight text-ink">
-                            <span className="block">PROVEN LEADERSHIP</span>
-                            <span className="display-serif-italic block text-accent">& INDUSTRY EXPERIENCE.</span>
+                        <h2 className="font-display text-[clamp(2.2rem,6vw,3.8rem)] font-bold leading-[1.08] tracking-[-0.04em] text-ink">
+                            Work experience
                         </h2>
                     </div>
 
@@ -313,12 +310,12 @@ export default function AbhijithPAPage() {
                                                 {m.company}
                                             </p>
                                         </div>
-                                        <span className="font-mono text-xs text-ink/50">
+                                        <span className="font-mono text-xs text-ink-muted">
                                             {m.period}
                                         </span>
                                     </div>
 
-                                    <p className="mt-4 text-sm leading-relaxed text-ink/75 sm:text-base max-w-3xl">
+                                    <p className="mt-4 text-sm leading-relaxed text-ink-muted sm:text-base max-w-3xl">
                                         {m.description}
                                     </p>
 
@@ -352,14 +349,14 @@ export default function AbhijithPAPage() {
                 <div className="container-width">
                     <div className="surface relative overflow-hidden rounded-[3rem] p-8 sm:p-14 text-center shadow-soft">
                         <div className="relative z-10 max-w-2xl mx-auto">
-                            <div className="inline-flex items-center gap-2 text-[10px] font-mono uppercase tracking-[0.3em] text-accent mb-6">
+                            <div className="inline-flex items-center gap-2 text-[10px] font-mono uppercase tracking-[0.14em] text-accent mb-6">
                                 <Send className="h-3.5 w-3.5" />
                                 Collaboration & Inquiries
                             </div>
-                            <h2 className="font-display text-3xl sm:text-5xl font-bold uppercase leading-tight text-ink">
-                                HAVE A VISION FOR YOUR PRODUCT?
+                            <h2 className="font-display text-3xl sm:text-5xl font-bold tracking-tight leading-tight text-ink">
+                                Have a project in mind?
                             </h2>
-                            <p className="mt-4 text-sm sm:text-base leading-relaxed text-ink/75">
+                            <p className="mt-4 text-sm sm:text-base leading-relaxed text-ink-muted">
                                 Available for custom enterprise ERP builds, AI workflow automation, full stack web apps, and technical architecture leadership.
                             </p>
 

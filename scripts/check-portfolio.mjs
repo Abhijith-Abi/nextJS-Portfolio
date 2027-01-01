@@ -13,6 +13,7 @@ try {
     for (const mobile of [false, true]) {
         const page = await browser.newPage({
             viewport: mobile ? { width: 375, height: 812 } : { width: 1366, height: 860 },
+            colorScheme: "dark",
             timezoneId: "America/Los_Angeles",
             hasTouch: mobile,
             reducedMotion: mobile ? "reduce" : "no-preference",
@@ -46,11 +47,15 @@ try {
             await page.waitForFunction(expected => (document.documentElement.dataset.festival ?? null) === expected, id);
             const image = page.locator(id ? ".festival-landscape img" : ".hero-scene img");
             await image.evaluate(img => img.decode());
+            if (mobile) {
+                assert.equal(await image.evaluate(img => new URL(img.currentSrc).pathname), "/seasons/compact/" + file + ".webp");
+            }
             assert.equal(await image.getAttribute("src"), id ? "/seasons/landscapes/" + file + ".webp" : "/seasons/studio.webp");
             assert.equal(await page.locator("[data-visit], .atmosphere, .winter, [data-intro-pending], [data-festival-intro]").count(), 0);
             assert.equal(await page.locator(".festival-landscape").count(), id ? 1 : 0);
             assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
         };
+        assert.equal(await page.locator("body").evaluate(el => getComputedStyle(el).backgroundColor), "rgb(255, 255, 255)");
         await verify("christmas", "christmas");
         await page.locator("button.festival-greeting").click();
         await page.getByText("Merry Christmas!").waitFor();

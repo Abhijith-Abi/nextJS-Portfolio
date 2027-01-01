@@ -52,7 +52,7 @@ export function Navbar() {
         const local = home && ["home", "projects", "about", "contact"].includes(id);
         const current = home ? active === id : pathname.split("/")[1] === href.slice(1);
         return (
-            <Link key={id} href={local && id !== "home" ? `/#${id}` : href}
+            <Link key={id} prefetch={false} href={local && id !== "home" ? `/#${id}` : href}
                 aria-current={current ? (home ? "location" : "page") : undefined}
                 className={id === "contact" ? "nav-contact" : "nav-link"}
                 onClick={(event) => {
@@ -72,7 +72,7 @@ export function Navbar() {
         <>
             <header role="banner" className={`site-header fixed inset-x-0 top-0 z-[60] ${scrolled ? "is-scrolled" : ""}`}>
                 <nav aria-label="Primary" className="container-width flex items-center justify-between gap-2">
-                    <Link href="/" className="wordmark flex items-center gap-2.5" aria-label="Abhijith P A, home"
+                    <Link prefetch={false} href="/" className="wordmark flex items-center gap-2.5" aria-label="Abhijith P A, home"
                         onClick={(e) => {
                             if (!home || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
                             e.preventDefault();

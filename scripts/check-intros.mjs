@@ -47,7 +47,14 @@ async function visit({ date = christmas, reduced, off, paused, secondsToMidnight
             await page.locator(`${selector}[open] video`).waitFor();
             await route.fulfill({ status: 200, contentType: "video/mp4", body: "Invalid MP4" });
         });
-        await Promise.all([page.waitForResponse(clip), page.goto(origin, { waitUntil: "domcontentloaded" })]);
+        const response = page.waitForResponse(clip);
+        await page.goto(origin, { waitUntil: "domcontentloaded" });
+        // A browser that blocks autoplay leaves the MP4 untouched until a tap.
+        const start = page.locator("[data-start-intro]");
+        if (await Promise.race([response.then(() => false), start.waitFor().then(() => true)])) {
+            await start.click();
+        }
+        await response;
     } else {
         await page.goto(origin, { waitUntil: "load" });
     }

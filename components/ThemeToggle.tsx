@@ -1,10 +1,20 @@
 "use client";
 
+import { useEffect } from "react";
 import { Moon, Sun } from "lucide-react";
 
+function syncToolbar() {
+    const dark = document.documentElement.classList.contains("dark");
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", dark ? "#0C121E" : "#FFFFFF");
+}
+
 export function ThemeToggle() {
+    useEffect(syncToolbar, []);
+
     function toggle() {
         const light = document.documentElement.classList.toggle("light");
+        document.documentElement.classList.toggle("dark", !light);
+        syncToolbar();
         try {
             localStorage.setItem("theme", light ? "light" : "dark");
         } catch {

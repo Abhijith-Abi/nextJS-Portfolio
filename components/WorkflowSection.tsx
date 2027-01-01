@@ -6,7 +6,6 @@ import {
     Layout,
     CodeXml,
     Cloud,
-    Sparkles,
     Terminal,
     Bot,
     CheckCircle2,
@@ -35,34 +34,23 @@ export function WorkflowSection() {
     const deployRef = useRef<HTMLDivElement>(null);
 
     return (
-        <SectionWrapper id="workflow" index="04" label="Pipeline">
+        <SectionWrapper id="workflow" labelledBy="workflow-title">
             {/* Header */}
             <div className="mb-10 sm:mb-16 grid items-end gap-6 md:grid-cols-[1.1fr_0.9fr]">
                 <div>
-                    <div className="inline-flex items-center gap-2 rounded-full border border-accent/20 bg-accent/10 px-3 py-1 text-xs font-mono uppercase tracking-[0.2em] text-accent mb-4">
-                        <Sparkles className="h-3 w-3" />
-                        Engineering Architecture
-                    </div>
-                    <h2 className="font-display text-[clamp(2rem,6vw,4.2rem)] font-extrabold uppercase leading-[0.9] tracking-[-0.02em] text-ink">
-                        <span className="block">FROM BLUEPRINT TO</span>
-                        <span className="block text-accent">
-                            PRODUCTION CLOUD.
-                        </span>
+                    <h2 id="workflow-title" className="font-display text-[clamp(2rem,4.4vw,3.8rem)] font-bold leading-[1.08] tracking-[-0.04em]">
+                        From design to launch
                     </h2>
                 </div>
                 <FadeIn>
-                    <p className="text-xs sm:text-sm md:text-base leading-relaxed text-ink/75 md:text-right lg:text-lg">
-                        End-to-end full stack lifecycle where Figma design specs convert cleanly into reactive code, autonomous AI automates operations, and zero-downtime pipelines deploy to production cloud.
+                    <p className="text-base leading-relaxed text-ink-muted lg:text-lg">
+                        I turn Figma designs into working interfaces, connect them to your data and automate testing and deployment.
                     </p>
                 </FadeIn>
             </div>
 
             {/* Main Interactive Architecture Board */}
-            <div className="surface relative overflow-hidden rounded-[2rem] sm:rounded-[2.5rem] p-4 sm:p-8 lg:p-12 border border-line shadow-glow">
-                {/* Ambient Background Glows */}
-                <div className="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 h-72 w-96 rounded-full bg-accent/15 blur-[120px]" />
-                <div className="pointer-events-none absolute -bottom-24 left-1/3 h-64 w-80 rounded-full bg-accent2/10 blur-[100px]" />
-
+            <div className="surface relative overflow-hidden rounded-2xl p-4 sm:p-8 lg:p-12">
                 <div
                     ref={containerRef}
                     className="relative flex flex-col items-center justify-between gap-8 sm:gap-12 lg:flex-row lg:gap-0 min-h-[460px] sm:min-h-[480px] py-4"
@@ -73,7 +61,7 @@ export function WorkflowSection() {
                         <div className="flex flex-col items-center gap-1.5 sm:gap-2.5 group">
                             <BeamNode
                                 ref={designRef}
-                                className="h-13 w-13 sm:h-16 sm:w-16 rounded-2xl border border-line bg-background/90 text-accent transition-all duration-300 group-hover:border-accent group-hover:shadow-glow-sm group-hover:scale-105"
+                                className="h-12 w-12 sm:h-16 sm:w-16 rounded-2xl border border-line bg-background/90 text-accent transition-all duration-300 group-hover:border-accent group-hover:shadow-glow-sm group-hover:scale-105"
                             >
                                 <Layout className="h-5 w-5 sm:h-6 sm:w-6 text-accent" />
                             </BeamNode>
@@ -81,7 +69,7 @@ export function WorkflowSection() {
                                 <span className="font-mono text-[9px] sm:text-[11px] font-bold uppercase tracking-wider text-ink block truncate">
                                     Design Spec
                                 </span>
-                                <span className="font-mono text-[7.5px] sm:text-[9px] text-ink/50 block truncate">
+                                <span className="font-mono text-[7.5px] sm:text-[9px] text-ink-muted block truncate">
                                     Figma & Tokens
                                 </span>
                             </div>
@@ -91,7 +79,7 @@ export function WorkflowSection() {
                         <div className="flex flex-col items-center gap-1.5 sm:gap-2.5 group">
                             <BeamNode
                                 ref={codeRef}
-                                className="h-13 w-13 sm:h-16 sm:w-16 rounded-2xl border border-line bg-background/90 text-accent2 transition-all duration-300 group-hover:border-accent2 group-hover:shadow-glow-blue group-hover:scale-105"
+                                className="h-12 w-12 sm:h-16 sm:w-16 rounded-2xl border border-line bg-background/90 text-accent2 transition-all duration-300 group-hover:border-accent2 group-hover:shadow-glow-blue group-hover:scale-105"
                             >
                                 <CodeXml className="h-5 w-5 sm:h-6 sm:w-6 text-accent2" />
                             </BeamNode>
@@ -99,7 +87,7 @@ export function WorkflowSection() {
                                 <span className="font-mono text-[9px] sm:text-[11px] font-bold uppercase tracking-wider text-ink block truncate">
                                     Next.js Core
                                 </span>
-                                <span className="font-mono text-[7.5px] sm:text-[9px] text-ink/50 block truncate">
+                                <span className="font-mono text-[7.5px] sm:text-[9px] text-ink-muted block truncate">
                                     React & TS
                                 </span>
                             </div>
@@ -109,7 +97,7 @@ export function WorkflowSection() {
                         <div className="flex flex-col items-center gap-1.5 sm:gap-2.5 group">
                             <BeamNode
                                 ref={dataRef}
-                                className="h-13 w-13 sm:h-16 sm:w-16 rounded-2xl border border-line bg-background/90 text-accent transition-all duration-300 group-hover:border-accent group-hover:shadow-glow-blue group-hover:scale-105"
+                                className="h-12 w-12 sm:h-16 sm:w-16 rounded-2xl border border-line bg-background/90 text-accent transition-all duration-300 group-hover:border-accent group-hover:shadow-glow-blue group-hover:scale-105"
                             >
                                 <Database className="h-5 w-5 sm:h-6 sm:w-6 text-accent" />
                             </BeamNode>
@@ -117,7 +105,7 @@ export function WorkflowSection() {
                                 <span className="font-mono text-[9px] sm:text-[11px] font-bold uppercase tracking-wider text-ink block truncate">
                                     Data & Backend
                                 </span>
-                                <span className="font-mono text-[7.5px] sm:text-[9px] text-ink/50 block truncate">
+                                <span className="font-mono text-[7.5px] sm:text-[9px] text-ink-muted block truncate">
                                     Django · SQL
                                 </span>
                             </div>
@@ -173,7 +161,7 @@ export function WorkflowSection() {
                         <div className="flex flex-col items-center gap-1.5 sm:gap-2.5 group">
                             <BeamNode
                                 ref={aiRef}
-                                className="h-13 w-13 sm:h-16 sm:w-16 rounded-2xl border border-line bg-background/90 text-accent2 transition-all duration-300 group-hover:border-accent2 group-hover:shadow-glow-sky group-hover:scale-105"
+                                className="h-12 w-12 sm:h-16 sm:w-16 rounded-2xl border border-line bg-background/90 text-accent2 transition-all duration-300 group-hover:border-accent2 group-hover:shadow-glow-sky group-hover:scale-105"
                             >
                                 <Bot className="h-5 w-5 sm:h-6 sm:w-6 text-accent2" />
                             </BeamNode>
@@ -181,7 +169,7 @@ export function WorkflowSection() {
                                 <span className="font-mono text-[9px] sm:text-[11px] font-bold uppercase tracking-wider text-ink block truncate">
                                     AI & LLM RAG
                                 </span>
-                                <span className="font-mono text-[7.5px] sm:text-[9px] text-ink/50 block truncate">
+                                <span className="font-mono text-[7.5px] sm:text-[9px] text-ink-muted block truncate">
                                     Agents · OpenAI
                                 </span>
                             </div>
@@ -191,7 +179,7 @@ export function WorkflowSection() {
                         <div className="flex flex-col items-center gap-1.5 sm:gap-2.5 group">
                             <BeamNode
                                 ref={autoRef}
-                                className="h-13 w-13 sm:h-16 sm:w-16 rounded-2xl border border-line bg-background/90 text-accent transition-all duration-300 group-hover:border-accent group-hover:shadow-glow-sm group-hover:scale-105"
+                                className="h-12 w-12 sm:h-16 sm:w-16 rounded-2xl border border-line bg-background/90 text-accent transition-all duration-300 group-hover:border-accent group-hover:shadow-glow-sm group-hover:scale-105"
                             >
                                 <Send className="h-5 w-5 sm:h-6 sm:w-6 text-accent" />
                             </BeamNode>
@@ -199,7 +187,7 @@ export function WorkflowSection() {
                                 <span className="font-mono text-[9px] sm:text-[11px] font-bold uppercase tracking-wider text-ink block truncate">
                                     Automation
                                 </span>
-                                <span className="font-mono text-[7.5px] sm:text-[9px] text-ink/50 block truncate">
+                                <span className="font-mono text-[7.5px] sm:text-[9px] text-ink-muted block truncate">
                                     WhatsApp & Bots
                                 </span>
                             </div>
@@ -209,7 +197,7 @@ export function WorkflowSection() {
                         <div className="flex flex-col items-center gap-1.5 sm:gap-2.5 group">
                             <BeamNode
                                 ref={deployRef}
-                                className="h-13 w-13 sm:h-16 sm:w-16 rounded-2xl border border-line bg-background/90 text-accent-emerald transition-all duration-300 group-hover:border-accent-emerald group-hover:shadow-[0_0_20px_rgba(16,185,129,0.35)] group-hover:scale-105"
+                                className="h-12 w-12 sm:h-16 sm:w-16 rounded-2xl border border-line bg-background/90 text-accent-emerald transition-all duration-300 group-hover:border-accent-emerald group-hover:shadow-[0_0_20px_rgba(16,185,129,0.35)] group-hover:scale-105"
                             >
                                 <Cloud className="h-5 w-5 sm:h-6 sm:w-6 text-accent-emerald" />
                             </BeamNode>
@@ -217,7 +205,7 @@ export function WorkflowSection() {
                                 <span className="font-mono text-[9px] sm:text-[11px] font-bold uppercase tracking-wider text-ink block truncate">
                                     Cloud Deploy
                                 </span>
-                                <span className="font-mono text-[7.5px] sm:text-[9px] text-ink/50 block truncate">
+                                <span className="font-mono text-[7.5px] sm:text-[9px] text-ink-muted block truncate">
                                     AWS · CI/CD
                                 </span>
                             </div>
@@ -231,8 +219,8 @@ export function WorkflowSection() {
                         fromRef={designRef}
                         toRef={userRef}
                         curvature={0.4}
-                        gradientStartColor="#2f6bff"
-                        gradientStopColor="#60a5fa"
+                        gradientStartColor="rgb(var(--accent))"
+                        gradientStopColor="rgb(var(--wash))"
                         duration={3.0}
                     />
                     <AnimatedBeam
@@ -240,8 +228,8 @@ export function WorkflowSection() {
                         fromRef={codeRef}
                         toRef={userRef}
                         curvature={0}
-                        gradientStartColor="#60a5fa"
-                        gradientStopColor="#2f6bff"
+                        gradientStartColor="rgb(var(--wash))"
+                        gradientStopColor="rgb(var(--accent))"
                         duration={2.8}
                         delay={0.2}
                     />
@@ -250,8 +238,8 @@ export function WorkflowSection() {
                         fromRef={dataRef}
                         toRef={userRef}
                         curvature={-0.4}
-                        gradientStartColor="#1d4ed8"
-                        gradientStopColor="#2f6bff"
+                        gradientStartColor="rgb(var(--accent))"
+                        gradientStopColor="rgb(var(--accent))"
                         duration={3.2}
                         delay={0.4}
                     />
@@ -262,8 +250,8 @@ export function WorkflowSection() {
                         fromRef={userRef}
                         toRef={aiRef}
                         curvature={0.4}
-                        gradientStartColor="#2f6bff"
-                        gradientStopColor="#60a5fa"
+                        gradientStartColor="rgb(var(--accent))"
+                        gradientStopColor="rgb(var(--wash))"
                         duration={3.0}
                         delay={0.3}
                     />
@@ -272,8 +260,8 @@ export function WorkflowSection() {
                         fromRef={userRef}
                         toRef={autoRef}
                         curvature={0}
-                        gradientStartColor="#2f6bff"
-                        gradientStopColor="#1d4ed8"
+                        gradientStartColor="rgb(var(--accent))"
+                        gradientStopColor="rgb(var(--accent))"
                         duration={2.8}
                         delay={0.5}
                     />
@@ -282,7 +270,7 @@ export function WorkflowSection() {
                         fromRef={userRef}
                         toRef={deployRef}
                         curvature={-0.4}
-                        gradientStartColor="#2f6bff"
+                        gradientStartColor="rgb(var(--accent))"
                         gradientStopColor="#10b981"
                         duration={3.2}
                         delay={0.7}

@@ -54,8 +54,8 @@ html:is([data-festival="republic-day"], [data-festival="independence-day"]) {
     --edition: 30 76 169;
     --night-edition: 126 184 255;
 }
-html.light { --accent: var(--edition); --accent2: var(--edition); }
-html:not(.light) { --accent: var(--night-edition); --accent2: var(--night-edition); }
+:root { --accent: var(--edition); --accent2: var(--edition); }
+html.dark { --accent: var(--night-edition); --accent2: var(--night-edition); }
 
 .site-header {
     padding: 1.5rem 0;
@@ -64,7 +64,7 @@ html:not(.light) { --accent: var(--night-edition); --accent2: var(--night-editio
 .site-header.is-scrolled {
     padding: .8rem 0;
     background: rgb(var(--bg) / .89);
-    backdrop-filter: blur(20px);
+    backdrop-filter: blur(12px);
     box-shadow: 0 1px var(--line);
 }
 .wordmark { font-weight: 800; font-size: 1.36rem; letter-spacing: -.04em; }
@@ -92,8 +92,8 @@ html:not(.light) { --accent: var(--night-edition); --accent2: var(--night-editio
 }
 .nav-link[aria-current]::after, .nav-link:hover::after { transform: scaleX(1); }
 .nav-icon {
-    width: 40px;
-    height: 40px;
+    width: 44px;
+    height: 44px;
     display: inline-grid;
     place-items: center;
     border-radius: 50%;
@@ -107,12 +107,11 @@ html:not(.light) { --accent: var(--night-edition); --accent2: var(--night-editio
     font-size: .875rem;
     font-weight: 600;
     color: rgb(var(--bg));
-    background: rgb(var(--ink));
     padding: .78rem 1.32rem;
     border-radius: 999px;
     transition: background-color .25s;
 }
-.nav-contact:hover { background: rgb(var(--accent)); }
+.nav-contact:hover { background-color: color-mix(in srgb, rgb(var(--accent)), rgb(var(--ink)) 14%); }
 .theme-dialog, .mobile-menu {
     margin: auto;
     width: min(93vw, 39rem);
@@ -120,15 +119,13 @@ html:not(.light) { --accent: var(--night-edition); --accent2: var(--night-editio
     padding: 0;
     overscroll-behavior: contain;
 }
-.theme-dialog[open], .mobile-menu[open] { animation: appear .35s cubic-bezier(.2,.75,.25,1) both; }
+.command-panel, .theme-dialog[open], .mobile-menu[open] { animation: appear .35s cubic-bezier(.2,.75,.25,1) both; }
 .mobile-menu { margin-top: 12px; border-radius: 1.5rem; }
 .mobile-menu::backdrop { background: #0c12207a; backdrop-filter: blur(6px); }
 .mobile-menu .nav-link { font-size: 1.6rem; letter-spacing: -.045em; }
 .mobile-menu .nav-contact { margin-top: 1rem; }
 .hero {
-    background:
-        radial-gradient(ellipse at 76% 48%, rgb(var(--wash) / .24), transparent 53%),
-        linear-gradient(165deg, rgb(var(--wash) / .09), transparent 60%);
+    background: radial-gradient(ellipse at 76% 48%, rgb(var(--wash) / .21), transparent 56%);
 }
 /* The painting sits outside the scrolling portrait layer. Reserve a light
    paper margin for the copy and keep the navigation on clear sky. */
@@ -151,7 +148,7 @@ html:not(.light) { --accent: var(--night-edition); --accent2: var(--night-editio
     object-position: 71% 55%;
     mask-image: linear-gradient(to right, transparent 12%, #0001 32%, #0003 42%, #000b 56%, #000 72%);
 }
-html:not(.light) .festival-landscape img {
+html.dark .festival-landscape img {
     filter: brightness(.8) saturate(.9);
 }
 .hero:has(.festival-landscape) .hero-scene::before { display: none; }
@@ -210,6 +207,7 @@ html:not(.light) .festival-landscape img {
 }
 .hero-role {
     display: block;
+    text-wrap: balance;
     margin-top: .35em;
     text-transform: none;
     font-size: clamp(1.2rem, 2.05vw, 1.95rem);
@@ -240,11 +238,6 @@ html:not(.light) .festival-landscape img {
     font-weight: 650;
     transition: transform .25s, box-shadow .25s, background-color .25s;
 }
-.hero-actions .btn-primary {
-    background: rgb(var(--accent));
-    box-shadow: 0 7px 20px -8px rgb(var(--accent) / .5);
-}
-.hero-actions .btn-ghost { background: rgb(var(--bg) / .64); border-color: var(--line); }
 .hero-actions a:hover { transform: translateY(-3px); box-shadow: 0 8px 24px -10px rgb(var(--ink) / .32); }
 .hero-social { gap: .4rem; margin: 2rem 0 0 -.55rem; animation-delay: .25s; }
 .hero-social a {
@@ -281,7 +274,7 @@ html:not(.light) .festival-landscape img {
     background: #182e4961;
     filter: blur(19px);
 }
-.portrait { position: relative; animation: appear .8s cubic-bezier(.13,.72,.22,1) both; }
+.portrait { position: relative; width: 100%; }
 @keyframes appear {
     from { opacity: 0; transform: translateY(15px); }
     to { opacity: 1; transform: none; }
@@ -302,9 +295,9 @@ html:not(.light) .festival-landscape img {
     }
     @supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
         .site-header, .site-header.is-scrolled {
-            background-color: rgb(var(--bg) / .78);
-            -webkit-backdrop-filter: blur(24px) saturate(150%);
-            backdrop-filter: blur(24px) saturate(150%);
+            background-color: rgb(var(--bg) / .92);
+            -webkit-backdrop-filter: blur(12px) saturate(125%);
+            backdrop-filter: blur(12px) saturate(125%);
         }
     }
     section[id] { scroll-margin-top: calc(4.75rem + env(safe-area-inset-top, 0px)); }
@@ -344,8 +337,8 @@ html:not(.light) .festival-landscape img {
     .festival-greeting .greeting { bottom: 10%; }
 }
 @media (max-width: 370px) {
-    .hero-actions a { padding-inline: 1rem; gap: 7px; }
-    .nav-icon { width: 36px; height: 36px; }
+    .hero-actions a { padding-inline: .8rem; gap: 6px; }
+    .nav-icon { width: 40px; height: 44px; }
     .wordmark img { width: 26px; }
 }
 
@@ -374,7 +367,7 @@ html:not(.light) .festival-landscape img {
     .tech-band { font-size: .82rem; gap: 1.4rem .8rem; }
 }
 
-html.light .in-dark, html:not(.light) .in-light { display: none; }
+:root:not(.dark) .in-dark, html.dark .in-light { display: none; }
 
 .greeting {
     position: absolute;

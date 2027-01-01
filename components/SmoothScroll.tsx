@@ -9,7 +9,8 @@ export function SmoothScroll({ children }: { children: ReactNode }) {
     const prefersReduced = useMotionPreference();
 
     useEffect(() => {
-        if (prefersReduced) return;
+        // Touch scrolling is native. Avoid a permanent animation loop for it.
+        if (prefersReduced || window.matchMedia("(pointer: coarse)").matches) return;
 
         const lenis = new Lenis({
             duration: 1.05,

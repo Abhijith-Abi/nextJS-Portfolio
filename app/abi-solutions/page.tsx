@@ -68,20 +68,19 @@ export default function AbiSolutionsPage() {
             <Navbar />
 
             {/* HERO */}
-            <section className="relative pt-24 pb-10 sm:pt-32 sm:pb-14 border-b border-line">
+            <section className="page-hero relative pt-24 pb-10 sm:pt-32 sm:pb-14 border-b border-line">
                 <div className="container-width">
                     <div className="max-w-3xl">
-                        <div className="inline-flex items-center gap-2.5 rounded-full border border-line bg-surface-card px-3.5 py-1.5 font-mono text-[10px] uppercase tracking-[0.3em] text-accent mb-6 shadow-card">
+                        <div className="inline-flex items-center gap-2.5 rounded-full border border-line bg-surface-card px-3.5 py-1.5 font-mono text-[10px] uppercase tracking-[0.14em] text-accent mb-6 shadow-card">
                             <Sparkles className="h-3 w-3" />
                             Enterprise Software Agency
                         </div>
 
-                        <h1 className="font-display text-[clamp(2.5rem,7vw,5.5rem)] font-bold uppercase leading-[0.95] tracking-tight text-ink">
-                            <span className="block">ABI</span>
-                            <span className="display-serif-italic block text-accent">SOLUTIONS.</span>
+                        <h1 className="font-display text-[clamp(2.5rem,6vw,5.25rem)] text-ink">
+                            Abi Solutions<span className="text-accent">.</span>
                         </h1>
 
-                        <p className="mt-4 font-mono text-[11px] uppercase tracking-[0.3em] text-ink-muted">
+                        <p className="mt-4 font-mono text-[11px] uppercase tracking-[0.14em] text-ink-muted">
                             Founded by Abhijith P A · Kerala, India
                         </p>
 
@@ -112,13 +111,12 @@ export default function AbiSolutionsPage() {
             <section className="py-12 sm:py-16 lg:py-20 border-b border-line">
                 <div className="container-width">
                     <div className="mb-12">
-                        <div className="section-eyebrow mb-4 flex items-center gap-2 text-[10px] tracking-[0.3em]">
+                        <div className="section-eyebrow mb-4 flex items-center gap-2 text-[10px] tracking-[0.14em]">
                             <Briefcase className="h-3 w-3" />
                             What We Build
                         </div>
-                        <h2 className="font-display text-[clamp(2.2rem,6vw,3.8rem)] font-bold uppercase leading-[0.95] tracking-tight text-ink">
-                            <span className="block">COMPREHENSIVE</span>
-                            <span className="display-serif-italic block text-accent">ENGINEERING SERVICES.</span>
+                        <h2 className="font-display text-[clamp(2.2rem,6vw,3.8rem)] font-bold leading-[1.08] tracking-[-0.04em] text-ink">
+                            Engineering services
                         </h2>
                     </div>
 
@@ -135,7 +133,7 @@ export default function AbiSolutionsPage() {
                                             <h3 className="font-display text-2xl font-bold text-ink mb-3">
                                                 {srv.title}
                                             </h3>
-                                            <p className="text-sm leading-relaxed text-ink/75 mb-6">
+                                            <p className="text-sm leading-relaxed text-ink-muted mb-6">
                                                 {srv.desc}
                                             </p>
                                         </div>
@@ -164,10 +162,10 @@ export default function AbiSolutionsPage() {
                 <div className="container-width">
                     <div className="surface relative overflow-hidden rounded-[3rem] p-8 sm:p-14 text-center shadow-soft">
                         <div className="relative z-10 max-w-2xl mx-auto">
-                            <h2 className="font-display text-3xl sm:text-5xl font-bold uppercase leading-tight text-ink">
-                                READY TO BUILD WITH ABI SOLUTIONS?
+                            <h2 className="font-display text-3xl sm:text-5xl font-bold tracking-tight leading-tight text-ink">
+                                Ready to build with Abi Solutions?
                             </h2>
-                            <p className="mt-4 text-sm sm:text-base leading-relaxed text-ink/75">
+                            <p className="mt-4 text-sm sm:text-base leading-relaxed text-ink-muted">
                                 Talk directly with founder & lead architect Abhijith P A to discuss your architecture and timeline.
                             </p>
 

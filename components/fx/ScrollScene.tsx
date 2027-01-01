@@ -18,7 +18,7 @@ function enter(frame: Element, end = 68) {
     });
 }
 
-function animate(scene: Scene, section: HTMLElement, wide: boolean) {
+function animate(scene: Scene, section: HTMLElement) {
     const title = section.querySelector("h2")!;
     if (scene === "projects") {
         enter(title, 74).from(title.querySelectorAll("[data-word]"), {
@@ -29,12 +29,12 @@ function animate(scene: Scene, section: HTMLElement, wide: boolean) {
         enter(screen, 50).from(screen.firstElementChild, {
             transformOrigin: "center bottom",
             transformPerspective: 1400,
-            rotationX: wide ? 23 : 12,
-            scale: wide ? 0.88 : 0.94,
+            rotationX: 23,
+            scale: 0.88,
         });
         const caption = section.querySelector("article p")!;
         enter(caption).from(section.querySelectorAll("article p"), {
-            opacity: 0.2, y: 18, stagger: 0.18,
+            opacity: 0.7, y: 18, stagger: 0.18,
         });
     } else {
         enter(title, 78).from(title.querySelectorAll("[data-word]"), {
@@ -53,7 +53,7 @@ function animate(scene: Scene, section: HTMLElement, wide: boolean) {
             scrollTrigger: { trigger: frame, start: "top bottom", end: "bottom 20%", scrub: true },
         });
         section.querySelectorAll("p, ul").forEach((line) => {
-            enter(line).from(line, { x: wide ? 42 : 15, opacity: 0.2 });
+            enter(line).from(line, { x: 42, opacity: 0.7 });
         });
     }
 
@@ -61,7 +61,7 @@ function animate(scene: Scene, section: HTMLElement, wide: boolean) {
         section.querySelectorAll("dl > div").forEach((row) => {
             enter(row, 62)
                 .from(row.querySelector("svg"), { scale: 0.35, rotation: -58 }, 0)
-                .from(row.querySelectorAll("dd"), { y: 24, opacity: 0.12, stagger: 0.18 }, 0.06)
+                .from(row.querySelectorAll("dd"), { y: 24, opacity: 0.7, stagger: 0.18 }, 0.06)
                 .fromTo(row.querySelector("[data-sweep]"),
                     { scaleX: 0, opacity: 0.8 },
                     { scaleX: 1, opacity: 0, ease: "power1.inOut" }, 0);
@@ -72,7 +72,7 @@ function animate(scene: Scene, section: HTMLElement, wide: boolean) {
         const history = section.querySelector("[data-history]")!;
         enter(history, 60)
             .from(history.querySelectorAll("[data-employer]"), {
-                x: wide ? -24 : 0, y: wide ? 0 : 10, opacity: 0.4, stagger: 0.12,
+                x: -24, opacity: 0.4, stagger: 0.12,
             })
             .from(history.querySelector("[data-art] svg"), { xPercent: 18, opacity: 0 }, 0);
     }
@@ -92,7 +92,9 @@ export function ScrollScene({ id, className, children }: SceneProps) {
             motion: "(prefers-reduced-motion: no-preference)",
             wide: "(min-width: 1024px)",
         }, ({ conditions }) => {
-            if (conditions?.motion) animate(id, section, conditions.wide);
+            if (conditions?.motion && conditions.wide && section.getBoundingClientRect().top >= innerHeight) {
+                animate(id, section);
+            }
         });
         return () => media.revert();
     }, [id]);

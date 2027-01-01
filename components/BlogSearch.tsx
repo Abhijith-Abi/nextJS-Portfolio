@@ -37,7 +37,7 @@ export function BlogSearch({ posts }: { posts: BlogSummary[] }) {
                 action="/blog"
                 method="get"
                 {...searchToolAttrs}
-                className="mb-10 flex items-center gap-3 border-b border-line px-1 py-3 transition-colors focus-within:border-accent"
+                className="mb-6 flex items-center gap-3 rounded-2xl border border-line bg-surface px-4 py-2 transition-colors focus-within:border-accent"
             >
                 <label htmlFor="blog-search" className="sr-only">
                     Search articles
@@ -49,13 +49,13 @@ export function BlogSearch({ posts }: { posts: BlogSummary[] }) {
                     type="search"
                     key={query}
                     defaultValue={query}
-                    placeholder="Search articles: Next.js, Django, AI…"
+                    placeholder="Search articles…"
                     {...({ toolparamdescription: "Topic or keywords to search for." } as Record<string, string>)}
-                    className="min-w-0 w-full bg-transparent py-1.5 text-sm text-ink outline-none placeholder:text-ink/35"
+                    className="min-w-0 w-full bg-transparent py-1.5 text-sm text-ink outline-none placeholder:text-ink-muted"
                 />
                 <button
                     type="submit"
-                    className="px-3 py-1.5 font-mono text-[11px] uppercase tracking-[0.2em] text-accent hover:text-ink"
+                    className="min-h-11 px-2 text-sm font-semibold text-accent hover:text-ink"
                 >
                     Search
                 </button>

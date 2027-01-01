@@ -26,7 +26,7 @@ Visitors see each celebration on its main date in Kerala. The page checks the ne
 
 The [date table](lib/festival-dates.ts) is local. Easter and its related observances are calculated each year. Regional dates are year-specific, with some later dates projected through 2035. To add a confirmed race or change another movable date, edit the relevant year and run `npm test`. Events without a date stay off the calendar for that year.
 
-[themes.ts](components/seasons/themes.ts) pairs each occasion with an illustration, icon and greeting. Related events share a painting. Only the selected WebP loads from [public/seasons/landscapes](public/seasons/landscapes). The hero keeps the text beside the painting on wide screens and above it on phones. See the [film guide](scripts/intro/README.md) to rebuild or preview the painted introductions.
+[themes.ts](components/seasons/themes.ts) pairs each occasion with an illustration, icon and greeting. Related events share a painting. Phones use the selected 960px painting from [public/seasons/compact](public/seasons/compact). Desktop screens use the full painting from [public/seasons/landscapes](public/seasons/landscapes). After replacing a painting or the studio portrait, run `node --import tsx scripts/intro/responsive.mjs` to refresh the smaller WebPs. The hero keeps the text beside the painting on wide screens and above it on phones. See the [film guide](scripts/intro/README.md) to rebuild or preview the painted introductions.
 
 ## Contact and inbox setup
 

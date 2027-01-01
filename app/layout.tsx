@@ -58,7 +58,7 @@ export const metadata: Metadata = {
     appleWebApp: {
         capable: true,
         title: "Abi Solutions",
-        statusBarStyle: "black-translucent",
+        statusBarStyle: "default",
     },
     // Phone numbers and emails are already real tel:/mailto: links; stop
     // mobile Safari from re-linking other numbers (dates, coordinates).
@@ -98,7 +98,7 @@ export const metadata: Metadata = {
     other: {
         // Standard name; Next 14 only emits the legacy apple-* variant.
         "mobile-web-app-capable": "yes",
-        "msapplication-TileColor": "#0D0E12",
+        "msapplication-TileColor": "#FFFFFF",
     },
 };
 
@@ -216,7 +216,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 <link rel="sitemap" type="application/xml" title="Sitemap" href="/sitemap.xml" />
                 <script
                     dangerouslySetInnerHTML={{
-                        __html: "try{if(localStorage.getItem('theme')==='dark')document.documentElement.classList.remove('light')}catch{}",
+                        __html: "try{if(localStorage.getItem('theme')==='dark')document.documentElement.classList.replace('light','dark')}catch{}",
                     }}
                 />
                 <script id="festival-cover" dangerouslySetInnerHTML={{ __html: festivalCover }} />

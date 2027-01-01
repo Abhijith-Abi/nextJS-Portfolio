@@ -1,7 +1,7 @@
 import Script from "next/script";
 
 /**
- * Google Analytics (gtag.js) loaded after hydration with an explicit
+ * Google Analytics (gtag.js) queued after hydration and loaded when idle with an explicit
  * `async` attribute so it never blocks rendering.
  */
 export function GoogleAnalytics({ gaId }: { gaId: string }) {
@@ -10,7 +10,7 @@ export function GoogleAnalytics({ gaId }: { gaId: string }) {
             <Script
                 id="ga-loader"
                 src={`https://www.googletagmanager.com/gtag/js?id=${gaId}`}
-                strategy="afterInteractive"
+                strategy="lazyOnload"
                 async
             />
             <Script id="ga-init" strategy="afterInteractive">

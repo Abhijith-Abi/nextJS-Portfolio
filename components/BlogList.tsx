@@ -2,10 +2,8 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { useRef } from "react";
 import { ArrowUpRight } from "lucide-react";
 import type { BlogSummary } from "../lib/blog";
-import { gsap, ScrollTrigger, reducedMotion, useIsoLayoutEffect } from "./fx/gsap";
 
 const fmt = (d: string) =>
     new Date(d).toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric", timeZone: "Asia/Kolkata" });
@@ -14,11 +12,11 @@ const fmt = (d: string) =>
 function Featured({ post }: { post: BlogSummary }) {
     return (
         <Link
-            href={`/blog/${post.slug}`}
+            prefetch={false} href={`/blog/${post.slug}`}
             data-cursor="Read"
             className="group grid gap-8 border-y border-line py-8 lg:grid-cols-12 lg:gap-12 lg:py-12"
         >
-            <div className="relative aspect-[16/10] overflow-hidden rounded-2xl border border-white/15 bg-[#13151d] lg:col-span-7">
+            <div className="relative aspect-[16/10] overflow-hidden rounded-2xl border border-line bg-surface lg:col-span-7">
                 {post.coverImage ? (
                     <Image
                         src={post.coverImage}
@@ -28,12 +26,8 @@ function Featured({ post }: { post: BlogSummary }) {
                         className="object-cover transition-transform duration-[1200ms] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-105"
                     />
                 ) : (
-                    <div className="relative flex h-full w-full items-center justify-center overflow-hidden bg-[#13151d] text-white">
-                        <div
-                            aria-hidden
-                            className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_75%_25%,rgba(228,84,56,0.18),transparent_60%)]"
-                        />
-                        <span className="relative z-10 font-display text-[clamp(3.5rem,11vw,8.5rem)] font-bold uppercase leading-none tracking-tight text-white/15 transition-transform duration-[1200ms] group-hover:scale-105">
+                    <div className="article-cover relative flex h-full w-full items-center justify-center p-5" aria-hidden>
+                        <span className="font-display text-[clamp(2rem,6vw,5rem)] font-bold leading-tight tracking-tight [overflow-wrap:anywhere]">
                             {post.tags[0] ?? "Blog"}
                         </span>
                     </div>
@@ -71,7 +65,7 @@ function Row({ post, index }: { post: BlogSummary; index: number }) {
     return (
         <li className="blog-row border-b border-line">
             <Link
-                href={`/blog/${post.slug}`}
+                prefetch={false} href={`/blog/${post.slug}`}
                 data-cursor="Read"
                 className="group grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-4 py-6 sm:gap-8 sm:py-8"
             >
@@ -102,21 +96,9 @@ function Row({ post, index }: { post: BlogSummary; index: number }) {
 }
 
 export function BlogList({ posts }: { posts: BlogSummary[] }) {
-    const root = useRef<HTMLDivElement>(null);
     const [lead, ...rest] = posts;
-
-    useIsoLayoutEffect(() => {
-        const el = root.current;
-        if (!el || reducedMotion()) return;
-        const ctx = gsap.context(() => {
-            gsap.set(".blog-row", { opacity: 0, y: 30 });
-            ScrollTrigger_batch(el);
-        }, el);
-        return () => ctx.revert();
-    }, [posts.length]);
-
     return (
-        <div ref={root} data-nofx>
+        <div data-nofx>
             {lead && <Featured post={lead} />}
             {rest.length > 0 && (
                 <ul className="mt-2 border-t border-line">
@@ -127,13 +109,4 @@ export function BlogList({ posts }: { posts: BlogSummary[] }) {
             )}
         </div>
     );
-}
-
-function ScrollTrigger_batch(scope: HTMLElement) {
-    ScrollTrigger.batch(scope.querySelectorAll(".blog-row"), {
-        start: "top 95%",
-        once: true,
-        onEnter: (b) =>
-            gsap.to(b, { opacity: 1, y: 0, duration: 0.9, stagger: 0.07, ease: "power3.out", overwrite: true }),
-    });
 }

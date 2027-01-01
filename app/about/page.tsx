@@ -23,11 +23,9 @@ export default function AboutPage() {
             <JsonLd data={page.jsonLd} />
             <Navbar />
             <PageHero
-                eyebrow="About — Founder & engineer"
-                title={"About\nAbhijith"}
-                ghost="Abi"
+                section="About"
+                title="About Abhijith"
                 intro="Full stack developer and AI engineer in Wayanad, Kerala. Founder of Abi Solutions."
-                crumbs={[{ label: "About" }]}
             />
             <ProfileSection />
             <ExperienceList />

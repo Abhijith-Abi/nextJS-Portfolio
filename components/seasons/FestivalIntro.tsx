@@ -163,7 +163,7 @@ function Stage({ id, target, now, close, controls, preview }: StageProps) {
             onCancel={e => { e.preventDefault(); close(); }}>
             {!counting && <div className={styles.cinema}>
                 <div className={styles.bleed} style={{ backgroundImage: 'url("' + poster + '")' }} />
-                <video ref={movie} lang="ml" className={styles.video} playsInline preload="auto" disablePictureInPicture
+                <video ref={movie} lang="ml" className={styles.video} playsInline preload="none" disablePictureInPicture
                     aria-hidden="true" poster={poster} src={"/painted-intros/" + id + ".mp4"}
                     onPlaying={() => { if (!preview) remember(id); }}
                     onLoadedMetadata={({ currentTarget }) => {

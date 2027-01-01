@@ -4,7 +4,6 @@ import { SCHEMA_IDS } from "@/lib/site";
 import { JsonLd } from "@/components/JsonLd";
 import { blogId, blogUrl, postSchema } from "./postSeo";
 import { Navbar } from "../../components/Navbar";
-import { SectionWrapper } from "../../components/SectionWrapper";
 import { Suspense } from "react";
 import { BlogList } from "../../components/BlogList";
 import { BlogSearch } from "../../components/BlogSearch";
@@ -48,18 +47,16 @@ export default function BlogPage() {
             <JsonLd data={jsonLd} />
             <Navbar />
             <PageHero
-                eyebrow="Journal — Engineering notes"
-                title={"Articles &\nInsights"}
-                ghost="Journal"
+                section="Blog"
+                title="Articles & insights"
                 intro="Practical notes on React, Next.js, Django, shadcn/ui and web security. Each new guide includes a working example and a way to check the result."
-                crumbs={[{ label: "Blog" }]}
             />
-            <SectionWrapper id="blog" label="All articles">
+            <section id="blog" aria-label="All articles" className="container-width pb-14">
                 {/* Static HTML keeps the full list; ?q= filters on the client */}
                 <Suspense fallback={<BlogList posts={summaries} />}>
                     <BlogSearch posts={summaries} />
                 </Suspense>
-            </SectionWrapper>
+            </section>
             <Footer />
         </main>
     );

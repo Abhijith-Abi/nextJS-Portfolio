@@ -1,18 +1,14 @@
-"use client";
-
 import Link from "next/link";
 import { formatSiteDate } from "../lib/site";
 import type { BlogPost, BlogSection } from "../lib/blog";
 import { postExtras } from "../lib/blog-extras";
-import { SplitText } from "./fx/SplitText";
-import { Reveal } from "./fx/Reveal";
 import { MaskImage } from "./fx/MaskImage";
 
 function RenderSection({ section }: { section: BlogSection }) {
     switch (section.type) {
         case "heading":
             return (
-                <h2 className="mb-4 mt-14 font-display text-[clamp(1.5rem,3vw,2.2rem)] font-extrabold uppercase leading-[1.05] tracking-tight text-ink">
+                <h2 className="mb-4 mt-14 font-display text-[clamp(1.5rem,3vw,2.2rem)] font-bold leading-[1.15] tracking-tight text-ink">
                     {section.content}
                 </h2>
             );
@@ -52,18 +48,14 @@ function RenderSection({ section }: { section: BlogSection }) {
     }
 }
 
-/** Editorial cover when a post has no image: dark obsidian panel, giant tag word. */
 function GeneratedCover({ post }: { post: BlogPost }) {
     return (
-        <div data-dark className="absolute inset-0 flex flex-col justify-between overflow-hidden rounded-2xl border border-white/15 bg-[#13151d] p-6 text-white sm:p-10">
-            <p className="font-mono text-[11px] uppercase tracking-[0.24em] text-white/60">
-                {post.tags.slice(0, 3).join(" · ")}
-            </p>
-            <p className="font-display text-[clamp(4rem,17vw,15rem)] font-extrabold uppercase leading-[0.8] tracking-tight text-white/15">
-                {post.tags[0] ?? "Blog"}
-            </p>
-            <p className="font-mono text-[11px] uppercase tracking-[0.24em] text-accent2">
+        <div aria-hidden className="article-cover absolute inset-0 flex flex-col justify-center gap-3 p-5 sm:p-10">
+            <p className="font-mono text-xs font-semibold uppercase tracking-widest text-accent">
                 Abi Solutions · {post.date.slice(0, 4)}
+            </p>
+            <p className="text-balance font-display text-[clamp(1.6rem,7vw,6rem)] font-extrabold leading-tight tracking-tight [overflow-wrap:anywhere]">
+                {post.tags[0] ?? "Blog"}
             </p>
         </div>
     );
@@ -74,45 +66,34 @@ export function BlogPostView({ post }: { post: BlogPost }) {
     const sources = post.sources ?? extras?.sources ?? [];
     return (
         <article>
-            <header className="relative pb-12 pt-32 sm:pb-16 sm:pt-40" data-nofx>
+            <header className="page-hero relative pb-9 pt-24 sm:pb-12 sm:pt-32" data-nofx>
                 <div className="container-width">
-                    <Reveal mode="intro" y={16}>
-                        <Link
-                            href="/blog"
-                            className="link-underline inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.2em] text-ink-muted hover:text-ink"
-                        >
-                            ← All articles
-                        </Link>
-                    </Reveal>
-                    <Reveal mode="intro" y={16} delay={0.1}>
-                        <p className="mt-8 font-mono text-[11px] uppercase tracking-[0.2em] text-accent">
-                            <time dateTime={post.date}>{formatSiteDate(post.date)}</time>{" "}
-                            · {post.readTime}
-                        </p>
-                    </Reveal>
-                    <SplitText
-                        as="h1"
-                        mode="intro"
-                        delay={0.15}
-                        stagger={0.05}
-                        text={post.title}
-                        className="mt-5 max-w-5xl font-display text-[clamp(1.9rem,5.4vw,5rem)] font-extrabold uppercase leading-[0.98] tracking-[-0.02em] text-ink"
-                    />
-                    <Reveal mode="intro" delay={0.5}>
-                        <p className="mt-8 max-w-2xl text-lg leading-relaxed text-ink-muted [overflow-wrap:anywhere]">
-                            {post.description}
-                        </p>
-                        <ul className="mt-6 flex flex-wrap gap-2">
-                            {post.tags.map((tag) => (
-                                <li
-                                    key={tag}
-                                    className="border border-line2 px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.1em]"
-                                >
-                                    {tag}
-                                </li>
-                            ))}
-                        </ul>
-                    </Reveal>
+                    <Link
+                        href="/blog"
+                        className="link-underline inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.2em] text-ink-muted hover:text-ink"
+                    >
+                        ← All articles
+                    </Link>
+                    <p className="mt-8 font-mono text-[11px] uppercase tracking-[0.2em] text-accent">
+                        <time dateTime={post.date}>{formatSiteDate(post.date)}</time>{" "}
+                        · {post.readTime}
+                    </p>
+                    <h1 className="mt-4 max-w-5xl text-balance font-display text-[clamp(1.9rem,4.6vw,4rem)] text-ink">
+                        {post.title}
+                    </h1>
+                    <p className="mt-5 max-w-2xl text-lg leading-relaxed text-ink-muted [overflow-wrap:anywhere]">
+                        {post.description}
+                    </p>
+                    <ul className="mt-6 flex flex-wrap gap-2">
+                        {post.tags.map((tag) => (
+                            <li
+                                key={tag}
+                                className="rounded-full border border-line bg-surface px-3 py-1 font-mono text-[10px] uppercase tracking-[0.1em]"
+                            >
+                                {tag}
+                            </li>
+                        ))}
+                    </ul>
                 </div>
             </header>
 

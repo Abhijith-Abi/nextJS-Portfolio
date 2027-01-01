@@ -22,13 +22,11 @@ export default function ContactPage() {
             <JsonLd data={page.jsonLd} />
             <Navbar />
             <PageHero
-                eyebrow="Contact — Let's talk"
-                title={"Start a\nproject"}
-                ghost="Hello"
-                intro="Tell me what you want to build. I reply within 24 hours."
-                crumbs={[{ label: "Contact" }]}
+                section="Contact"
+                title="Start a project"
+                intro="Tell me what you’re building, who it’s for and when you’d like to launch. I reply within 24 hours."
             />
-            <ContactSection />
+            <ContactSection standalone />
             <Footer />
         </main>
     );

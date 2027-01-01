@@ -51,11 +51,9 @@ export default function ProjectsPage() {
             <JsonLd data={jsonLd} />
             <Navbar />
             <PageHero
-                eyebrow="Selected work — Live platforms"
-                title={"Production\nwork"}
-                ghost="Work"
-                intro="Live production platforms, e-commerce stores and clinical systems, each engineered for speed, high uptime and real user scale."
-                crumbs={[{ label: "Projects" }]}
+                section="Projects"
+                title="Selected work"
+                intro="Explore the Mac apps, online stores and clinical systems I’ve built. Open any project to see it in action."
             />
             <ProjectsIndex />
             <nav aria-labelledby="case-studies" className="container-width pb-20">

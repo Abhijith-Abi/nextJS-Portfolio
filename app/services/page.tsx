@@ -59,11 +59,9 @@ export default function ServicesPage() {
             <JsonLd data={jsonLd} />
             <Navbar />
             <PageHero
-                eyebrow="Services — Build & automate"
-                title={"What I\nbuild for you"}
-                ghost="Services"
+                section="Services"
+                title="What I build for you"
                 intro="Full stack web apps, ERP and SaaS systems, and AI automation for WhatsApp and Telegram, from first sketch to monitored production."
-                crumbs={[{ label: "Services" }]}
             />
             <SkillsSteps />
             <WorkflowSection />

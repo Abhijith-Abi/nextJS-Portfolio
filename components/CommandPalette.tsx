@@ -2,7 +2,6 @@
 
 import { useEffect, useState, useRef } from "react";
 import { useRouter } from "next/navigation";
-import { motion, useReducedMotion } from "framer-motion";
 import {
     Search, X, Home, User, CodeXml, FolderGit2, Briefcase,
     Mail, Send, FileText, BookOpen, HelpCircle, ArrowRight, Sparkles,
@@ -30,7 +29,6 @@ export function CommandPalette() {
     const [query, setQuery] = useState("");
     const [selectedIndex, setSelectedIndex] = useState(0);
     const router = useRouter();
-    const reduced = useReducedMotion();
     const dialogRef = useModalDialog(open);
     const inputRef = useRef<HTMLInputElement>(null);
     const listRef = useRef<HTMLDivElement>(null);
@@ -103,11 +101,7 @@ export function CommandPalette() {
             className="fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none bg-transparent p-3 pt-[6vh] text-ink backdrop:bg-black/60 backdrop:backdrop-blur-sm sm:px-6 sm:pt-[12vh]"
         >
             {open && (
-                <motion.div
-                    initial={reduced ? false : { opacity: 0, scale: 0.98, y: -10 }}
-                    animate={{ opacity: 1, scale: 1, y: 0 }}
-                    transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-                    className="mx-auto w-full max-w-2xl overflow-hidden rounded-2xl border border-line2 bg-surface shadow-2xl"
+                <div className="command-panel mx-auto w-full max-w-2xl overflow-hidden rounded-2xl border border-line2 bg-surface shadow-2xl"
                 >
                     <div className="flex items-center border-b border-line px-4 py-3 sm:px-5 sm:py-4">
                         <Search className="h-5 w-5 shrink-0 text-accent" />
@@ -180,7 +174,7 @@ export function CommandPalette() {
                     <div className="flex gap-4 border-t border-line bg-surface2 px-5 py-3 font-mono text-xs text-ink-muted">
                         <span>↑↓ Navigate</span><span>↵ Select</span><span>Esc Close</span>
                     </div>
-                </motion.div>
+                </div>
             )}
         </dialog>
     );

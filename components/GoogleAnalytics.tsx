@@ -55,6 +55,14 @@ function startAnalytics(id: string) {
     if (!document.getElementById("ga-loader")) {
         window.dataLayer ??= [];
         window.gtag = function () { window.dataLayer!.push(arguments); };
+        // The visitor opted in to measurement only. Never opt in to ads.
+        window.gtag("consent", "default", {
+            analytics_storage: "granted",
+            ad_storage: "denied",
+            ad_user_data: "denied",
+            ad_personalization: "denied",
+        });
+        window.gtag("set", "ads_data_redaction", true);
         window.gtag("js", new Date());
         window.gtag("config", id, {
             allow_google_signals: false,

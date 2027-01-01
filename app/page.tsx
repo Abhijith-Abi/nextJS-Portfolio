@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { JsonLd } from "../components/JsonLd";
 import { Navbar } from "../components/Navbar";
 import { Hero } from "../components/Hero";
@@ -95,12 +96,15 @@ export default function HomePage() {
                 <article aria-labelledby="hero-title">
                     <Hero />
                     <MarqueeBand />
-                    <WorksSection />
-                    <ProfileSection />
-                    <SkillsSteps />
-                    <ExperienceList />
-                    <ContactSection />
-                    <FAQSection />
+                    {/* Keep the server markup, but let React hydrate each group independently. */}
+                    <Suspense fallback={null}><WorksSection /></Suspense>
+                    <Suspense fallback={null}>
+                        <ProfileSection />
+                        <SkillsSteps />
+                        <ExperienceList />
+                    </Suspense>
+                    <Suspense fallback={null}><ContactSection /></Suspense>
+                    <Suspense fallback={null}><FAQSection /></Suspense>
                 </article>
             </main>
             <Footer />

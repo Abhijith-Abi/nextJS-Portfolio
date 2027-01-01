@@ -34,6 +34,9 @@ try {
     await settings.click();
     await Promise.all([page.waitForResponse("**/api/presence"), allow.click()]);
     await page.waitForFunction(() => !!window.gtag);
+    assert.deepEqual(await page.evaluate(() => Array.from(window.dataLayer[0])), ["consent", "default", {
+        analytics_storage: "granted", ad_storage: "denied", ad_user_data: "denied", ad_personalization: "denied",
+    }]);
     await page.locator(".hero-actions .btn-primary").click();
     assert(await page.evaluate(() => window.dataLayer.some(args => args[1] === "contact_click" && args[2].method === "contact_form")));
     await settings.click();

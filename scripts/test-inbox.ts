@@ -4,6 +4,7 @@ import { deleteMessage, loadMessages } from "../app/msg/actions";
 import { signIn } from "../app/visitors/actions";
 import { visitorDetails } from "../lib/visitor-details";
 import { enquiryDetails, landingSource, viewDetails } from "../lib/visit";
+import { sourceName } from "../lib/source-names";
 
 test("enquiries accept only public pages, form routes and supported actions", () => {
     const id = "dcedb875-1747-4a87-bb2d-e6253aa508bb";
@@ -27,6 +28,19 @@ test("only a referring domain or recognised campaign label is collected", () => 
     assert.equal(landingSource("", url), "");
     url.searchParams.set("utm_source", "Instagram");
     assert.equal(landingSource("", url), "instagram");
+});
+
+test("source labels distinguish missing information from recognised links without retaining click IDs", () => {
+    const from = (query: string, ref = "") => sourceName(landingSource(ref, new URL("https://abisolutions.in/?" + query)));
+    assert.equal(from(""), "No referrer");
+    assert.equal(sourceName("Unknown"), "Not recorded");
+    assert.equal(from("utm_source=IG&fbclid=secret"), "Instagram");
+    assert.equal(from("utm_source=whatsapp"), "WhatsApp");
+    assert.equal(from("fbclid=secret"), "Meta");
+    assert.equal(from("fbclid=secret", "https://l.instagram.com/"), "Instagram");
+    assert.equal(from("gclid=secret"), "Google Ads");
+    assert.equal(from("msclkid=secret"), "Microsoft Ads");
+    assert.equal(from("utm_source=not-approved", "https://example.org/path?private"), "example.org");
 });
 
 test("history requires a page ID, numeric elapsed time and a safe source", () => {

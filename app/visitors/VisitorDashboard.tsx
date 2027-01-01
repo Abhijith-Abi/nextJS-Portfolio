@@ -1,9 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ArrowRight, CalendarDays, ChevronDown, ChevronLeft, ChevronRight, Clock3, Eye, EyeOff,
-    Globe2, Layers, LockKeyhole, LogOut, Monitor, Moon, Smartphone, Sun, Tablet, Users } from "lucide-react";
+    Globe2, Layers, Link2, LockKeyhole, LogOut, Monitor, Moon, Smartphone, Sun, Tablet, Users } from "lucide-react";
 import { signIn, signOut, visitorReport } from "./actions";
 import { TrafficCharts } from "./TrafficCharts";
 import { EnquiryReport } from "./EnquiryReport";
@@ -33,6 +33,8 @@ function VisitRow({ visit }: { visit: Visit }) {
     const { views } = visit;
     const first = views[0];
     const legacy = first.ms === null;
+    const SourceIcon = visit.hasSource && !visit.referrer ? Link2 : Globe2;
+    const entry = first.page === "/" ? "Home" : first.page;
     const total = views.reduce((sum, item) => sum + (item.ms ?? 0), 0);
     return (
         <details className={styles.visit}>
@@ -42,7 +44,13 @@ function VisitRow({ visit }: { visit: Visit }) {
                     <span>{time.format(first.started)}</span>
                 </span>
                 <span className={styles.place}><b>{visit.location}</b><Device name={visit.device} /></span>
-                <span className={styles.source}><Globe2 size={15} aria-hidden />{visit.source}</span>
+                <span className={styles.source}>
+                    <SourceIcon size={15} aria-hidden />
+                    <span>
+                        <b>{visit.source}</b>
+                        <span>{legacy ? "Last page" : "Entry"} · {entry}</span>
+                    </span>
+                </span>
                 <span className={styles.pages}>{legacy ? "Last page" : views.length + (views.length === 1 ? " page" : " pages")}</span>
                 <span className={styles.duration}><Clock3 size={15} aria-hidden />{duration(legacy ? null : total)}</span>
                 <ChevronDown size={17} aria-hidden className={styles.arrow} />
@@ -53,6 +61,10 @@ function VisitRow({ visit }: { visit: Visit }) {
                     <span>Browser #{visit.visitor}</span>
                 </div>
                 {legacy && <p>Only the last page and last seen time were saved before visit history began.</p>}
+                {!legacy && <p className={styles.referral}>
+                    {!visit.hasSource ? "No referral information was shared. This can happen with typed links, bookmarks or apps that hide the source." :
+                        visit.referrer ? "First known referring site · " + visit.referrer : "First known link source · " + visit.source}
+                </p>}
                 <ol>
                     {views.map((view, index) => (
                         <li key={index}>
@@ -73,11 +85,11 @@ function Brand() {
     </Link>;
 }
 
-export function VisitorDashboard() {
-    const [report, setReport] = useState<Report | null>(null);
-    const [loading, setLoading] = useState(true);
+export function VisitorDashboard({ initialReport }: { initialReport: Report | null | undefined }) {
+    const [report, setReport] = useState(initialReport);
+    const [loading, setLoading] = useState(false);
     const [error, setError] = useState("");
-    const [updated, setUpdated] = useState("");
+    const initial = useRef(true);
     const [revision, refresh] = useState(0);
     const [days, setDays] = useState(7);
     const [page, setPage] = useState(0);
@@ -98,7 +110,6 @@ export function VisitorDashboard() {
                 if (!active) return;
                 setReport(data);
                 setError("");
-                setUpdated(time.format(new Date()));
                 repeat = !!data;
             } catch {
                 if (active) setError("Could not refresh visitor counts. Retrying…");
@@ -109,14 +120,28 @@ export function VisitorDashboard() {
                 if (repeat && active) timer = window.setTimeout(sync, 15000);
             }
         }
-        void sync();
+        if (initial.current && initialReport !== undefined) {
+            if (initialReport) timer = window.setTimeout(sync, 15000);
+        } else {
+            void sync();
+        }
+        initial.current = false;
         document.addEventListener("visibilitychange", sync);
         return () => {
             active = false;
             window.clearTimeout(timer);
             document.removeEventListener("visibilitychange", sync);
         };
-    }, [revision, page, days]);
+    }, [revision, page, days, initialReport]);
+
+    if (report === undefined) return (
+        <main id="main-content" className={styles.dashboard}>
+            <div className={styles.wrap}>
+                <p className={styles.note} role="status">{error || "Checking your session…"}</p>
+                {error && <button type="button" onClick={() => refresh(v => v + 1)}>Retry now</button>}
+            </div>
+        </main>
+    );
 
     if (!report) return (
         <main id="main-content" className={styles.login}>
@@ -187,7 +212,7 @@ export function VisitorDashboard() {
                 </header>
                 <div className={styles.title}>
                     <h1>Visitor overview</h1>
-                    <p>abisolutions.in <span>·</span> Updated {updated} IST</p>
+                    <p>abisolutions.in <span>·</span> Updated {time.format(report.updatedAt)} IST</p>
                 </div>
                 <dl className={styles.numbers}>
                     <div><dt><i />Online now</dt><dd>{report.online.toLocaleString()}</dd></div>
@@ -227,7 +252,7 @@ export function VisitorDashboard() {
                     </header>
                     {switching ? <p>Loading visits…</p> : !report.visits.length ? <p>No visits in this period.</p> : <>
                         <div className={styles.columns}>
-                            <span>Visit time (IST)</span><span>Location &amp; device</span><span>Source</span><span>Pages</span><span>Visible time</span>
+                            <span>Visit time (IST)</span><span>Location &amp; device</span><span>Source &amp; entry</span><span>Pages</span><span>Visible time</span>
                         </div>
                         {report.visits.map(visit => <VisitRow key={visit.id} visit={visit} />)}
                     </>}

@@ -83,3 +83,29 @@
     .rule span { right: calc(100% + 5px); }
     .bar { border-radius: 3px 3px 0 0; }
 }
+.sourceLinks { margin-top: 16px; font-size: 12px; }
+.sourceLinks summary {
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    min-height: 40px;
+    gap: 7px;
+    font-weight: 650;
+    color: var(--mint);
+}
+.sourceLinks summary::-webkit-details-marker { display: none; }
+.sourceLinks summary::after { content: "+"; margin-left: auto; font-size: 16px; }
+.sourceLinks[open] summary::after { content: "−"; }
+.sourceLinks p { margin: 0 0 12px; }
+.sourceLinks label { display: grid; grid-template-columns: 1fr minmax(0, 55%); align-items: center; gap: 6px; }
+.sourceLinks :is(textarea, select, button) {
+    min-height: 40px;
+    background: var(--high);
+    color: var(--text);
+    border: 1px solid var(--rule);
+    border-radius: 8px;
+    padding: 6px 10px;
+    margin: 4px 0;
+}
+.sourceLinks textarea { display: block; width: 100%; overflow-wrap: anywhere; resize: vertical; }
+.sourceLinks [role="status"] { margin-left: 8px; color: var(--muted); }

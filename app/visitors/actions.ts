@@ -3,6 +3,7 @@
 import { randomBytes, timingSafeEqual } from "node:crypto";
 import { cookies } from "next/headers";
 import { digest, visitorStore } from "@/lib/visitor-store";
+import { sourceName } from "@/lib/source-names";
 import { enquiryQuery, enquirySummary, trafficQuery, trafficSeries, type TrafficRow } from "@/lib/traffic";
 
 const key = "visitor-admin";
@@ -73,14 +74,16 @@ export async function visitorReport(page = 0, days = 30) {
             GROUP BY visit_id ORDER BY last_seen DESC, visit_id DESC LIMIT 11 OFFSET ${page * 10}
         )
         SELECT visits.visit_id, left(first.browser_hash, 8) AS visitor, first.device, first.source,
-            first.city, first.region, first.country, views.timeline
+            first.city, first.region, first.country, views.timeline, views.referral
         FROM visits
         CROSS JOIN LATERAL (
             SELECT * FROM portfolio_page_views v WHERE v.visit_id = visits.visit_id
             ORDER BY started_at, view_id LIMIT 1
         ) AS first
         CROSS JOIN LATERAL (
-            SELECT json_agg(json_build_object('page', v.page, 'started',
+            SELECT (array_agg(v.source ORDER BY v.started_at, v.view_id)
+                    FILTER (WHERE v.source NOT IN ('', 'Unknown')))[1] AS referral,
+                json_agg(json_build_object('page', v.page, 'started',
                 floor(extract(epoch FROM v.started_at) * 1000), 'ms', v.visible_ms)
                 ORDER BY v.started_at, v.view_id) AS timeline
             FROM portfolio_page_views v WHERE v.visit_id = visits.visit_id
@@ -89,6 +92,7 @@ export async function visitorReport(page = 0, days = 30) {
         enquiryQuery(sql, days),
     ]);
     return {
+        updatedAt: Date.now(),
         online: Number(counts.online), today: Number(counts.today),
         week: Number(counts.week), month: Number(counts.month),
         active: active.map(row => ({
@@ -101,7 +105,9 @@ export async function visitorReport(page = 0, days = 30) {
         page, days,
         visits: history.slice(0, 10).map(row => ({
             id: String(row.visit_id), visitor: String(row.visitor), device: String(row.device),
-            source: String(row.source || "Direct / unknown"),
+            source: sourceName(String(row.referral ?? row.source)),
+            hasSource: !!row.referral,
+            referrer: row.referral?.includes(".") ? String(row.referral) : null,
             location: [row.city, row.region, row.country].filter(Boolean).join(", ") || "Unavailable",
             views: row.timeline as PageView[],
         })),

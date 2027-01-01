@@ -1,7 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight, Copy, Link2 } from "lucide-react";
+import { SITE_URL } from "@/lib/site";
+import { sourceName } from "@/lib/source-names";
 import type { trafficSeries } from "@/lib/traffic";
 import styles from "./TrafficCharts.module.css";
 
@@ -68,7 +70,42 @@ function VisitorTrend({ trend, hourly }: { trend: Traffic["trend"]; hourly: bool
     );
 }
 
-function Rankings({ title, rows, pages = false }: { title: string; rows: Traffic["pages"]; pages?: boolean }) {
+function SourceLinks() {
+    const [channel, setChannel] = useState("whatsapp");
+    const [path, setPath] = useState("/");
+    const [status, setStatus] = useState("");
+    const url = SITE_URL + path + "?utm_source=" + channel;
+    return <details className={styles.sourceLinks}>
+        <summary><Link2 size={15} aria-hidden />Create a source link</summary>
+        <p>Share this link on the selected channel. Its label stays with the link even if someone forwards it.</p>
+        <label>Source
+            <select value={channel} onChange={event => { setChannel(event.target.value); setStatus(""); }}>
+                {["whatsapp", "instagram", "facebook", "linkedin", "youtube", "github", "x", "telegram", "email", "newsletter", "resume"].map(key =>
+                    <option key={key} value={key}>{sourceName(key)}</option>)}
+            </select>
+        </label>
+        <label>Landing page
+            <select value={path} onChange={event => { setPath(event.target.value); setStatus(""); }}>
+                {["/", "/services", "/projects", "/contact", "/about", "/blog"].map(page =>
+                    <option key={page} value={page}>{page === "/" ? "Home" : page}</option>)}
+            </select>
+        </label>
+        <textarea rows={2} aria-label="Tagged link" readOnly value={url} onFocus={event => event.target.select()} />
+        <button type="button" onClick={async () => {
+            try {
+                await navigator.clipboard.writeText(url);
+                setStatus("Copied");
+            } catch {
+                setStatus("Select the link above to copy it manually.");
+            }
+        }}><Copy size={14} aria-hidden />Copy link</button>
+        <span role="status">{status}</span>
+    </details>;
+}
+
+function Rankings({ title, rows, pages = false, sources = false }: {
+    title: string; rows: Traffic["pages"]; pages?: boolean; sources?: boolean;
+}) {
     return <section className={styles.ranking}>
         <header><h3>{title}</h3><span>{pages ? "Views" : "Visitors"}</span></header>
         {!rows.length && <p>No data for this period.</p>}
@@ -81,6 +118,7 @@ function Rankings({ title, rows, pages = false }: { title: string; rows: Traffic
                 </li>
             ))}
         </ol>
+        {sources && <SourceLinks />}
     </section>;
 }
 
@@ -88,7 +126,7 @@ export function TrafficCharts({ traffic, days }: { traffic: Traffic; days: numbe
     return <>
         <VisitorTrend trend={traffic.trend} hourly={days === 1} />
         <div className={styles.rankings}>
-            <Rankings title="Traffic sources" rows={traffic.sources} />
+            <Rankings title="Traffic sources" rows={traffic.sources} sources />
             <Rankings title="Top locations" rows={traffic.places} />
             <Rankings title="Most viewed pages" rows={traffic.pages} pages />
         </div>

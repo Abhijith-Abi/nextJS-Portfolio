@@ -14,8 +14,8 @@ async function checkTraffic() {
         trafficQuery(sql, 7),
         sql`INSERT INTO pg_temp.portfolio_page_views
             WITH sample (browser, id, visit, age, path, origin, ms) AS (VALUES
-                ('a', 1, 1, 0, '/', 'instagram', 0),
-                ('a', 2, 1, 0, '/projects', '', 2000),
+                ('a', 1, 1, 0, '/', '', 0),
+                ('a', 2, 1, 0, '/projects', 'instagram', 2000),
                 ('a', 3, 2, 0, '/', 'l.instagram.com', 1000),
                 ('b', 4, 3, 0, '/projects', 'google.com', 1100),
                 ('a', 5, 4, 1, '/', 'google', 12),
@@ -39,6 +39,8 @@ async function checkTraffic() {
     assert.equal(day.trend.reduce((n, item) => n + item.count, 0), 2);
     assert.deepEqual(seven.trend.map(point => point.count), [1, 0, 0, 0, 0, 1, 2]);
     assert.equal(seven.sources.find(item => item.label === "Instagram")?.count, 1);
+    assert.equal(seven.sources.find(item => item.label === "No referrer")?.count, 1);
+    assert.equal(thirty.sources.find(item => item.label === "Not recorded")?.count, 1);
     assert.equal(seven.sources.find(item => item.label === "Google")?.count, 2);
     assert.deepEqual(seven.places, [{ label: "Kochi, KL, IN", count: 3 }]);
     assert.deepEqual(seven.pages, [{ label: "/", count: 4 }, { label: "/projects", count: 2 }]);

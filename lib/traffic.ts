@@ -1,3 +1,4 @@
+import { sourceNames } from "./source-names";
 import type { visitorStore } from "./visitor-store";
 
 export type TrafficRow = { metric: string; label: string; amount: number };
@@ -13,22 +14,12 @@ export function trafficQuery(sql: ReturnType<typeof visitorStore>, days: number)
         FROM portfolio_page_views v, period
         WHERE v.updated_at >= (first_day::timestamp AT TIME ZONE 'Asia/Kolkata')
     ), arrivals AS (
-        -- Use the first source of each visit even when a later page had no referrer.
+        -- A later tagged entry can supply the first known source of an otherwise unlabelled visit.
         SELECT DISTINCT ON (visit_id) visit_id, browser_hash,
-            CASE
-                WHEN source IN ('', 'Unknown') THEN 'Direct / unknown'
-                WHEN source IN ('google','google.com','google.co.in') THEN 'Google'
-                WHEN source IN ('instagram','instagram.com','l.instagram.com') THEN 'Instagram'
-                WHEN source IN ('facebook','facebook.com','l.facebook.com','m.facebook.com','lm.facebook.com') THEN 'Facebook'
-                WHEN source IN ('linkedin','linkedin.com','lnkd.in') THEN 'LinkedIn'
-                WHEN source IN ('whatsapp','whatsapp.com','web.whatsapp.com') THEN 'WhatsApp'
-                WHEN source IN ('twitter','x','twitter.com','x.com','t.co') THEN 'X'
-                WHEN source IN ('youtube','youtube.com','m.youtube.com','youtu.be') THEN 'YouTube'
-                WHEN source IN ('github','github.com') THEN 'GitHub'
-                ELSE source END AS channel
+            coalesce(${JSON.stringify(sourceNames)}::jsonb ->> lower(source), source) AS channel
         FROM portfolio_page_views
         WHERE visit_id IN (SELECT visit_id FROM views)
-        ORDER BY visit_id, started_at, view_id
+        ORDER BY visit_id, source IN ('', 'Unknown'), started_at, view_id
     ), first_seen AS (
         -- A tab open at midnight can have activity on both sides of the date boundary.
         SELECT browser_hash, (event_at AT TIME ZONE 'Asia/Kolkata')::date AS local_day,

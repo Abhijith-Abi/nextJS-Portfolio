@@ -2,6 +2,13 @@
 const campaigns = new Set([
     "google", "bing", "instagram", "facebook", "linkedin", "whatsapp", "youtube",
     "twitter", "x", "github", "email", "newsletter", "reddit", "threads", "telegram",
+    "chatgpt", "resume", "portfolio", "google_ads", "meta", "microsoft_ads",
+]);
+const aliases = new Map([
+    ["ig", "instagram"], ["fb", "facebook"], ["wa", "whatsapp"], ["yt", "youtube"],
+    ["ln", "linkedin"], ["li", "linkedin"], ["chatgpt.com", "chatgpt"],
+    ["instagram.com", "instagram"], ["linkedin.com", "linkedin"], ["whatsapp.com", "whatsapp"],
+    ["facebook.com", "facebook"], ["google.com", "google"], ["googleads", "google_ads"],
 ]);
 
 export function sourceLabel(value: string | null) {
@@ -13,14 +20,21 @@ export function sourceLabel(value: string | null) {
 }
 
 export function landingSource(referrer: string, landing: URL) {
-    const tag = landing.searchParams.get("utm_source")?.toLowerCase();
-    if (tag && campaigns.has(tag)) return tag;
+    const params = landing.searchParams;
+    const tag = params.get("utm_source")?.trim().toLowerCase() ?? "";
+    if (campaigns.has(tag)) return tag;
+    const alias = aliases.get(tag);
+    if (alias) return alias;
+    // Check only for the presence of ad parameters. Never send the identifiers.
+    if (params.get("gclid") || params.get("gbraid") || params.get("wbraid")) return "google_ads";
+    if (params.get("msclkid")) return "microsoft_ads";
+    const fallback = params.get("fbclid") ? "meta" : "";
     try {
         const from = new URL(referrer);
-        if (from.hostname === landing.hostname || !/^https?:$/.test(from.protocol)) return "";
-        return sourceLabel(from.hostname);
+        if (from.hostname === landing.hostname || !/^https?:$/.test(from.protocol)) return fallback;
+        return sourceLabel(from.hostname) || fallback;
     } catch {
-        return "";
+        return fallback;
     }
 }
 

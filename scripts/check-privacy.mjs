@@ -9,6 +9,7 @@ try {
     const page = await browser.newPage({ reducedMotion: "reduce", viewport: { width: 320, height: 568 } });
     const external = [];
     const actions = [];
+    const sources = [];
     const enquiries = [];
     await page.addInitScript(() => {
         window.open = () => null;
@@ -24,6 +25,7 @@ try {
             return route.fulfill({ status: 200, contentType: "application/javascript", body: "" });
         }
         if (url.pathname === "/api/presence") {
+            sources.push(req.headers()["x-visit-source"]);
             actions.push([req.headers()["x-visitor-action"], req.headers()["x-visitor-page"]]);
             if (req.headers()["x-enquiry-id"]) enquiries.push(req.headers());
             return route.fulfill({ status: 204 });
@@ -33,7 +35,8 @@ try {
     const allow = page.getByRole("button", { name: "Include Google", exact: true });
     const decline = page.getByRole("button", { name: "Turn off & delete", exact: true });
     const settings = page.getByRole("button", { name: "Analytics settings" });
-    await page.goto(base + "/?q=private", { waitUntil: "networkidle" });
+    await page.goto(base + "/?utm_source=whatsapp&q=private", { waitUntil: "networkidle" });
+    assert.deepEqual(sources, ["whatsapp"]);
     assert.equal(await allow.count(), 0);
     assert.deepEqual(actions, [["visit", "/"]]);
     assert.deepEqual(external, []);

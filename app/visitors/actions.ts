@@ -39,7 +39,10 @@ export async function signOut() {
     if (token) await visitorStore()`DELETE FROM portfolio_admin_sessions WHERE token_hash = ${sessionHash(token)}`;
 }
 
-export async function visitorReport() {
+type PageView = { page: string; started: number; ms: number | null };
+
+export async function visitorReport(page = 0, days = 30) {
+    if (!Number.isSafeInteger(page) || page < 0 || page > 100000 || ![1, 7, 30].includes(days)) return null;
     const token = (await cookies()).get(key)?.value;
     if (!process.env.VISITOR_ADMIN_HASH || !token || !/^[a-f0-9]{64}$/.test(token)) return null;
     const sql = visitorStore();
@@ -47,23 +50,53 @@ export async function visitorReport() {
         WHERE token_hash = ${sessionHash(token)} AND expires_at > now()`;
     if (!session) return null;
 
-    const [, [counts], active] = await sql.transaction([
+    const [, , [counts], active, history] = await sql.transaction([
         sql`DELETE FROM portfolio_visitors WHERE seen_at < now() - interval '30 days'`,
+        sql`DELETE FROM portfolio_page_views WHERE updated_at < now() - interval '30 days'`,
         sql`SELECT count(*)::int AS month,
             count(*) FILTER (WHERE seen_at >= now() - interval '7 days')::int AS week,
             count(*) FILTER (WHERE seen_at >= date_trunc('day', now(), 'Asia/Kolkata'))::int AS today,
             count(*) FILTER (WHERE seen_at >= now() - interval '60 seconds')::int AS online
             FROM portfolio_visitors`,
-        sql`SELECT page, city, region, country, device, floor(extract(epoch FROM now() - seen_at))::int AS seconds
+        sql`SELECT left(browser_hash, 8) AS visitor, page, city, region, country, device,
+                floor(extract(epoch FROM now() - seen_at))::int AS seconds
             FROM portfolio_visitors WHERE seen_at >= now() - interval '60 seconds'
             ORDER BY seen_at DESC LIMIT 100`,
+        sql`WITH visits AS (
+            SELECT visit_id, max(updated_at) AS last_seen
+            FROM portfolio_page_views
+            WHERE updated_at >= CASE WHEN ${days}::int = 1 THEN date_trunc('day', now(), 'Asia/Kolkata')
+                ELSE now() - ${days}::int * interval '1 day' END
+            GROUP BY visit_id ORDER BY last_seen DESC, visit_id DESC LIMIT 11 OFFSET ${page * 10}
+        )
+        SELECT visits.visit_id, left(first.browser_hash, 8) AS visitor, first.device, first.source,
+            first.city, first.region, first.country, views.timeline
+        FROM visits
+        CROSS JOIN LATERAL (
+            SELECT * FROM portfolio_page_views v WHERE v.visit_id = visits.visit_id
+            ORDER BY started_at, view_id LIMIT 1
+        ) AS first
+        CROSS JOIN LATERAL (
+            SELECT json_agg(json_build_object('page', v.page, 'started',
+                floor(extract(epoch FROM v.started_at) * 1000), 'ms', v.visible_ms)
+                ORDER BY v.started_at, v.view_id) AS timeline
+            FROM portfolio_page_views v WHERE v.visit_id = visits.visit_id
+        ) AS views ORDER BY visits.last_seen DESC, visits.visit_id DESC`,
     ]);
     return {
         online: Number(counts.online), today: Number(counts.today),
         week: Number(counts.week), month: Number(counts.month),
         active: active.map(row => ({
-            page: String(row.page), device: String(row.device), seconds: Number(row.seconds),
+            visitor: String(row.visitor), page: String(row.page), device: String(row.device), seconds: Number(row.seconds),
             location: [row.city, row.region, row.country].filter(Boolean).join(", ") || "Unavailable",
+        })),
+        hasOlder: history.length > 10,
+        page, days,
+        visits: history.slice(0, 10).map(row => ({
+            id: String(row.visit_id), visitor: String(row.visitor), device: String(row.device),
+            source: String(row.source || "Direct / unknown"),
+            location: [row.city, row.region, row.country].filter(Boolean).join(", ") || "Unavailable",
+            views: row.timeline as PageView[],
         })),
     };
 }

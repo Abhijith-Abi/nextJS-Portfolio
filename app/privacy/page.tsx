@@ -42,18 +42,20 @@ export default function PrivacyPage() {
                     </li>
                     <li>
                         <strong className="text-ink">Analytics.</strong> Google
-                        Analytics only loads if you choose Allow. It records pages viewed, device and browser type,
+                        Analytics only loads if you opt in to Google in Analytics settings. It records pages viewed, device and browser type,
                         approximate location, how you reached the site and which
                         contact options you click. It uses cookies to do this.
                     </li>
                     <li>
-                        <strong className="text-ink">Visitor counts.</strong> If
-                        you allow analytics, a random cookie identifies this
-                        browser across tabs. While a public page is visible, it
+                        <strong className="text-ink">Site analytics.</strong> By default, a random first-party
+                        cookie identifies this browser across visits for 30 days after
+                        its last update. You can turn this off and request deletion
+                        in Analytics settings in the footer. While a public page is visible, it
                         reports activity about every 25 seconds. My private
-                        dashboard stores a hashed browser identifier, the last
-                        public page, device type, approximate city, region and
-                        country, and the time of the last update. It does not
+                        dashboard stores a hashed browser identifier, public pages
+                        visited in order, approximate visible time on each page,
+                        visit times, referring domain or a recognised campaign source,
+                        device type and approximate city, region and country. It does not
                         store IP addresses, names, search terms or form text.
                         I count a browser as online for one minute after an update.
                     </li>
@@ -82,10 +84,9 @@ export default function PrivacyPage() {
                         send you an automatic confirmation.
                     </li>
                     <li>Google Analytics measures site usage.</li>
-                    <li>Neon stores the visitor counts for my private dashboard.
+                    <li>Neon stores visit history and counts for my private dashboard.
                         Entries older than 30 days are removed on the next update
-                        or report. Withdrawing permission requests removal of
-                        this browser’s entry.</li>
+                        or report. Turning off site analytics requests removal of this browser’s records.</li>
                     <li>
                         WhatsApp, email and phone links open those services,
                         which follow their own privacy policies.
@@ -108,9 +109,9 @@ export default function PrivacyPage() {
                     You can ask to see, correct or delete the information you
                     sent by emailing{" "}
                     <a href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a>.
-                    Use Cookie settings in the footer to change your choice.
+                    Use Analytics settings in the footer to change your choice.
                     We save your choice in this browser. This site skips
-                    Google Analytics when your browser sends
+                    both types of analytics when your browser sends
                     Global Privacy Control or Do Not Track. You can also block or
                     delete analytics cookies in your browser settings at any time.
                 </p>

@@ -1,10 +1,75 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
-import { Activity, ArrowRight, LockKeyhole, LogOut, Monitor, Smartphone, Tablet } from "lucide-react";
+import { ArrowRight, CalendarDays, ChevronDown, ChevronLeft, ChevronRight, Clock3, Eye, EyeOff,
+    Globe2, Layers, LockKeyhole, LogOut, Monitor, Moon, Smartphone, Sun, Tablet, Users } from "lucide-react";
 import { signIn, signOut, visitorReport } from "./actions";
+import styles from "./Visitors.module.css";
 
 type Report = NonNullable<Awaited<ReturnType<typeof visitorReport>>>;
+type Visit = Report["visits"][number];
+
+const time = new Intl.DateTimeFormat("en-IN", { timeZone: "Asia/Kolkata", hour: "numeric", minute: "2-digit", second: "2-digit" });
+const date = new Intl.DateTimeFormat("en-IN", { timeZone: "Asia/Kolkata", day: "numeric", month: "short", year: "numeric" });
+
+function duration(ms: number | null) {
+    if (ms === null) return "Unknown";
+    if (ms < 1000) return "<1s";
+    if (ms < 10000) return (ms / 1000).toFixed(1) + "s";
+    const seconds = Math.floor(ms / 1000);
+    return [seconds >= 3600 && Math.floor(seconds / 3600) + "h",
+        seconds >= 60 && Math.floor(seconds / 60) % 60 + "m", seconds % 60 + "s"].filter(Boolean).join(" ");
+}
+
+function Device({ name }: { name: string }) {
+    const Icon = name === "Mobile" ? Smartphone : name === "Tablet" ? Tablet : Monitor;
+    return <span className={styles.device}><Icon size={15} aria-hidden /> {name}</span>;
+}
+
+function VisitRow({ visit }: { visit: Visit }) {
+    const { views } = visit;
+    const first = views[0];
+    const legacy = first.ms === null;
+    const total = views.reduce((sum, item) => sum + (item.ms ?? 0), 0);
+    return (
+        <details className={styles.visit}>
+            <summary>
+                <span className={styles.identity}>
+                    <b>{date.format(first.started)}</b>
+                    <span>{time.format(first.started)}</span>
+                </span>
+                <span className={styles.place}><b>{visit.location}</b><Device name={visit.device} /></span>
+                <span className={styles.source}><Globe2 size={15} aria-hidden />{visit.source}</span>
+                <span className={styles.pages}>{legacy ? "Last page" : views.length + (views.length === 1 ? " page" : " pages")}</span>
+                <span className={styles.duration}><Clock3 size={15} aria-hidden />{duration(legacy ? null : total)}</span>
+                <ChevronDown size={17} aria-hidden className={styles.arrow} />
+            </summary>
+            <div className={styles.detail}>
+                <div className={styles.detailHead}>
+                    <strong>{legacy ? "Last recorded page" : "Pages viewed"}</strong>
+                    <span>Browser #{visit.visitor}</span>
+                </div>
+                {legacy && <p>Only the last page and last seen time were saved before visit history began.</p>}
+                <ol>
+                    {views.map((view, index) => (
+                        <li key={index}>
+                            <time dateTime={new Date(view.started).toISOString()}>{time.format(view.started)}</time>
+                            <a href={view.page} target="_blank" rel="noreferrer">{view.page === "/" ? "Home" : view.page}</a>
+                            <span>{duration(view.ms)}</span>
+                        </li>
+                    ))}
+                </ol>
+            </div>
+        </details>
+    );
+}
+
+function Brand() {
+    return <Link prefetch={false} className={styles.brand} href="/" aria-label="Abi Solutions home">
+        <span aria-hidden />Abi Solutions
+    </Link>;
+}
 
 export function VisitorDashboard() {
     const [report, setReport] = useState<Report | null>(null);
@@ -12,6 +77,10 @@ export function VisitorDashboard() {
     const [error, setError] = useState("");
     const [updated, setUpdated] = useState("");
     const [revision, refresh] = useState(0);
+    const [days, setDays] = useState(30);
+    const [page, setPage] = useState(0);
+    const [light, setLight] = useState(false);
+    const [reveal, setReveal] = useState(false);
 
     useEffect(() => {
         let active = true;
@@ -23,11 +92,11 @@ export function VisitorDashboard() {
             window.clearTimeout(timer);
             let repeat = false;
             try {
-                const data = await visitorReport();
+                const data = await visitorReport(page, days);
                 if (!active) return;
                 setReport(data);
                 setError("");
-                setUpdated(new Date().toLocaleTimeString());
+                setUpdated(time.format(new Date()));
                 repeat = !!data;
             } catch {
                 if (active) setError("Could not refresh visitor counts. Retrying…");
@@ -45,91 +114,122 @@ export function VisitorDashboard() {
             window.clearTimeout(timer);
             document.removeEventListener("visibilitychange", sync);
         };
-    }, [revision]);
+    }, [revision, page, days]);
 
     if (!report) return (
-        <section className="mx-auto mt-[10vh] max-w-sm space-y-5 rounded-3xl border border-line bg-surface p-6 sm:p-8">
-            <LockKeyhole className="text-accent" size={26} aria-hidden />
-            <div>
-                <h1 className="text-3xl font-bold tracking-tight">Visitor dashboard</h1>
-                <p className="mt-2 text-sm text-ink-muted">Private access for Abi Solutions.</p>
+        <main id="main-content" className={styles.login}>
+            <div className={styles.loginArt}>
+                <Brand />
+                <div><p>abisolutions.in</p><h1>Visitor analytics</h1></div>
             </div>
-            <form method="post" className="space-y-4" onSubmit={async event => {
-                event.preventDefault();
-                const form = event.currentTarget;
-                const password = String(new FormData(form).get("password") ?? "");
-                setLoading(true);
-                try {
-                    if (await signIn(password.trim())) {
-                        form.reset();
-                        refresh(v => v + 1);
-                        return;
-                    }
-                    setError("Incorrect dashboard password.");
-                } catch { setError("Could not sign in. Please try again."); }
-                setLoading(false);
-            }}>
-                <label className="block text-sm font-semibold">Dashboard password
-                    <input required type="password" name="password" autoComplete="current-password" maxLength={128}
-                        className="mt-2 block w-full rounded-xl border border-line2 bg-background p-3" />
-                </label>
-                <button className="btn-primary w-full justify-center gap-2 px-4" disabled={loading}>
-                    {loading ? "Checking…" : "Sign in"} <ArrowRight size={16} aria-hidden />
-                </button>
-                {error && <p role="alert" className="text-sm text-ink-muted">{error}</p>}
-            </form>
-        </section>
+            <section>
+                <div className={styles.form}>
+                    <LockKeyhole size={25} aria-hidden />
+                    <h2>Private dashboard</h2>
+                    <p>Sign in to view live traffic and visit history.</p>
+                    <form method="post" onSubmit={async event => {
+                        event.preventDefault();
+                        const form = event.currentTarget;
+                        const password = String(new FormData(form).get("password") ?? "");
+                        setLoading(true);
+                        try {
+                            if (await signIn(password.trim())) {
+                                form.reset();
+                                setReveal(false);
+                                refresh(v => v + 1);
+                                return;
+                            }
+                            setError("Incorrect dashboard password.");
+                        } catch { setError("Could not sign in. Please try again."); }
+                        setLoading(false);
+                    }}>
+                        <label htmlFor="dashboard-password">Dashboard password</label>
+                        <div className={styles.password}>
+                            <input id="dashboard-password" required type={reveal ? "text" : "password"} name="password"
+                                autoComplete="current-password" maxLength={128} />
+                            <button type="button" aria-label={reveal ? "Hide password" : "Show password"} onClick={() => setReveal(!reveal)}>
+                                {reveal ? <EyeOff size={18} /> : <Eye size={18} />}
+                            </button>
+                        </div>
+                        <button type="submit" disabled={loading}>
+                            {loading ? "Checking…" : "Sign in"} <ArrowRight size={18} aria-hidden />
+                        </button>
+                        {error && <p role="alert">{error}</p>}
+                    </form>
+                </div>
+            </section>
+        </main>
     );
 
+    const switching = page !== report.page || days !== report.days;
     return (
-        <div className="mx-auto max-w-5xl space-y-7">
-            <header className="flex flex-wrap items-center justify-between gap-4">
-                <div>
-                    <p className="flex items-center gap-2 text-sm font-semibold text-accent"><Activity size={18} /> Abi Solutions</p>
-                    <h1 className="mt-2 text-4xl font-bold tracking-tight">Visitors</h1>
-                </div>
-                <button type="button" className="btn-ghost gap-2 px-4" disabled={loading} onClick={async () => {
-                    setLoading(true);
-                    try {
-                        await signOut();
-                        setReport(null);
-                        refresh(v => v + 1);
-                    } catch { setError("Sign out failed. Please try again."); }
-                    setLoading(false);
-                }}><LogOut size={16} /> Sign out</button>
-            </header>
-            <dl className="grid grid-cols-2 gap-3 md:grid-cols-4">
-                {([["Online now", report.online], ["Today (IST)", report.today], ["Last 7 days", report.week],
-                    ["Last 30 days", report.month]] as const).map(([label, value], index) => (
-                    <div key={label} className={`rounded-2xl border border-line p-4 sm:p-6 ${index === 0 ? "bg-ink text-background" : "bg-surface"}`}>
-                        <dt className="text-sm font-medium">{label}</dt>
-                        <dd className="mt-2 text-4xl font-bold tabular-nums">{value.toLocaleString()}</dd>
-                    </div>
-                ))}
-            </dl>
-            <section className="rounded-2xl border border-line">
-                <header className="flex flex-wrap items-center justify-between gap-2 border-b border-line p-5">
-                    <h2 className="font-bold">Active in the last minute</h2>
-                    <span className="text-xs text-ink-muted">Updated {updated} · Every 15s</span>
+        <main id="main-content" className={styles.dashboard} data-light={light}>
+            <div className={styles.landscape} />
+            <div className={styles.wrap}>
+                <header className={styles.header}>
+                    <Brand />
+                    <button type="button" aria-label={light ? "Dark mode" : "Light mode"} onClick={() => setLight(!light)}>
+                        {light ? <Moon size={17} /> : <Sun size={17} />}
+                    </button>
+                    <button type="button" disabled={loading} onClick={async () => {
+                        setLoading(true);
+                        try {
+                            await signOut();
+                            setReport(null);
+                            setPage(0);
+                            setDays(30);
+                            refresh(v => v + 1);
+                        } catch { setError("Sign out failed. Please try again."); }
+                        setLoading(false);
+                    }}><LogOut size={15} /> Sign out</button>
                 </header>
-                {error && <p role="alert" className="p-5">{error}</p>}
-                {report.active.length === 0 && <p className="p-10 text-center text-sm text-ink-muted">No active visitors right now.</p>}
-                <ul>
-                    {report.active.map(({ page, device, location, seconds }, i) => {
-                        const Icon = device === "Mobile" ? Smartphone : device === "Tablet" ? Tablet : Monitor;
-                        return <li key={i} className="grid items-center gap-2 border-b border-line p-5 text-sm last:border-0 sm:grid-cols-[1.4fr_1fr_7rem_5rem]">
-                            <span className="break-all font-semibold">{page === "/" ? "Home" : page}</span>
-                            <span className="break-words text-ink-muted">{location}</span>
-                            <span className="flex items-center gap-2"><Icon size={16} aria-hidden />{device}</span>
-                            <span className="text-xs text-ink-muted sm:text-right">{seconds}s ago</span>
-                        </li>;
-                    })}
-                </ul>
-            </section>
-            <p className="max-w-3xl text-sm leading-relaxed text-ink-muted">
-                Counts represent browsers that allowed analytics. One browser can have several tabs.
-                Location is approximate. The list shows up to 100 recently active browsers.
-            </p>
-        </div>
+                <div className={styles.title}>
+                    <h1>Visitor overview</h1>
+                    <p>abisolutions.in <span>·</span> Updated {updated} IST</p>
+                </div>
+                <dl className={styles.numbers}>
+                    <div><dt><i />Online now</dt><dd>{report.online.toLocaleString()}</dd></div>
+                    <div><dt><Users size={16} />Today</dt><dd>{report.today.toLocaleString()}</dd></div>
+                    <div><dt><CalendarDays size={16} />Last 7 days</dt><dd>{report.week.toLocaleString()}</dd></div>
+                    <div><dt><Layers size={16} />Last 30 days</dt><dd>{report.month.toLocaleString()}</dd></div>
+                </dl>
+                {error && <p role="alert">{error}</p>}
+                <section className={styles.live}>
+                    <h2><i />Live now</h2>
+                    {!report.online && <p>No visitors active in the last minute.</p>}
+                    {!!report.online && <ul>
+                        {report.active.map(({visitor, page, device, location, seconds}) => (
+                            <li key={visitor}>
+                                <span>#{visitor}</span><b>{page === "/" ? "Home" : page}</b>
+                                <span>{location}</span><Device name={device} /><span>{seconds}s ago</span>
+                            </li>
+                        ))}
+                    </ul>}
+                </section>
+                <section className={styles.history} aria-busy={switching}>
+                    <header>
+                        <h2>Visit history</h2>
+                        <div className={styles.filters}>
+                            {[1, 7, 30].map(n => <button type="button" key={n} aria-pressed={days === n}
+                                onClick={() => { setDays(n); setPage(0); }}>{n === 1 ? "Today" : n + " days"}</button>)}
+                        </div>
+                    </header>
+                    {switching ? <p>Loading visits…</p> : !report.visits.length ? <p>No visits in this period.</p> : <>
+                        <div className={styles.columns}>
+                            <span>Visit time (IST)</span><span>Location &amp; device</span><span>Source</span><span>Pages</span><span>Visible time</span>
+                        </div>
+                        {report.visits.map(visit => <VisitRow key={visit.id} visit={visit} />)}
+                    </>}
+                    {(report.hasOlder || page > 0) && <nav aria-label="Visit history">
+                        <button disabled={!page || switching} onClick={() => setPage(page - 1)}><ChevronLeft size={16} /> Newer</button>
+                        Page {page + 1}
+                        <button disabled={!report.hasOlder || switching} onClick={() => setPage(page + 1)}>Older <ChevronRight size={16} /></button>
+                    </nav>}
+                </section>
+                <p className={styles.note}>Counts are per browser. Visits restart after 30 minutes of inactivity.
+                    Time counts visible tabs and can overlap across windows. Locations are approximate.
+                    Live activity refreshes every 15 seconds and shows up to 100 browsers.</p>
+            </div>
+        </main>
     );
 }

@@ -27,6 +27,7 @@ async function visit({ date = christmas, reduced, off, paused, secondsToMidnight
             failures.push(`${response.status()} ${response.url()}`);
         }
     });
+    await page.addInitScript(() => localStorage.setItem("analytics-consent-v1", "decline"));
     await page.route("**/*", (route) =>
         new URL(route.request().url()).origin === origin ? route.continue() : route.fulfill({ status: 200, body: "" }),
     );
@@ -125,6 +126,7 @@ async function bypass(page, expectedFestival) {
 try {
     // Hold Next.js bundles to exercise Skip on the server-rendered cover.
     const slow = await browser.newPage({ viewport: { width: 320, height: 568 } });
+    await slow.addInitScript(() => localStorage.setItem("analytics-consent-v1", "decline"));
     await slow.clock.install({ time: new Date(Date.UTC(new Date().getUTCFullYear(), 11, 25, 6)) });
     let resume;
     const ready = new Promise(resolve => { resume = resolve; });

@@ -22,11 +22,17 @@ try {
         }
         return route.continue();
     });
-    const allow = page.getByRole("button", { name: "Allow", exact: true });
-    const decline = page.getByRole("button", { name: "No thanks", exact: true });
-    const settings = page.getByRole("button", { name: "Cookie settings" });
+    const allow = page.getByRole("button", { name: "Include Google", exact: true });
+    const decline = page.getByRole("button", { name: "Turn off & delete", exact: true });
+    const settings = page.getByRole("button", { name: "Analytics settings" });
     await page.goto(base + "/?q=private", { waitUntil: "networkidle" });
-    await decline.click();
+    assert.equal(await allow.count(), 0);
+    assert.deepEqual(actions, [["visit", "/"]]);
+    assert.deepEqual(external, []);
+    await settings.click();
+    await Promise.all([page.waitForResponse("**/api/presence"), decline.click()]);
+    assert.deepEqual(actions, [["visit", "/"], ["forget", "/"]]);
+    actions.length = 0;
     await page.reload({ waitUntil: "networkidle" });
     assert.equal(await allow.count(), 0);
     assert.deepEqual(actions, []);
@@ -42,11 +48,19 @@ try {
     await settings.click();
     await Promise.all([page.waitForResponse("**/api/presence"), decline.click()]);
     assert.deepEqual(external, ["https://www.googletagmanager.com/gtag/js"]);
-    assert.deepEqual(actions, [["allow", "/"], ["forget", "/"]]);
+    assert.deepEqual(actions, [["visit", "/"], ["forget", "/"]]);
     assert(await page.evaluate(() => window["ga-disable-G-T08NBY5C52"]));
     await page.reload({ waitUntil: "networkidle" });
     assert.equal(external.length, 1);
-    console.log("Consent, contact events and withdrawal passed");
+    actions.length = 0;
+    await page.addInitScript(() => {
+        localStorage.removeItem("analytics-consent-v1");
+        Object.defineProperty(navigator, "globalPrivacyControl", { value: true });
+    });
+    await page.reload({ waitUntil: "networkidle" });
+    assert.deepEqual(actions, []);
+    assert.equal(external.length, 1);
+    console.log("Site-only measurement, Google opt-in, contact events, withdrawal and GPC passed");
 
     for (const trusted of [true, false]) {
         const host = trusted ? preview : "https://untrusted.invalid";
@@ -56,6 +70,7 @@ try {
         await tab.route("**/*", async route => {
             const url = new URL(route.request().url());
             if (url.origin === site) {
+                if (url.pathname === "/api/presence") return route.fulfill({ status: 204 });
                 const response = await route.fetch({ url: base + url.pathname + url.search, maxRedirects: 0 });
                 return route.fulfill({ response });
             }

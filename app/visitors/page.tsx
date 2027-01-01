@@ -7,7 +7,5 @@ export const metadata: Metadata = {
 };
 
 export default function VisitorsPage() {
-    return <main id="main-content" className="container-width min-h-screen py-12 sm:py-20">
-        <VisitorDashboard />
-    </main>;
+    return <VisitorDashboard />;
 }

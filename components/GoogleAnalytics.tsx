@@ -3,9 +3,10 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { landingSource } from "@/lib/visit";
 import styles from "./GoogleAnalytics.module.css";
 
-type Choice = "allow" | "decline";
+type Choice = "site" | "allow" | "decline";
 const key = "analytics-consent-v1";
 const settingsEvent = "open-analytics-settings";
 const changeEvent = "analytics-consent-changed";
@@ -20,7 +21,7 @@ function preference() {
         const value = localStorage.getItem(key);
         if (value === "allow" || value === "decline") return value;
     } catch { /* Keep the choice in memory if storage is unavailable. */ }
-    return "ask";
+    return "site";
 }
 
 function subscribe(update: () => void) {
@@ -106,7 +107,7 @@ export function AnalyticsSettings() {
     return (
         <button type="button" className="link-underline hover:text-ink"
             onClick={() => window.dispatchEvent(new Event(settingsEvent))}>
-            Cookie settings
+            Analytics settings
         </button>
     );
 }
@@ -120,12 +121,16 @@ export function GoogleAnalytics({ gaId }: { gaId: string }) {
 
 // Serialize fast navigation and withdrawal with the first cookie response.
 let lastReport: Promise<unknown> = Promise.resolve();
-function report(action: "allow" | "forget", path: string) {
-    lastReport = lastReport.then(() => fetch("/api/presence", {
-        method: "POST", credentials: "same-origin", referrerPolicy: "origin",
-        headers: { "X-Visitor-Action": action, "X-Visitor-Page": path },
-        keepalive: true,
-    })).catch(() => undefined);
+function report(action: "visit" | "forget", path: string, view?: Record<string, string>) {
+    lastReport = lastReport.then(() => {
+        const current = preference();
+        if (action === "visit" && (current === "decline" || current === "blocked")) return;
+        return fetch("/api/presence", {
+            method: "POST", credentials: "same-origin", referrerPolicy: "origin",
+            headers: { "X-Visitor-Action": action, "X-Visitor-Page": path, ...view },
+            keepalive: true,
+        });
+    }).catch(() => undefined);
     return lastReport;
 }
 
@@ -148,53 +153,91 @@ function ConsentPanel({ gaId, path }: { gaId: string; path: string }) {
     }, [editing]);
     useEffect(() => {
         if (consent === "allow") return startAnalytics(gaId);
-        if (consent === "decline" || consent === "blocked") clearAnalyticsCookies(gaId);
+        if (consent) clearAnalyticsCookies(gaId);
     }, [consent, gaId]);
 
+    const measuring = consent === "site" || consent === "allow";
     useEffect(() => {
-        if (consent !== "allow") return;
-        let active = true;
-        let pending = false;
+        if (!measuring || !navigator.cookieEnabled || !crypto.randomUUID || window.self !== window.top) return;
+        const source = landingSource(document.referrer, new URL(location.href));
+        let id = crypto.randomUUID();
+        let visible = 0;
+        let since: number | null = null;
+        let lastUpdate = Date.now();
         let timer: number;
-        async function update() {
-            if (document.hidden || pending) return;
-            pending = true;
-            window.clearTimeout(timer);
-            await report("allow", path);
-            pending = false;
-            if (active) timer = window.setTimeout(update, 25000);
+
+        function send() {
+            const current = preference();
+            if (since === null || current === "decline" || current === "blocked") return;
+            const now = performance.now();
+            if (Date.now() - lastUpdate >= 1800000) {
+                id = crypto.randomUUID();
+                visible = 0;
+            } else {
+                visible += Math.min(now - since, 30000);
+            }
+            since = now;
+            lastUpdate = Date.now();
+            void report("visit", path, {
+                "X-View-Id": id,
+                "X-Visible-Ms": String(Math.round(visible)),
+                "X-Visit-Source": source,
+            });
         }
-        void update();
-        document.addEventListener("visibilitychange", update);
+        function pause() {
+            window.clearInterval(timer);
+            send();
+            since = null;
+        }
+        function resume() {
+            if (document.hidden || since !== null) return;
+            since = performance.now();
+            send();
+            timer = window.setInterval(send, 25000);
+        }
+        function visibility() {
+            if (document.hidden) pause();
+            else resume();
+        }
+        resume();
+        document.addEventListener("visibilitychange", visibility);
+        window.addEventListener("pagehide", pause);
+        window.addEventListener("pageshow", resume);
         return () => {
-            active = false;
-            window.clearTimeout(timer);
-            document.removeEventListener("visibilitychange", update);
+            pause();
+            document.removeEventListener("visibilitychange", visibility);
+            window.removeEventListener("pagehide", pause);
+            window.removeEventListener("pageshow", resume);
         };
-    }, [consent, path]);
+    }, [measuring, path]);
 
     function close(value?: Choice) {
-        if (value === "decline" && consent === "allow") void report("forget", path);
+        if (value === "decline" && consent !== "decline") void report("forget", path);
         if (value) save(value);
         setEditing(false);
         trigger.current?.focus();
         trigger.current = null;
     }
 
-    if (!editing && consent !== "ask") return null;
+    if (!editing) return null;
     const blocked = consent === "blocked";
     return (
         <aside ref={panel} tabIndex={-1} aria-label="Analytics cookies" className={styles.panel}
             onKeyDown={event => { if (editing && event.key === "Escape") close(); }}>
+            <div className={styles.heading}>
+                <strong>Analytics settings</strong>
+                <button type="button" onClick={() => close()}>Close</button>
+            </div>
             <p>
                 {blocked ? "Your browser’s privacy setting keeps analytics off." :
-                    "Allow analytics cookies to measure visits, approximate location and contact clicks?"}{" "}
-                <Link href="/privacy" prefetch={false}>Privacy</Link>
+                    "Site analytics uses a cookie to measure visits, approximate location, traffic sources and time on each page for 30 days. Google Analytics is optional."}{" "}
+                <Link href="/privacy" prefetch={false} onClick={() => close()}>Privacy</Link>
             </p>
             <div className={styles.actions}>
-                {blocked ? <button type="button" onClick={() => close()}>Close</button> : <>
-                    <button type="button" onClick={() => close("decline")}>No thanks</button>
-                    <button type="button" onClick={() => close("allow")}>Allow</button>
+                <button type="button" aria-pressed={consent === "decline"} onClick={() => close("decline")}>Turn off &amp; delete</button>
+                {!blocked && <>
+                    <button type="button" aria-pressed={consent === "site"} onClick={() => close("site")}>Site only</button>
+                    <button type="button" aria-pressed={consent === "allow"} onClick={() => close("allow")}>Include Google</button>
                 </>}
             </div>
         </aside>

@@ -22,6 +22,7 @@ try {
         page.on("pageerror", e => errors.push(e.message));
         page.on("console", m => { if (m.type() === "error") errors.push(m.text()); });
         page.on("response", r => { if (r.status() >= 400) errors.push(r.url()); });
+        await page.addInitScript(() => localStorage.setItem("analytics-consent-v1", "decline"));
         await page.route("**/*", route => route.request().url().startsWith(origin + "/")
             ? route.continue() : route.fulfill({ status: 200, body: "" }));
         await page.clock.install({time: new Date("2026-12-25T03:00:00Z")});

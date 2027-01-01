@@ -3,6 +3,30 @@ import test from "node:test";
 import { deleteMessage, loadMessages } from "../app/msg/actions";
 import { signIn } from "../app/visitors/actions";
 import { visitorDetails } from "../lib/visitor-details";
+import { landingSource, viewDetails } from "../lib/visit";
+
+test("only a referring domain or recognised campaign label is collected", () => {
+    const url = new URL("https://abisolutions.in/services?utm_source=person%40example.org");
+    assert.equal(landingSource("https://www.google.com/search?q=personal", url), "google.com");
+    assert.equal(landingSource("https://abisolutions.in/blog", url), "");
+    assert.equal(landingSource("http://192.0.2.1/example", url), "");
+    assert.equal(landingSource("", url), "");
+    url.searchParams.set("utm_source", "Instagram");
+    assert.equal(landingSource("", url), "instagram");
+});
+
+test("history requires a page ID, numeric elapsed time and a safe source", () => {
+    const id = "dcedb875-1747-4a87-bb2d-e6253aa508bb";
+    const headers = new Headers({
+        "x-view-id": id, "x-visible-ms": "5500", "x-visit-source": "example.org/path?name=private",
+    });
+    assert.deepEqual(viewDetails(headers), { id, visible: 5500, source: "" });
+    headers.set("x-visible-ms", "-200");
+    assert.equal(viewDetails(headers), null);
+    headers.set("x-visible-ms", "0");
+    headers.set("x-view-id", "invalid");
+    assert.equal(viewDetails(headers), null);
+});
 
 test("visitor login rejects missing or incorrect credentials before accessing storage", async () => {
     const original = process.env;

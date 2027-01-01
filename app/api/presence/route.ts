@@ -1,7 +1,8 @@
-import { randomBytes } from "node:crypto";
+import { randomBytes, randomUUID } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import sitemap from "@/app/sitemap";
 import { visitorDetails } from "@/lib/visitor-details";
+import { viewDetails } from "@/lib/visit";
 import { digest, visitorStore } from "@/lib/visitor-store";
 
 const pages = new Set(sitemap().map(entry => new URL(entry.url).pathname));
@@ -14,9 +15,10 @@ export async function POST(request: NextRequest) {
     // NextURL normalizes 127.0.0.1 to localhost. Compare the actual request host.
     const protocol = process.env.VERCEL ? "https:" : request.nextUrl.protocol;
     const origin = protocol + "//" + headers.get("host");
-    if (headers.get("origin") !== origin || !["allow", "forget"].includes(action ?? "")) {
+    if (headers.get("origin") !== origin || !["visit", "forget"].includes(action ?? "")) {
         return new Response(null, { status: 403 });
     }
+    if (!process.env.DATABASE_URL && !process.env.VERCEL) return new Response(null, { status: 204 });
     const saved = request.cookies.get(cookie)?.value;
     const known = saved && /^[a-f0-9]{64}$/.test(saved) ? saved : null;
     const response = new NextResponse(null, { status: 204 });
@@ -31,20 +33,37 @@ export async function POST(request: NextRequest) {
         if (headers.get("sec-gpc") === "1" || headers.get("dnt") === "1") return response;
         // Only store published paths. Exclude searches, hashes, drafts and admin routes.
         const path = headers.get("x-visitor-page") ?? "";
-        if (!pages.has(path)) return response;
+        const view = viewDetails(headers);
+        if (!pages.has(path) || !view) return response;
 
         const id = known ?? randomBytes(32).toString("hex");
+        const browser = digest(id);
         const { city, region, country, device } = visitorDetails(headers);
         const sql = visitorStore();
         await sql.transaction([
             sql`DELETE FROM portfolio_visitors WHERE seen_at < now() - interval '30 days'`,
-            sql`INSERT INTO portfolio_visitors (browser_hash, page, city, region, country, device)
-                VALUES (${digest(id)}, ${path}, ${city}, ${region}, ${country}, ${device})
+            sql`DELETE FROM portfolio_page_views WHERE updated_at < now() - interval '30 days'`,
+            // The visitor row serializes simultaneous tabs and assigns the session server-side.
+            sql`INSERT INTO portfolio_visitors (browser_hash, page, city, region, country, device, current_visit)
+                VALUES (${browser}, ${path}, ${city}, ${region}, ${country}, ${device}, ${randomUUID()})
                 ON CONFLICT (browser_hash) DO UPDATE SET seen_at = now(), page = excluded.page,
                     city = excluded.city, region = excluded.region, country = excluded.country,
-                    device = excluded.device
-                WHERE portfolio_visitors.seen_at < now() - interval '10 seconds'
-                   OR portfolio_visitors.page <> excluded.page`,
+                    device = excluded.device, current_visit = CASE
+                        WHEN portfolio_visitors.seen_at <= now() - interval '30 minutes'
+                            OR portfolio_visitors.current_visit IS NULL THEN excluded.current_visit
+                        ELSE portfolio_visitors.current_visit END`,
+            // Cumulative visible time makes repeats and out-of-order heartbeats idempotent.
+            sql`INSERT INTO portfolio_page_views
+                    (browser_hash, view_id, visit_id, page, source, visible_ms, city, region, country, device)
+                SELECT browser_hash, ${view.id}::uuid, current_visit, page, ${view.source},
+                    LEAST(${view.visible}::bigint, 30000), city, region, country, device
+                FROM portfolio_visitors WHERE browser_hash = ${browser}
+                ON CONFLICT (browser_hash, view_id) DO UPDATE SET updated_at = now(),
+                    visible_ms = GREATEST(portfolio_page_views.visible_ms,
+                        LEAST(${view.visible}::bigint,
+                            30000 + (1000 * extract(epoch FROM now() - portfolio_page_views.started_at))::bigint))
+                WHERE portfolio_page_views.page = excluded.page
+                    AND portfolio_page_views.visit_id = excluded.visit_id`,
         ]);
         response.cookies.set(cookie, id, { ...options, maxAge: month });
         return response;

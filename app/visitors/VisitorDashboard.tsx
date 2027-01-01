@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { ArrowRight, CalendarDays, ChevronDown, ChevronLeft, ChevronRight, Clock3, Eye, EyeOff,
     Globe2, Layers, LockKeyhole, LogOut, Monitor, Moon, Smartphone, Sun, Tablet, Users } from "lucide-react";
 import { signIn, signOut, visitorReport } from "./actions";
+import { TrafficCharts } from "./TrafficCharts";
 import styles from "./Visitors.module.css";
 
 type Report = NonNullable<Awaited<ReturnType<typeof visitorReport>>>;
@@ -77,7 +78,7 @@ export function VisitorDashboard() {
     const [error, setError] = useState("");
     const [updated, setUpdated] = useState("");
     const [revision, refresh] = useState(0);
-    const [days, setDays] = useState(30);
+    const [days, setDays] = useState(7);
     const [page, setPage] = useState(0);
     const [light, setLight] = useState(false);
     const [reveal, setReveal] = useState(false);
@@ -177,7 +178,7 @@ export function VisitorDashboard() {
                             await signOut();
                             setReport(null);
                             setPage(0);
-                            setDays(30);
+                            setDays(7);
                             refresh(v => v + 1);
                         } catch { setError("Sign out failed. Please try again."); }
                         setLoading(false);
@@ -206,13 +207,21 @@ export function VisitorDashboard() {
                         ))}
                     </ul>}
                 </section>
-                <section className={styles.history} aria-busy={switching}>
+                <section className={styles.history} aria-busy={days !== report.days} aria-label="Traffic charts">
                     <header>
-                        <h2>Visit history</h2>
+                        <h2>{days === 1 ? "Hourly arrivals" : "Daily visitors"}</h2>
                         <div className={styles.filters}>
                             {[1, 7, 30].map(n => <button type="button" key={n} aria-pressed={days === n}
                                 onClick={() => { setDays(n); setPage(0); }}>{n === 1 ? "Today" : n + " days"}</button>)}
                         </div>
+                    </header>
+                    {days !== report.days ? <p>Loading traffic…</p> :
+                        <TrafficCharts key={days} traffic={report.traffic} days={days} />}
+                </section>
+                <section className={styles.history} aria-busy={switching}>
+                    <header>
+                        <h2>Visit history</h2>
+                        <span className={styles.range}>{days === 1 ? "Today" : "Last " + days + " days"} · IST</span>
                     </header>
                     {switching ? <p>Loading visits…</p> : !report.visits.length ? <p>No visits in this period.</p> : <>
                         <div className={styles.columns}>
@@ -226,7 +235,8 @@ export function VisitorDashboard() {
                         <button disabled={!report.hasOlder || switching} onClick={() => setPage(page + 1)}>Older <ChevronRight size={16} /></button>
                     </nav>}
                 </section>
-                <p className={styles.note}>Counts are per browser. Visits restart after 30 minutes of inactivity.
+                <p className={styles.note}>Counts are per browser. Each ranking shows up to five results.
+                    Page views exclude older records with only a last seen time. Visits restart after 30 minutes of inactivity.
                     Time counts visible tabs and can overlap across windows. Locations are approximate.
                     Live activity refreshes every 15 seconds and shows up to 100 browsers.</p>
             </div>

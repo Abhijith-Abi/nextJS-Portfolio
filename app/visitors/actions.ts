@@ -3,6 +3,7 @@
 import { randomBytes, timingSafeEqual } from "node:crypto";
 import { cookies } from "next/headers";
 import { digest, visitorStore } from "@/lib/visitor-store";
+import { trafficQuery, trafficSeries, type TrafficRow } from "@/lib/traffic";
 
 const key = "visitor-admin";
 const lifetime = 8 * 3600;
@@ -50,11 +51,13 @@ export async function visitorReport(page = 0, days = 30) {
         WHERE token_hash = ${sessionHash(token)} AND expires_at > now()`;
     if (!session) return null;
 
-    const [, , [counts], active, history] = await sql.transaction([
+    const [, , [counts], active, history, traffic] = await sql.transaction([
         sql`DELETE FROM portfolio_visitors WHERE seen_at < now() - interval '30 days'`,
         sql`DELETE FROM portfolio_page_views WHERE updated_at < now() - interval '30 days'`,
-        sql`SELECT count(*)::int AS month,
-            count(*) FILTER (WHERE seen_at >= now() - interval '7 days')::int AS week,
+        sql`SELECT count(*) FILTER (WHERE seen_at >=
+                (((now() AT TIME ZONE 'Asia/Kolkata')::date - 29)::timestamp AT TIME ZONE 'Asia/Kolkata'))::int AS month,
+            count(*) FILTER (WHERE seen_at >=
+                (((now() AT TIME ZONE 'Asia/Kolkata')::date - 6)::timestamp AT TIME ZONE 'Asia/Kolkata'))::int AS week,
             count(*) FILTER (WHERE seen_at >= date_trunc('day', now(), 'Asia/Kolkata'))::int AS today,
             count(*) FILTER (WHERE seen_at >= now() - interval '60 seconds')::int AS online
             FROM portfolio_visitors`,
@@ -65,8 +68,7 @@ export async function visitorReport(page = 0, days = 30) {
         sql`WITH visits AS (
             SELECT visit_id, max(updated_at) AS last_seen
             FROM portfolio_page_views
-            WHERE updated_at >= CASE WHEN ${days}::int = 1 THEN date_trunc('day', now(), 'Asia/Kolkata')
-                ELSE now() - ${days}::int * interval '1 day' END
+            WHERE updated_at >= (((now() AT TIME ZONE 'Asia/Kolkata')::date - (${days}::int - 1))::timestamp AT TIME ZONE 'Asia/Kolkata')
             GROUP BY visit_id ORDER BY last_seen DESC, visit_id DESC LIMIT 11 OFFSET ${page * 10}
         )
         SELECT visits.visit_id, left(first.browser_hash, 8) AS visitor, first.device, first.source,
@@ -82,6 +84,7 @@ export async function visitorReport(page = 0, days = 30) {
                 ORDER BY v.started_at, v.view_id) AS timeline
             FROM portfolio_page_views v WHERE v.visit_id = visits.visit_id
         ) AS views ORDER BY visits.last_seen DESC, visits.visit_id DESC`,
+        trafficQuery(sql, days),
     ]);
     return {
         online: Number(counts.online), today: Number(counts.today),
@@ -91,6 +94,7 @@ export async function visitorReport(page = 0, days = 30) {
             location: [row.city, row.region, row.country].filter(Boolean).join(", ") || "Unavailable",
         })),
         hasOlder: history.length > 10,
+        traffic: trafficSeries(traffic as TrafficRow[]),
         page, days,
         visits: history.slice(0, 10).map(row => ({
             id: String(row.visit_id), visitor: String(row.visitor), device: String(row.device),

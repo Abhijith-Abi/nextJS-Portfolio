@@ -10,6 +10,7 @@
         "test": "node --import tsx --test scripts/test-festivals.ts scripts/test-inbox.ts scripts/test-sitemap.ts",
         "test:seo": "node scripts/check-seo.mjs --strict",
         "test:privacy": "node scripts/check-privacy.mjs",
+        "test:traffic": "node --import tsx scripts/check-traffic.ts",
         "blog:generate": "npx tsx scripts/generate-blog.ts",
         "blog:topics": "npx tsx scripts/generate-blog.ts --topics",
         "test:ui": "node --import tsx scripts/check-portfolio.mjs"

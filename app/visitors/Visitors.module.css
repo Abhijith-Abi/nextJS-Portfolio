@@ -112,8 +112,10 @@
 .live li b { color: var(--text); }
 .live li > :last-child { text-align: right; }
 .history { overflow: hidden; }
-.history header, .history nav, .detailHead { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
-.history header { padding: 22px 26px; }
+.history + .history { margin-top: 22px; }
+.history > header, .history nav, .detailHead { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.history > header { padding: 22px 26px; }
+.range { color: var(--muted); font-size: 13px; }
 .history h2 { font-weight: 700; font-size: 21px; letter-spacing: -.035em; }
 .filters { display: flex; padding: 3px; background: var(--base); border: 1px solid var(--rule); border-radius: 11px; }
 .filters button { font-size: 12px; padding: 0 15px; min-height: 33px; color: var(--muted); border-radius: 8px; }
@@ -158,7 +160,7 @@
     .live li { grid-template-columns: 1fr 1fr; font-size: 12px; gap: 6px; }
     .live li > :last-child { text-align: left; }
     .columns { display: none; }
-    .history header { padding: 17px; }
+    .history > header { padding: 17px; }
     .history h2 { font-size: 19px; }
     .filters button { padding-inline: 12px; }
     .visit summary { grid-template-columns: minmax(0,1fr) minmax(0,1.1fr) 16px; gap: 12px; padding: 17px; }
